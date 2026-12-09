@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { Field } from '../../../components/FormField';
 import { ParticleButton } from '../../../components/ParticleButton';
 import { FileText } from 'lucide-react';
@@ -13,6 +14,33 @@ const FEE_ROWS = [
   { key: 'sgst', label: 'SGST (9.0%)' },
   { key: 'totalFee', label: 'Total Fee' },
 ];
+
+// Fee rows that mirror a Renewal Details field — prefilled once if never set
+const FROM_RENEWAL = {
+  actualMarkingFee: 'actualMarkingFee',
+  advanceMinMarkingFee: 'advanceMinMarkingFee',
+  advanceFeePaid: 'advanceFeePaidAmount',
+  remainingDues: 'remainingDues',
+};
+
+const num = v => { const n = parseFloat(v); return Number.isFinite(n) ? n : 0; };
+const inr = n => '₹' + n.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+
+// Advisory check only — the BIS (Manak) fee screen is the source of truth, so mismatches warn but never block.
+// ponytail: assumes 9% CGST + 9% SGST on (all fees + dues − advance paid); confirm against a real BIS fee screen.
+export function checkFees(fee = {}) {
+  const net = num(fee.actualMarkingFee) + num(fee.annualLicenceFee) + num(fee.renewalApplicationFee)
+    + num(fee.advanceMinMarkingFee) + num(fee.remainingDues) - num(fee.advanceFeePaid);
+  const gst = Math.round(net * 0.09 * 100) / 100;
+  const expected = { cgst: gst, sgst: gst, totalFee: Math.round((net + 2 * gst) * 100) / 100 };
+  const issues = {};
+  for (const [key, exp] of Object.entries(expected)) {
+    if (fee[key] !== undefined && fee[key] !== '' && Math.abs(num(fee[key]) - exp) > 1) issues[key] = exp;
+  }
+  return { expected, issues };
+}
+
+export const FEE_CHECK_LABELS = { cgst: 'CGST (9%)', sgst: 'SGST (9%)', totalFee: 'Total Fee' };
 
 const NOTES = [
   'Payments are subject to realisation in BIS Bank account. In case applicable fee(s) is (are) not realised in BIS account within the validity period of licence, late fee as applicable shall be chargeable.',
@@ -34,6 +62,20 @@ export default function FeeDetails({ formData, updateSection, isSubmitted, onSub
   const contact = data.contact || {};
   const setContact = (key, val) => set('contact', { ...contact, [key]: val });
   const missing = FeeDetails.isComplete(formData);
+  const renewal = formData.renewal || {};
+  const { expected, issues } = checkFees(data);
+
+  // Fill fee rows from Renewal Details once data arrives; a row the client has typed in (or cleared) is left alone
+  const renewalVals = Object.values(FROM_RENEWAL).map(k => renewal[k]).join('|');
+  useEffect(() => {
+    if (isSubmitted) return;
+    const fill = {};
+    for (const [feeKey, renewalKey] of Object.entries(FROM_RENEWAL)) {
+      if (data[feeKey] === undefined && renewal[renewalKey]) fill[feeKey] = renewal[renewalKey];
+    }
+    if (Object.keys(fill).length) updateSection('fee', { ...data, ...fill });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [renewalVals, isSubmitted]);
 
   return (
     <div className="space-y-6">
@@ -73,14 +115,26 @@ export default function FeeDetails({ formData, updateSection, isSubmitted, onSub
                     <td className="px-2 py-1.5">{idx + 1}</td>
                     <td className="px-2 py-1.5">{row.label}</td>
                     <td className="px-2 py-1.5">
-                      <input type="number" min="0" className="text-xs border border-border rounded px-1.5 py-1 w-28"
+                      <input type="number" min="0" className={`text-xs border rounded px-1.5 py-1 w-28 ${issues[row.key] !== undefined ? 'border-yellow-500 bg-yellow-50' : 'border-border'}`}
                         value={data[row.key] || ''} onChange={e => set(row.key, e.target.value)} disabled={isSubmitted} />
+                      {expected[row.key] !== undefined && (
+                        <span className={`ml-2 ${issues[row.key] !== undefined ? 'text-yellow-700 font-medium' : 'text-gray-400'}`}>
+                          Expected: {inr(expected[row.key])}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
+
+          {Object.keys(issues).length > 0 && (
+            <div className="bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-xs text-yellow-800">
+              ⚠ {Object.keys(issues).map(k => FEE_CHECK_LABELS[k]).join(', ')} {Object.keys(issues).length > 1 ? "don't" : "doesn't"} match
+              the rows above. Please recheck against the fee shown on the BIS portal. If BIS shows a different amount, enter what BIS shows — you can still submit.
+            </div>
+          )}
 
           <Field label="Payment Mode" required>
             <div className="flex gap-6">

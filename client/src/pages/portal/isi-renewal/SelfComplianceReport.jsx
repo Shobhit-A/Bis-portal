@@ -1,5 +1,19 @@
 import { Field, FileUpload } from '../../../components/FormField';
 
+// Lists/plans are usually spreadsheets — server already accepts these types
+const DOC_OR_SHEET = {
+  accept: {
+    'application/pdf': ['.pdf'],
+    'image/jpeg': ['.jpg', '.jpeg'],
+    'image/png': ['.png'],
+    'application/vnd.ms-excel': ['.xls'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+    'application/msword': ['.doc'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  },
+  acceptLabel: 'PDF, JPG, PNG, Excel, Word',
+};
+
 function YesNo({ value, onChange, isSubmitted }) {
   return (
     <div className="flex gap-6 shrink-0">
@@ -25,13 +39,13 @@ function ChangeRow({ label, value, onChange, isSubmitted }) {
 }
 
 const SECTION_B_ROWS = [
-  { key: 'managementChange', label: 'Management Details *' },
-  { key: 'technicalPersonnelChange', label: 'Technical Personnel Details *' },
-  { key: 'manufacturingMachineryChange', label: 'Manufacturing Machinery Details *' },
-  { key: 'manufacturingProcessChange', label: 'Manufacturing Process Details *' },
-  { key: 'factoryLayoutChange', label: 'Factory Layout Plan *' },
-  { key: 'testEquipmentChange', label: 'Test Equipment Details *' },
-  { key: 'labelChange', label: 'Form Of Label *' },
+  { key: 'managementChange', label: 'Management Details *', doc: ['selfCompliance_management_details', 'Updated Top Management Details'] },
+  { key: 'technicalPersonnelChange', label: 'Technical Personnel Details *', doc: ['selfCompliance_technical_personnel', 'Updated Technical Persons Details'] },
+  { key: 'manufacturingMachineryChange', label: 'Manufacturing Machinery Details *', doc: ['selfCompliance_machinery_list', 'Manufacturing Machinery List'] },
+  { key: 'manufacturingProcessChange', label: 'Manufacturing Process Details *', doc: ['selfCompliance_process_flow_chart', 'Manufacturing Process Flow Chart'] },
+  { key: 'factoryLayoutChange', label: 'Factory Layout Plan *', doc: ['selfCompliance_factory_layout', 'Layout Plan of Factory'] },
+  { key: 'testEquipmentChange', label: 'Test Equipment Details *', doc: ['selfCompliance_testing_equipment', 'Testing Equipment List'] },
+  { key: 'labelChange', label: 'Form Of Label *', doc: ['selfCompliance_form_of_label', 'Form of Label'] },
   { key: 'weeklyOffChange', label: 'Update Weekly Off *' },
   { key: 'installedCapacityChange', label: 'Is there any change in installed capacity? *' },
 ];
@@ -107,7 +121,22 @@ export default function SelfComplianceReport({ formData, updateSection, getDocFo
             manufacturing process, factory layout plan, testing equipment, form of label, weekly off. Please tick "Yes" if there are any changes.
           </p>
           {SECTION_B_ROWS.map(row => (
-            <ChangeRow key={row.key} label={row.label} value={data[row.key]} onChange={v => set(row.key, v)} isSubmitted={isSubmitted} />
+            <div key={row.key}>
+              <ChangeRow label={row.label} value={data[row.key]} onChange={v => set(row.key, v)} isSubmitted={isSubmitted} />
+              {data[row.key] === 'yes' && row.doc && (
+                <div className="pl-6 py-2">
+                  <Field label={`Upload ${row.doc[1]}`}>
+                    <FileUpload {...DOC_OR_SHEET} fieldKey={row.doc[0]} fieldLabel={row.doc[1]}
+                      existingDoc={getDocForField(row.doc[0])} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+                  </Field>
+                </div>
+              )}
+              {data[row.key] === 'yes' && row.key === 'weeklyOffChange' && (
+                <div className="pl-6 py-2">
+                  <Field label="Updated Weekly Off Day(s)"><input type="text" placeholder="e.g. Sunday" {...d('weeklyOffDays')} /></Field>
+                </div>
+              )}
+            </div>
           ))}
         </div>
       </div>
@@ -165,6 +194,12 @@ export default function SelfComplianceReport({ formData, updateSection, getDocFo
               Standard / Product Manual (if applicable), and evidence of conformity is available.
             </p>
             <ChangeRow label="Is there any change in Raw Material Details? *" value={data.rawMaterialChange} onChange={v => set('rawMaterialChange', v)} isSubmitted={isSubmitted} />
+            {data.rawMaterialChange === 'yes' && (
+              <Field label="Updated Raw Material Details">
+                <FileUpload {...DOC_OR_SHEET} fieldKey="selfCompliance_raw_material" fieldLabel="Raw Material Details"
+                  existingDoc={getDocForField('selfCompliance_raw_material')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+              </Field>
+            )}
           </div>
 
           <div>
@@ -172,6 +207,10 @@ export default function SelfComplianceReport({ formData, updateSection, getDocFo
               5. Scheme of Inspection and Testing is being followed and records are being maintained, including for tests subcontracted to
               outside labs (if complete in-house testing facilities are not available).
             </p>
+            <Field label="SIT Documents (Test Reports / Records) *" hint="Test reports and records maintained as per the Scheme of Inspection and Testing">
+              <FileUpload {...DOC_OR_SHEET} fieldKey="selfCompliance_sit_records" fieldLabel="SIT Documents (Test Reports / Records)"
+                existingDoc={getDocForField('selfCompliance_sit_records')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+            </Field>
             <ChangeRow label="Is there any change in Scheme of Inspection and Testing? *" value={data.sitChange} onChange={v => set('sitChange', v)} isSubmitted={isSubmitted} />
             {data.sitChange === 'yes' && (
               <Field label="Test Reports from Subcontracted Labs" hint="As per the Scheme of Inspection and Testing during the current operative year">
@@ -193,6 +232,10 @@ export default function SelfComplianceReport({ formData, updateSection, getDocFo
               Calibration from outside labs is done in accredited labs (if applicable).
             </p>
             <ChangeRow label="Is there any change in test equipment calibration status? *" value={data.testEquipmentCalibrationChange} onChange={v => set('testEquipmentCalibrationChange', v)} isSubmitted={isSubmitted} />
+            <Field label="Calibration Plan *" hint="Calibration plan for in-house and subcontracted test equipment">
+              <FileUpload {...DOC_OR_SHEET} fieldKey="selfCompliance_calibration_plan" fieldLabel="Calibration Plan"
+                existingDoc={getDocForField('selfCompliance_calibration_plan')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+            </Field>
           </div>
 
           <div className="space-y-2">

@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Download, FileText, Unlock, File, Loader2 } from 'lucide-react';
+import { checkFees, FEE_CHECK_LABELS } from '../portal/isi-renewal/FeeDetails';
 
 const SECTIONS_BY_TYPE = {
   FMCS: [
@@ -201,6 +202,15 @@ export default function SubmissionView() {
         <div className="card rounded-tl-none">
           <div className="section-header rounded-none">{SECTIONS.find(s => s.key === effectiveTab)?.label}</div>
           <div className="p-6">
+            {submission.formType === 'ISI_RENEWAL' && effectiveTab === 'fee' && (() => {
+              const { issues } = checkFees(activeData);
+              const keys = Object.keys(issues);
+              return keys.length > 0 && (
+                <div className="mb-4 bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-xs text-yellow-800">
+                  ⚠ Fee check: {keys.map(k => `${FEE_CHECK_LABELS[k]} entered ₹${activeData[k]}, expected ₹${issues[k].toLocaleString('en-IN')}`).join('; ')}. Verify against the BIS portal before filing.
+                </div>
+              );
+            })()}
             {Object.keys(activeData).length === 0 && activeDocs.length === 0 ? (
               <p className="text-gray-400 text-sm">No data filled for this section.</p>
             ) : (

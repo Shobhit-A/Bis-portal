@@ -1299,6 +1299,17 @@ async function generateExcelWPC(submission) {
   return wb;
 }
 
+// Section B rows → the upload shown when that row is "Yes (changed)"; keys must match SelfComplianceReport.jsx
+const SC_CHANGE_DOCS = {
+  managementChange: ['selfCompliance_management_details', 'Updated Top Management Details'],
+  technicalPersonnelChange: ['selfCompliance_technical_personnel', 'Updated Technical Persons Details'],
+  manufacturingMachineryChange: ['selfCompliance_machinery_list', 'Manufacturing Machinery List'],
+  manufacturingProcessChange: ['selfCompliance_process_flow_chart', 'Manufacturing Process Flow Chart'],
+  factoryLayoutChange: ['selfCompliance_factory_layout', 'Layout Plan of Factory'],
+  testEquipmentChange: ['selfCompliance_testing_equipment', 'Testing Equipment List'],
+  labelChange: ['selfCompliance_form_of_label', 'Form of Label'],
+};
+
 async function generateExcelISIRenewal(submission) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Absolute Veritas Portal';
@@ -1447,6 +1458,9 @@ async function generateExcelISIRenewal(submission) {
   ].forEach(([key, label]) => {
     const v = selfCompliance[key];
     lv1(ws, r++, label, v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '', NC);
+    const doc = SC_CHANGE_DOCS[key];
+    if (doc) lv1(ws, r++, `  ↳ ${doc[1]}`, getDoc(docs, doc[0]), NC);
+    if (key === 'weeklyOffChange' && v === 'yes') lv1(ws, r++, '  ↳ Updated Weekly Off Day(s)', selfCompliance.weeklyOffDays, NC);
   });
   spacer(ws, r++, NC, 6);
 
@@ -1457,10 +1471,13 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, '3. Hygienic Conditions', selfCompliance.hygienicConditions === 'maintained' ? 'Maintained' : selfCompliance.hygienicConditions === 'notApplicable' ? 'Not Applicable' : '', NC);
   lv1(ws, r++, 'Hygienic Conditions Checklist', getDoc(docs, 'selfCompliance_hygienic_checklist'), NC);
   lv1(ws, r++, '4. Change in Raw Material Details *', selfCompliance.rawMaterialChange === 'yes' ? 'Yes' : selfCompliance.rawMaterialChange === 'no' ? 'No' : '', NC);
+  lv1(ws, r++, 'Raw Material Details', getDoc(docs, 'selfCompliance_raw_material'), NC);
+  lv1(ws, r++, 'SIT Documents (Test Reports / Records)', getDoc(docs, 'selfCompliance_sit_records'), NC);
   lv1(ws, r++, '5. Change in Scheme of Inspection and Testing *', selfCompliance.sitChange === 'yes' ? 'Yes' : selfCompliance.sitChange === 'no' ? 'No' : '', NC);
   lv1(ws, r++, 'Subcontracted Lab Test Reports', getDoc(docs, 'selfCompliance_sit_reports'), NC);
   lv1(ws, r++, '6. Storage/Packing/Marking as per SIT & Indian Standard', selfCompliance.storagePackingCompliance ? 'Yes' : 'No', NC);
   lv1(ws, r++, '7. Change in Test Equipment Calibration Status *', selfCompliance.testEquipmentCalibrationChange === 'yes' ? 'Yes' : selfCompliance.testEquipmentCalibrationChange === 'no' ? 'No' : '', NC);
+  lv1(ws, r++, 'Calibration Plan', getDoc(docs, 'selfCompliance_calibration_plan'), NC);
   lv2(ws, r++, '8. Consignee Details Regularly Updated', selfCompliance.consigneeUpdates ? 'Yes' : 'No', 'Last Production Update', selfCompliance.lastProductionUpdateDate || '');
   lv1(ws, r++, '9. Production Details Regularly Updated', selfCompliance.productionUpdates ? 'Yes' : 'No', NC);
   lv1(ws, r++, 'Production Details Note', selfCompliance.productionDetailsNote, NC, 28);

@@ -5,6 +5,16 @@ const DOCUMENTS = [
   { no: 2, doc: 'Section A Change Documents (Self Compliance Report) — if there is any change to organization, contact, or brand details', requirement: 'Optional' },
   { no: 3, doc: 'Hygienic Conditions Checklist (Self Compliance Report) — if hygienic conditions apply to your product', requirement: 'Optional' },
   { no: 4, doc: 'Subcontracted Lab Test Reports (Self Compliance Report) — if the Scheme of Inspection and Testing has changed', requirement: 'Optional' },
+  { no: 5, doc: 'SIT Documents — Test Reports / Records (Self Compliance Report)', requirement: 'Mandatory' },
+  { no: 6, doc: 'Calibration Plan (Self Compliance Report)', requirement: 'Mandatory' },
+  { no: 7, doc: 'Updated Top Management Details — if changed', requirement: 'Optional' },
+  { no: 8, doc: 'Updated Technical Persons Details — if changed', requirement: 'Optional' },
+  { no: 9, doc: 'Manufacturing Process Flow Chart — if changed', requirement: 'Optional' },
+  { no: 10, doc: 'Layout Plan of Factory — if changed', requirement: 'Optional' },
+  { no: 11, doc: 'Manufacturing Machinery List — if changed', requirement: 'Optional' },
+  { no: 12, doc: 'Testing Equipment List — if changed', requirement: 'Optional' },
+  { no: 13, doc: 'Form of Label — if changed', requirement: 'Optional' },
+  { no: 14, doc: 'Raw Material Details — if changed', requirement: 'Optional' },
 ];
 
 export default function DocumentChecklist({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted }) {
