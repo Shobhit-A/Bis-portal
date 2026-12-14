@@ -26,10 +26,10 @@ export default function DocumentChecklist({ formData, getDocForField }) {
       isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (amendment / revalidation only)', status: 'Not applicable', required: false }]],
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
       ...(set ? set.docs.map(req) : [{ label: 'IECEx / EU / Indian-lab certificate set', status: 'Choose a set', required: true }]),
-      { label: 'Certificate covers the complete camera and all electrical components', status: cert.coversWholeCamera ? 'Done' : 'Missing', required: true },
+      { label: 'Certificate covers the complete equipment and all electrical components', status: cert.coversWholeCamera ? 'Done' : 'Missing', required: true },
       ...CERT_OPTIONAL.map(opt),
     ]],
-    ['Indian agent or service provider (imported cameras)', AGENT_DOCS.map(d => imported ? req(d) : { label: d[1], status: 'Not applicable', required: false })],
+    ['Indian agent or service provider (imported equipment)', AGENT_DOCS.map(d => imported ? req(d) : { label: d[1], status: 'Not applicable', required: false })],
     ['Technical and fee', [...TECH_DOCS.map(req), opt(RECEIPT)]],
     ['Product documents', PRODUCT_DOCS.map(req)],
     ['Supporting documents (optional)', RECOMMENDED.map(opt)],
@@ -40,7 +40,7 @@ export default function DocumentChecklist({ formData, getDocForField }) {
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — Explosion-Proof Camera</div>
+        <div className="section-header">Document Checklist — PESO Ex Electrical Equipment</div>
         <div className="p-6 space-y-5">
           <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
           {groups.map(([title, rows]) => (

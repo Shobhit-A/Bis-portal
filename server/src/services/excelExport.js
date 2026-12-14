@@ -1566,13 +1566,16 @@ async function generateExcelPESO(submission) {
   ws.columns = [{ width: 34 }, { width: 40 }, { width: 28 }, { width: 40 }];
   let r = 1;
   spacer(ws, r++, 4, 8);
-  titleRow(ws, r++, 4, 'PESO CERTIFICATION — EXPLOSION-PROOF CAMERA');
+  titleRow(ws, r++, 4, 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
   const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');
+  const CATS = { ex_electrical: 'Petroleum Rules, 2002 — Ex electrical equipment (Rule 106)' };
+  lv1(ws, r++, 'PESO Category *', CATS[app.category] || '');
+  lv1(ws, r++, 'Product Type *', app.productType === 'Other' ? app.productTypeOther || 'Other' : app.productType || '');
   lv1(ws, r++, 'Application Type *', TYPES[app.applicationType] || '');
   if (renewal) {
     lv1(ws, r++, 'Previous PESO Approval *', getDoc(docs, 'application_previous_approval'));
@@ -1583,8 +1586,8 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Factory Address *', app.factoryAddress || '', 4, 28);
   lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Origin *', app.origin === 'indian' ? 'Made in India' : app.origin === 'imported' ? 'Imported' : '');
   lv1(ws, r++, 'Company Profile & Registration *', getDoc(docs, 'application_company_profile'));
-  lv1(ws, r++, 'Camera Series *', app.cameraSeries || '');
-  lv1(ws, r++, 'Camera Models *', app.cameraModels || '', 4, 40);
+  lv1(ws, r++, 'Product Series *', app.cameraSeries || '');
+  lv1(ws, r++, 'Models *', app.cameraModels || '', 4, 40);
   lv1(ws, r++, 'Description & Intended Use *', app.productDescription || '', 4, 40);
   lv2(ws, r++, 'Ex Marking *', app.exMarking || '', 'Protection Concept *', app.protectionConcept || '');
   lv2(ws, r++, 'Gas Group *', app.gasGroup || '', 'Zone *', app.zone || '');
@@ -1601,7 +1604,7 @@ async function generateExcelPESO(submission) {
   const set = PESO_CERT_SETS[cert.set];
   lv1(ws, r++, 'Certificate Set *', set ? set[0] : '');
   (set ? set[1] : []).forEach(([key, label]) => lv1(ws, r++, `  ↳ ${label}`, getDoc(docs, key)));
-  lv1(ws, r++, 'Covers complete camera & all electrical components', cert.coversWholeCamera ? 'Yes' : 'No');
+  lv1(ws, r++, 'Covers complete equipment & all electrical components', cert.coversWholeCamera ? 'Yes' : 'No');
   lv1(ws, r++, 'Component Certificates (if applicable)', getDoc(docs, 'certificates_components'));
   lv1(ws, r++, 'Assembly Evidence (if applicable)', getDoc(docs, 'certificates_assembly'));
   spacer(ws, r++, 4, 6);

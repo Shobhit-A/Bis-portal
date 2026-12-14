@@ -22,7 +22,7 @@ export const SETS = {
   ] },
 };
 
-// Conditional (SOP / AV checklist D6, E7): only when the camera uses separately certified components or is an assembly
+// Conditional (SOP / AV checklist D6, E7): only when the equipment uses separately certified components or is an assembly
 export const OPTIONAL = [
   ['certificates_components', 'Component certificates and supporting test evidence (where applicable)'],
   ['certificates_assembly', 'Assembly: component schedule and assembly-level conformity evidence (where applicable)'],
@@ -36,9 +36,9 @@ export const allowedSets = (formData) => {
 Certificates.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.certificates || {};
   const missing = [];
-  if (!SETS[d.set] || !allowedSets(formData).includes(d.set)) missing.push('Certificate Set (valid for the camera origin)');
+  if (!SETS[d.set] || !allowedSets(formData).includes(d.set)) missing.push('Certificate Set (valid for the equipment origin)');
   else missing.push(...missingDocs(SETS[d.set].docs, getDocForField));
-  if (!d.coversWholeCamera) missing.push('Confirmation that the certificate covers the complete camera');
+  if (!d.coversWholeCamera) missing.push('Confirmation that the certificate covers the complete equipment');
   return missing;
 };
 
@@ -56,7 +56,7 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
         <div className="p-6 space-y-4">
           <Field label="Which certificate set are you submitting?" required>
             <div className="space-y-2 pt-1">
-              {!origin && <p className="text-xs text-yellow-700">Select the camera origin on the Application tab first.</p>}
+              {!origin && <p className="text-xs text-yellow-700">Select the equipment origin on the Application tab first.</p>}
               {allowed.map(k => [k, SETS[k]]).map(([k, s]) => (
                 <label key={k} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                   <input type="radio" checked={data.set === k} onChange={() => set('set', k)} disabled={isSubmitted} /> {s.label}
@@ -72,7 +72,7 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
           <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer pt-2">
             <input type="checkbox" className="mt-0.5" checked={data.coversWholeCamera || false}
               onChange={e => set('coversWholeCamera', e.target.checked)} disabled={isSubmitted} />
-            The certificate / report covers the complete camera and all electrical components in it *
+            The certificate / report covers the complete equipment and all electrical components in it *
           </label>
           {OPTIONAL.map(doc => <PesoDoc key={doc[0]} doc={doc} {...docProps} />)}
         </div>

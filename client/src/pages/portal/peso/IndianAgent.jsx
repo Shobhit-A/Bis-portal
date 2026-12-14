@@ -38,7 +38,7 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Indian Agent / Service Provider (imported cameras)</div>
+        <div className="section-header">Indian Agent / Service Provider (imported equipment)</div>
         <div className="p-6 space-y-4">
           <Field label="Agent / Service Provider Name" required><input {...d('agentName')} /></Field>
           <Field label="Correspondence Address" required><textarea rows={2} {...d('agentAddress')} /></Field>
