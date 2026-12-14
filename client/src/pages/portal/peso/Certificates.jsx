@@ -1,0 +1,75 @@
+import { Field } from '../../../components/FormField';
+import { PesoDoc, missingDocs } from './PesoDoc';
+
+const SETS = {
+// Per PESO SOP (2025): Indian-made → Indian lab or IECEx; imported → IECEx or EU (EU-based manufacturers only)
+  A: { label: 'Set A — IECEx', origins: ['indian', 'imported'], docs: [
+    ['certificates_iecex_coc', 'IECEx Certificate of Conformity'],
+    ['certificates_iecex_test_report', 'IECEx Test Report'],
+    ['certificates_iecex_drawing', 'Certified Drawing'],
+  ] },
+  B: { label: 'Set B — EU Type Examination (EU-based manufacturers only)', origins: ['imported'], docs: [
+    ['certificates_eu_type_exam', 'EU Type Examination Certificate'],
+    ['certificates_eu_test_report', 'Test Report'],
+    ['certificates_eu_drawing', 'Certified Drawing'],
+    ['certificates_eu_pqan', 'Production Quality Assurance Notification'],
+    ['certificates_eu_doc', 'Declaration of Conformity'],
+  ] },
+  C: { label: 'Set C — Indian test lab recognised by CCE', origins: ['indian'], docs: [
+    ['certificates_lab_certificate', 'Test Certificate from CCE-recognised lab'],
+    ['certificates_lab_test_report', 'Test Report from CCE-recognised lab'],
+    ['certificates_lab_drawing', 'Certified Drawing'],
+  ] },
+};
+
+const allowedSets = (formData) => {
+  const origin = formData.application?.origin;
+  return Object.keys(SETS).filter(k => !origin || SETS[k].origins.includes(origin));
+};
+
+Certificates.isComplete = (formData, getDocForField = () => null) => {
+  const d = formData.certificates || {};
+  const missing = [];
+  if (!SETS[d.set] || !allowedSets(formData).includes(d.set)) missing.push('Certificate Set (valid for the camera origin)');
+  else missing.push(...missingDocs(SETS[d.set].docs, getDocForField));
+  if (!d.coversWholeCamera) missing.push('Confirmation that the certificate covers the complete camera');
+  return missing;
+};
+
+export default function Certificates({ formData, updateSection, isSubmitted, ...docProps }) {
+  const data = formData.certificates || {};
+  const set = (key, val) => updateSection('certificates', { ...data, [key]: val });
+  const allowed = allowedSets(formData);
+  const chosen = allowed.includes(data.set) ? SETS[data.set] : null;
+  const origin = formData.application?.origin;
+
+  return (
+    <div className="space-y-6">
+      <div className="card">
+        <div className="section-header">Certificates (any one set)</div>
+        <div className="p-6 space-y-4">
+          <Field label="Which certificate set are you submitting?" required>
+            <div className="space-y-2 pt-1">
+              {!origin && <p className="text-xs text-yellow-700">Select the camera origin on the Application tab first.</p>}
+              {allowed.map(k => [k, SETS[k]]).map(([k, s]) => (
+                <label key={k} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" checked={data.set === k} onChange={() => set('set', k)} disabled={isSubmitted} /> {s.label}
+                </label>
+              ))}
+            </div>
+          </Field>
+          {chosen && (
+            <div className="space-y-4 pl-6 border-l-2 border-primary/20">
+              {chosen.docs.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
+            </div>
+          )}
+          <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer pt-2">
+            <input type="checkbox" className="mt-0.5" checked={data.coversWholeCamera || false}
+              onChange={e => set('coversWholeCamera', e.target.checked)} disabled={isSubmitted} />
+            The certificate / report covers the complete camera and all electrical components in it *
+          </label>
+        </div>
+      </div>
+    </div>
+  );
+}

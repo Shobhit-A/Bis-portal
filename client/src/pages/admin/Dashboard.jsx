@@ -403,6 +403,7 @@ export default function AdminDashboard() {
                         row.formType === 'CRS' ? 'bg-amber-100 text-amber-700' :
                         row.formType === 'WPC' ? 'bg-teal-100 text-teal-700' :
                         row.formType === 'ISI_RENEWAL' ? 'bg-rose-100 text-rose-700' :
+                        row.formType === 'PESO' ? 'bg-orange-100 text-orange-700' :
                         'bg-blue-100 text-blue-700'
                       }`}>
                         {FORM_TYPE_LABELS[row.formType] || row.formType}

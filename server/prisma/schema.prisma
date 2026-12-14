@@ -32,6 +32,7 @@ enum FormType {
   CRS
   WPC
   ISI_RENEWAL
+  PESO
 }
 
 model Submission {

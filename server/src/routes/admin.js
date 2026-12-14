@@ -3,7 +3,7 @@ const bcrypt = require('bcryptjs');
 const archiver = require('archiver');
 const { body, validationResult } = require('express-validator');
 const { adminMiddleware } = require('../middleware/authMiddleware');
-const { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal } = require('../services/excelExport');
+const { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO } = require('../services/excelExport');
 const { getObjectStream } = require('../services/storage');
 const { sendActivationEmail } = require('../services/emailService');
 const { FORM_TYPES } = require('../constants');
@@ -176,6 +176,7 @@ router.get('/submissions/:id/excel', async (req, res) => {
       : submission.formType === 'ISI' ? await generateExcelISI(submission)
       : submission.formType === 'WPC' ? await generateExcelWPC(submission)
       : submission.formType === 'ISI_RENEWAL' ? await generateExcelISIRenewal(submission)
+      : submission.formType === 'PESO' ? await generateExcelPESO(submission)
       : await generateExcel(submission);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.setHeader('Content-Disposition', `attachment; filename="${submission.user.username}_BIS_Form.xlsx"`);

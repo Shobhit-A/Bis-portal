@@ -14,6 +14,7 @@ import { FMCS_TABS, FMCS_TAB_COMPONENTS } from './pages/portal/fmcsTabs';
 import { ISI_TABS, ISI_TAB_COMPONENTS } from './pages/portal/isiTabs';
 import { CRS_TABS, CRS_TAB_COMPONENTS } from './pages/portal/crsTabs';
 import { WPC_TABS, WPC_TAB_COMPONENTS } from './pages/portal/wpcTabs';
+import { PESO_TABS, PESO_TAB_COMPONENTS } from './pages/portal/pesoTabs';
 import { ISI_RENEWAL_TABS, ISI_RENEWAL_TAB_COMPONENTS } from './pages/portal/isiRenewalTabs';
 
 function ProtectedRoute({ children, role }) {
@@ -46,6 +47,8 @@ function AppRoutes() {
       <Route path="/portal/wpc/:submissionId/*" element={<ProtectedRoute role="CLIENT"><PortalLayout basePath="/portal/wpc" TABS={WPC_TABS} tabComponents={WPC_TAB_COMPONENTS} /></ProtectedRoute>} />
       <Route path="/portal/isi-renewal" element={<ProtectedRoute role="CLIENT"><MyForms formType="ISI_RENEWAL" basePath="/portal/isi-renewal" title="ISI License Renewal Forms" /></ProtectedRoute>} />
       <Route path="/portal/isi-renewal/:submissionId/*" element={<ProtectedRoute role="CLIENT"><PortalLayout basePath="/portal/isi-renewal" TABS={ISI_RENEWAL_TABS} tabComponents={ISI_RENEWAL_TAB_COMPONENTS} /></ProtectedRoute>} />
+      <Route path="/portal/peso" element={<ProtectedRoute role="CLIENT"><MyForms formType="PESO" basePath="/portal/peso" title="PESO Forms" /></ProtectedRoute>} />
+      <Route path="/portal/peso/:submissionId/*" element={<ProtectedRoute role="CLIENT"><PortalLayout basePath="/portal/peso" TABS={PESO_TABS} tabComponents={PESO_TAB_COMPONENTS} /></ProtectedRoute>} />
       <Route path="/" element={<Navigate to="/login" />} />
       <Route path="*" element={<Navigate to="/login" />} />
     </Routes>

@@ -37,6 +37,18 @@ export function Select({ value, onChange, options, placeholder = 'Select...', cl
 const DEFAULT_ACCEPT = { 'application/pdf': ['.pdf'], 'image/jpeg': ['.jpg', '.jpeg'], 'image/png': ['.png'] };
 const DEFAULT_ACCEPT_LABEL = 'PDF, JPG, PNG';
 
+// Lists, plans and reports are often spreadsheets or Word files — the server accepts these types too
+export const DOC_OR_SHEET = {
+  accept: {
+    ...DEFAULT_ACCEPT,
+    'application/vnd.ms-excel': ['.xls'],
+    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
+    'application/msword': ['.doc'],
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
+  },
+  acceptLabel: 'PDF, JPG, PNG, Excel, Word',
+};
+
 export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRemoved, accept = DEFAULT_ACCEPT, acceptLabel = DEFAULT_ACCEPT_LABEL, maxSizeMB = 5 }) {
   const submissionId = useContext(SubmissionIdContext);
   const [uploading, setUploading] = useState(false);

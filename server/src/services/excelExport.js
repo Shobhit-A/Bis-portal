@@ -1543,4 +1543,72 @@ async function generateExcelISIRenewal(submission) {
   return wb;
 }
 
-module.exports = { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal };
+// Field keys and upload fieldKeys must match client/src/pages/portal/peso/*.jsx
+const PESO_CERT_SETS = {
+  A: ['Set A — IECEx', [['certificates_iecex_coc', 'IECEx Certificate of Conformity'], ['certificates_iecex_test_report', 'IECEx Test Report'], ['certificates_iecex_drawing', 'Certified Drawing']]],
+  B: ['Set B — EU', [['certificates_eu_type_exam', 'EU Type Examination Certificate'], ['certificates_eu_test_report', 'Test Report'], ['certificates_eu_drawing', 'Certified Drawing'], ['certificates_eu_pqan', 'Production Quality Assurance Notification'], ['certificates_eu_doc', 'Declaration of Conformity']]],
+  C: ['Set C — CCE-recognised Indian lab', [['certificates_lab_certificate', 'Test Certificate'], ['certificates_lab_test_report', 'Test Report'], ['certificates_lab_drawing', 'Certified Drawing']]],
+};
+
+async function generateExcelPESO(submission) {
+  const wb = new ExcelJS.Workbook();
+  wb.creator = 'Absolute Veritas Portal';
+  wb.created = new Date();
+  const fd = submission.formData || {};
+  const docs = submission.documents || [];
+  const app = fd.application || {};
+  const cert = fd.certificates || {};
+  const agent = fd.agent || {};
+  const tech = fd.technical || {};
+  const imported = app.origin !== 'indian';
+
+  const ws = wb.addWorksheet('PESO Application');
+  ws.columns = [{ width: 34 }, { width: 40 }, { width: 28 }, { width: 40 }];
+  let r = 1;
+  spacer(ws, r++, 4, 8);
+  titleRow(ws, r++, 4, 'PESO CERTIFICATION — EXPLOSION-PROOF CAMERA');
+  noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Application & Product');
+  lv2(ws, r++, 'Applicant Company *', app.applicantName || '', 'Manufacturer *', app.manufacturerName || '');
+  lv1(ws, r++, 'Manufacturer Address', app.manufacturerAddress || '', 4, 28);
+  lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Origin *', app.origin === 'indian' ? 'Made in India' : app.origin === 'imported' ? 'Imported' : '');
+  lv2(ws, r++, 'Camera Series *', app.cameraSeries || '', 'Ex Marking *', app.exMarking || '');
+  lv1(ws, r++, 'Camera Models *', app.cameraModels || '', 4, 40);
+  lv1(ws, r++, 'Applicable Standards', app.standards || '');
+  lv2(ws, r++, 'Authorised Signatory *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
+  lv1(ws, r++, 'Signed Application Form', getDoc(docs, 'application_signed_form'));
+  lv1(ws, r++, 'Covering Letter to CCE', getDoc(docs, 'application_covering_letter'));
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Certificates');
+  const set = PESO_CERT_SETS[cert.set];
+  lv1(ws, r++, 'Certificate Set *', set ? set[0] : '');
+  (set ? set[1] : []).forEach(([key, label]) => lv1(ws, r++, `  ↳ ${label}`, getDoc(docs, key)));
+  lv1(ws, r++, 'Covers complete camera & all electrical components', cert.coversWholeCamera ? 'Yes' : 'No');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Indian Agent / Service Provider');
+  if (!imported) lv1(ws, r++, 'Not applicable', 'Made in India');
+  else {
+    lv1(ws, r++, 'Agent Name *', agent.agentName || '');
+    lv1(ws, r++, 'Address *', agent.agentAddress || '', 4, 28);
+    lv1(ws, r++, 'Incorporation / Partnership / LLP / GST+PAN', getDoc(docs, 'agent_incorporation'));
+    lv1(ws, r++, 'Authorisation Letter to CCE', getDoc(docs, 'agent_authorisation_letter'));
+    lv1(ws, r++, 'Service Agreement', getDoc(docs, 'agent_service_agreement'));
+  }
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Technical & Fee');
+  const count = parseInt(tech.certificateCount) || 0;
+  lv1(ws, r++, 'Technical Manpower / Equipment / QC Instruments', getDoc(docs, 'technical_manpower_equipment'));
+  lv2(ws, r++, 'Certificates Applied For *', count || '', 'Scrutiny Fee (₹2,000 each)', count ? `₹${(count * 2000).toLocaleString('en-IN')}` : '');
+  lv1(ws, r++, 'Fee Payment Receipt', getDoc(docs, 'technical_fee_receipt'));
+  lv1(ws, r++, 'IECEx Quality Assessment Report (recommended)', getDoc(docs, 'technical_iecex_qar'));
+  lv1(ws, r++, 'Datasheet / Brochure (recommended)', getDoc(docs, 'technical_datasheet'));
+
+  return wb;
+}
+
+module.exports = { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO };

@@ -56,6 +56,12 @@ const SECTIONS_BY_TYPE = {
     { key: 'consignee', label: 'Consignee Details' },
     { key: 'fee', label: 'Fee Details & Payment' },
   ],
+  PESO: [
+    { key: 'application', label: 'Application & Product' },
+    { key: 'certificates', label: 'Certificates' },
+    { key: 'agent', label: 'Indian Agent' },
+    { key: 'technical', label: 'Technical & Fee' },
+  ],
 };
 
 export default function SubmissionView() {

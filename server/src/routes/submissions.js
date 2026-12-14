@@ -8,9 +8,12 @@ const router = express.Router();
 const prisma = require('../db');
 
 // Multer config — buffer in memory, then streamed to R2 (no local disk involved)
+// Server-wide cap = the largest per-field limit the client offers (PESO certificates/test reports).
+// ponytail: files are buffered in RAM; on Render's 512 MB plan many simultaneous 20 MB uploads could exhaust it — stream to R2 if that happens
+const MAX_UPLOAD_MB = 20;
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: (parseInt(process.env.MAX_FILE_SIZE_MB) || 5) * 1024 * 1024 },
+  limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024 },
   fileFilter: (req, file, cb) => {
     const allowed = ['application/pdf', 'image/jpeg', 'image/png', 'image/jpg', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/vnd.ms-excel', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
     if (allowed.includes(file.mimetype)) cb(null, true);

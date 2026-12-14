@@ -1,18 +1,4 @@
-import { Field, FileUpload } from '../../../components/FormField';
-
-// Lists/plans are usually spreadsheets — server already accepts these types
-const DOC_OR_SHEET = {
-  accept: {
-    'application/pdf': ['.pdf'],
-    'image/jpeg': ['.jpg', '.jpeg'],
-    'image/png': ['.png'],
-    'application/vnd.ms-excel': ['.xls'],
-    'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-    'application/msword': ['.doc'],
-    'application/vnd.openxmlformats-officedocument.wordprocessingml.document': ['.docx'],
-  },
-  acceptLabel: 'PDF, JPG, PNG, Excel, Word',
-};
+import { Field, FileUpload, DOC_OR_SHEET } from '../../../components/FormField';
 
 function YesNo({ value, onChange, isSubmitted }) {
   return (
