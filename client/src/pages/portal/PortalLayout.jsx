@@ -117,7 +117,6 @@ export default function PortalLayout({ basePath, TABS, tabComponents }) {
     <SubmissionIdContext.Provider value={submissionId}>
       <div className="min-h-screen bg-surface flex flex-col">
         <div className="sticky top-0 z-20 shrink-0">
-          {/* Navbar */}
           <nav className="bg-white border-b border-border shadow-sm px-6 py-3 flex items-center justify-between">
             <div className="flex items-center gap-3">
               <button onClick={() => navigate(basePath)} className="text-gray-400 hover:text-primary" title="Back to My Forms">

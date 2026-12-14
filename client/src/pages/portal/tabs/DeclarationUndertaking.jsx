@@ -78,7 +78,6 @@ export default function DeclarationUndertaking({ formData, updateSection, getDoc
         </div>
       </div>
 
-      {/* Declaration text */}
       <div className="card border-primary/30">
         <div className="p-6">
           <div className="bg-blue-50 border border-blue-200 rounded p-4 text-sm text-blue-800 mb-6">

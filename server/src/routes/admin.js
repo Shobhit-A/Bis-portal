@@ -11,7 +11,6 @@ const { FORM_TYPES } = require('../constants');
 const router = express.Router();
 const prisma = require('../db');
 
-// All admin routes require admin role
 router.use(adminMiddleware);
 
 // GET /api/admin/users — list all clients

@@ -43,7 +43,6 @@ export default function OrganizationProfile({ formData, updateSection, getDocFor
         Following Details are crucial while appling for BIS Certification License. Please fill correct details and upload corresponding documents. Incorrect details or/and documents may lead to rejection of your application.
       </p>
 
-      {/* User Details */}
       <div className="card">
         <div className="section-header">Organization Profile</div>
         <div className="p-6">
@@ -55,7 +54,6 @@ export default function OrganizationProfile({ formData, updateSection, getDocFor
         </div>
       </div>
 
-      {/* Firm / Office Details */}
       <div className="card">
         <div className="section-header">Firm/Office Details</div>
         <div className="p-6 space-y-4">
@@ -104,7 +102,6 @@ export default function OrganizationProfile({ formData, updateSection, getDocFor
         </div>
       </div>
 
-      {/* Registration Details */}
       <div className="card">
         <div className="section-header">Registration Details</div>
         <div className="p-6 space-y-4">
@@ -133,7 +130,6 @@ export default function OrganizationProfile({ formData, updateSection, getDocFor
         </div>
       </div>
 
-      {/* Factory Details */}
       <div className="card">
         <div className="section-header">Factory Details</div>
         <div className="p-6 space-y-4">

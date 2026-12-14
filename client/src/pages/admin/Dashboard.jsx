@@ -288,7 +288,6 @@ export default function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-surface flex">
-      {/* Sidebar — other Absolute Veritas platforms */}
       <aside className="w-56 bg-primary shrink-0 flex flex-col py-6 px-3 gap-1">
         <div className="px-3 mb-6">
           <div className="bg-white rounded-lg px-2.5 py-2 inline-block">
@@ -307,7 +306,6 @@ export default function AdminDashboard() {
       </aside>
 
       <div className="flex-1 min-w-0">
-        {/* Navbar */}
         <nav className="bg-white border-b border-border shadow-sm px-6 py-3 flex items-center justify-between">
           <span className="text-gray-900 font-semibold text-sm">Absolute Veritas Form Submission · Admin</span>
           <div className="flex items-center gap-4">
@@ -319,7 +317,6 @@ export default function AdminDashboard() {
         </nav>
 
       <div className="max-w-6xl mx-auto px-6 py-8">
-        {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
           {[
             { label: 'Total Clients', value: stats.total, color: 'text-primary' },
@@ -335,7 +332,6 @@ export default function AdminDashboard() {
         </div>
 
 
-        {/* Pending Approvals */}
         {pendingUsers.length > 0 && (
           <div className="mb-8">
             <h2 className="text-sm font-semibold text-gray-900 flex items-center gap-2 mb-3">
@@ -371,7 +367,6 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {/* Header */}
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <Users size={18} className="text-primary" /> Client Accounts
@@ -381,7 +376,6 @@ export default function AdminDashboard() {
           </button>
         </div>
 
-        {/* Table */}
         <div className="card overflow-hidden">
           <table className="w-full text-sm">
             <thead>

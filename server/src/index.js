@@ -42,7 +42,6 @@ app.use(limiter);
 // Documents are stored in Cloudflare R2, served via authenticated API routes
 // (see routes/admin.js and routes/submissions.js) — no local static mount needed.
 
-// Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/admin', authMiddleware, adminRoutes);
 app.use('/api/submissions', authMiddleware, submissionsRoutes);
@@ -54,7 +53,6 @@ app.get('/api/health', async (req, res) => {
   res.json({ status: 'ok', time: new Date().toISOString() });
 });
 
-// Global error handler
 app.use((err, req, res, next) => {
   console.error(err.stack);
   if (err.code === 'LIMIT_FILE_SIZE') return res.status(400).json({ error: 'File too large. Maximum size is 5MB.' });

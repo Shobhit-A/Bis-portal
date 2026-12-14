@@ -40,7 +40,6 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      {/* Main */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
           <div className="card p-8">
@@ -132,7 +131,6 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <div className="py-4 text-center text-xs text-gray-400 border-t border-border">
         © {new Date().getFullYear()} Absolute Veritas · BIS Certification Consultancy · New Delhi, India
       </div>

@@ -46,13 +46,11 @@ export default function RegisterPage() {
 
   return (
     <div className="min-h-screen bg-surface flex flex-col">
-      {/* Header */}
       <div className="bg-white border-b border-border shadow-sm px-6 py-4 flex items-center gap-3">
         <img src="/logo.png" alt="Absolute Veritas" className="h-9 w-auto object-contain" />
         <span className="text-gray-900 font-semibold text-sm tracking-wide">ABSOLUTE VERITAS FORM SUBMISSION</span>
       </div>
 
-      {/* Main */}
       <div className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-sm">
           <div className="card p-8">
@@ -168,7 +166,6 @@ export default function RegisterPage() {
         </div>
       </div>
 
-      {/* Footer */}
       <div className="py-4 text-center text-xs text-gray-400 border-t border-border">
         © {new Date().getFullYear()} Absolute Veritas · BIS Certification Consultancy · New Delhi, India
       </div>

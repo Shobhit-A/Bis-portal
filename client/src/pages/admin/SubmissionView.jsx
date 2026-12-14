@@ -182,14 +182,12 @@ export default function SubmissionView() {
       </nav>
 
       <div className="max-w-5xl mx-auto px-6 py-8">
-        {/* Info bar */}
         <div className="card p-4 mb-6 flex items-center gap-6 text-sm">
           <div><span className="text-gray-500">Status:</span> <span className={`font-medium ${submission.status === 'SUBMITTED' ? 'text-green-600' : submission.status === 'IN_PROGRESS' ? 'text-yellow-600' : 'text-gray-500'}`}>{submission.status.replace('_', ' ')}</span></div>
           <div><span className="text-gray-500">Last updated:</span> <span className="font-medium">{new Date(submission.updatedAt).toLocaleString('en-IN')}</span></div>
           <div><span className="text-gray-500">Documents:</span> <span className="font-medium">{submission.documents?.length || 0} files</span></div>
         </div>
 
-        {/* Tabs */}
         <div className="flex gap-1 overflow-x-auto mb-0 pb-0">
           {SECTIONS.map(s => (
             <button key={s.key} onClick={() => setActiveTab(s.key)}

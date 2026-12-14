@@ -100,7 +100,6 @@ function lv1(ws, row, label, value, ncol = 4, h = 20) {
 
 // Draw a styled table — headers row + data rows
 function drawTable(ws, startRow, headers, dataRows, colCount) {
-  // Header row
   ws.getRow(startRow).height = 28;
   headers.forEach((h, i) => {
     if (h.merge) {
@@ -113,7 +112,6 @@ function drawTable(ws, startRow, headers, dataRows, colCount) {
     }
   });
 
-  // Fill empty header cells
   for (let c = 1; c <= colCount; c++) {
     const cell = ws.getCell(startRow, c);
     if (!cell.value && (!cell.fill || cell.fill.fgColor?.argb !== 'FF1F5C99')) {
@@ -600,7 +598,6 @@ function addChecklistSheet(wb, checklist, docs, clientInfo) {
   noteRow(ws, r++, NC, 'Please collect and submit all documents listed below. Mark status once provided.');
   spacer(ws, r++, NC, 6);
 
-  // Header
   ws.getRow(r).height = 28;
   ['S.No.', 'Document', 'Requirement', 'Template\nProvided?', 'Status\n(Provided / Pending)'].forEach((h, i) => {
     setCell(ws, r, i + 1, h, { bold: true, fg: 'FFFFFFFF', bg: 'FF1F5C99', size: 9, align: 'center', wrap: true });
@@ -712,7 +709,6 @@ async function generateExcel(submission) {
 
     // Email — label A, value B-D merged
     lv1(ws, r++, 'Email *', reg.email);
-    // Password
     lv1(ws, r++, 'Password *', reg.password);
     spacer(ws, r++, 4, 4);
     // Name — A=label, B=salutation, C=first, D=last
@@ -722,7 +718,6 @@ async function generateExcel(submission) {
     setCell(ws, r, 3, reg.firstName || '', { bg: 'FFFFFFFF', size: 10 });
     setCell(ws, r, 4, reg.lastName || '', { bg: 'FFFFFFFF', size: 10 });
     r++;
-    // Middle Name
     lv1(ws, r++, 'Middle Name', reg.middleName || '');
     spacer(ws, r++, 4, 4);
     lv2(ws, r++, 'Date of Birth *', reg.dob || '', 'Mobile Number *', reg.mobile ? '+91 ' + reg.mobile : '');
@@ -734,7 +729,6 @@ async function generateExcel(submission) {
     spacer(ws, r++, 4, 6);
     infoRow(ws, r++, 4, 'NOTE: CAPTCHA is filled directly on the BIS portal — not required here.');
 
-    // Footer
     spacer(ws, r++, 4, 5);
     mergeSet(ws, r, 1, r, 4, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
   }

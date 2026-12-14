@@ -136,7 +136,6 @@ router.post('/:id/documents', upload.single('file'), async (req, res) => {
     if (!submission) return res.status(404).json({ error: 'Form not found' });
     if (submission.status === 'SUBMITTED') return res.status(403).json({ error: 'Form already submitted. Contact admin to unlock.' });
 
-    // Remove old doc for same fieldKey if exists
     const existing = await prisma.document.findFirst({ where: { submissionId: submission.id, fieldKey } });
     if (existing) {
       await deleteObject(existing.filePath);
