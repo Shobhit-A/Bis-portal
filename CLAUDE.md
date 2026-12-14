@@ -8,7 +8,7 @@ BIS Client Portal for Absolute Veritas (a BIS/FMCS certification consultancy) �
 
 ## Commands
 
-There is no root-level tooling — `client/` and `server/` are independent npm projects with their own `node_modules`. The root `package.json` is a vestigial leftover (not installed, nothing runs from it) — ignore it.
+There is no root-level tooling — `client/` and `server/` are independent npm projects with their own `node_modules`.
 
 **Server** (`server/`):
 ```bash
