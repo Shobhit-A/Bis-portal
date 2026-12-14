@@ -95,6 +95,12 @@ export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRe
     accept,
     maxSize: maxSizeMB * 1024 * 1024,
     multiple: false,
+    onDropRejected: ([rejection]) => {
+      const code = rejection?.errors[0]?.code;
+      toast.error(code === 'file-too-large' ? `${rejection.file.name} is larger than ${maxSizeMB}MB`
+        : code === 'file-invalid-type' ? `${rejection.file.name}: allowed types are ${acceptLabel}`
+        : rejection?.errors[0]?.message || 'File not accepted');
+    },
   });
 
   if (doc) {
