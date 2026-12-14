@@ -1,4 +1,4 @@
-import { useCallback, useState, createContext, useContext } from 'react';
+import { useCallback, useEffect, useState, createContext, useContext } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Upload, X, CheckCircle } from 'lucide-react';
 import api from '../lib/axios';
@@ -53,6 +53,8 @@ export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRe
   const submissionId = useContext(SubmissionIdContext);
   const [uploading, setUploading] = useState(false);
   const [doc, setDoc] = useState(existingDoc || null);
+  // Tabs mount before the submission loads, so pick up existingDoc when it arrives
+  useEffect(() => setDoc(existingDoc || null), [existingDoc?.id]);
 
   const onDrop = useCallback(async (acceptedFiles) => {
     const file = acceptedFiles[0];
