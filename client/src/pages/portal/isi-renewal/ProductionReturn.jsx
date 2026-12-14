@@ -21,6 +21,7 @@ ProductionReturn.isComplete = (formData) => {
   if (!d.coveredQuantity) missing.push('Production covered with BIS Certification Mark — Quantity (In the terms of Unit Defined)');
   if (!d.coveredValue) missing.push('Production covered with BIS Certification Mark — Value Rs.');
   if (!d.difficulties) missing.push('Brief information regarding difficulties, if any');
+  if (parseFloat(d.notCoveredQuantity) > 0 && !d.notCoveredReason) missing.push('Reason(s) for quantity not covered with BIS Certification Mark');
   return missing;
 };
 
@@ -67,6 +68,11 @@ export default function ProductionReturn({ formData, updateSection, isSubmitted 
           <Field label="Quantity not covered with BIS Certification Mark (In the terms of Unit Defined)">
             <input {...d('notCoveredQuantity')} />
           </Field>
+          {parseFloat(data.notCoveredQuantity) > 0 && (
+            <Field label="Reason(s) for quantity not covered with BIS Certification Mark" required>
+              <textarea className="input" rows={2} value={data.notCoveredReason || ''} onChange={e => set('notCoveredReason', e.target.value)} disabled={isSubmitted} />
+            </Field>
+          )}
           <Field label="Brief information regarding difficulties if any, experienced in operating of BIS Licence" required>
             <textarea className="input" rows={3} value={data.difficulties || ''} onChange={e => set('difficulties', e.target.value)} disabled={isSubmitted} />
           </Field>

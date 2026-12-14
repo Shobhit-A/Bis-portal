@@ -8,6 +8,8 @@ Authentication.isComplete = (formData, getDocForField) => {
   const missing = [];
   if (!getDocForField('authentication_ca_affidavit')) missing.push('Authentication by Chartered Accountant / Affidavit-Undertaking');
   if (!d.agreed) missing.push('I Agree to the Declaration & Notice');
+  if (!d.signatoryName) missing.push('Authorised Signatory Name');
+  if (!d.signatoryDesignation) missing.push('Authorised Signatory Designation');
   return missing;
 };
 
@@ -49,6 +51,14 @@ export default function Authentication({ formData, updateSection, getDocForField
               onChange={e => set('agreed', e.target.checked)} disabled={isSubmitted} />
             I Agree
           </label>
+          <div className="form-row">
+            <Field label="Authorised Signatory Name" required>
+              <input className="input" value={data.signatoryName || ''} onChange={e => set('signatoryName', e.target.value)} disabled={isSubmitted} />
+            </Field>
+            <Field label="Designation" required>
+              <input className="input" placeholder="e.g. Director, CEO" value={data.signatoryDesignation || ''} onChange={e => set('signatoryDesignation', e.target.value)} disabled={isSubmitted} />
+            </Field>
+          </div>
         </div>
       </div>
     </div>

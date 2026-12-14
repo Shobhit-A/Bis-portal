@@ -35,6 +35,8 @@ export default function CertificateDetails({ formData, updateSection, isSubmitte
             <Field label="IS No" required><input {...d('isNumber')} /></Field>
             <Field label="Validity" required><input type="date" {...d('validity')} /></Field>
           </div>
+          <Field label="Full Factory Address"><textarea className="input" rows={2} {...d('factoryAddress')} /></Field>
+          <Field label="Full Office Address"><textarea className="input" rows={2} {...d('officeAddress')} /></Field>
           <Field label="Status">
             <Select value={data.status || ''} onChange={v => set('status', v)} options={STATUS_OPTIONS} placeholder="Select status" />
           </Field>

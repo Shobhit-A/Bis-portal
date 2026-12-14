@@ -1354,6 +1354,8 @@ async function generateExcelISIRenewal(submission) {
   spacer(ws, r++, NC, 4);
   lv2(ws, r++, 'CM/L Number *', cert.cmlNumber || '', 'Firm Name *', cert.firmName || '');
   lv2(ws, r++, 'Product *', cert.product || '', 'Brand', cert.brand || '');
+  lv1(ws, r++, 'Full Factory Address', cert.factoryAddress, NC);
+  lv1(ws, r++, 'Full Office Address', cert.officeAddress, NC);
   lv2(ws, r++, 'IS No *', cert.isNumber || '', 'Validity *', cert.validity || '');
   lv1(ws, r++, 'Status', cert.status || '');
   spacer(ws, r++, NC, 6);
@@ -1389,6 +1391,7 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, 'Quantity (In the terms of Unit Defined) *', production.coveredQuantity, NC);
   lv1(ws, r++, 'Value Rs. *', production.coveredValue, NC);
   lv1(ws, r++, 'Quantity not covered with BIS Certification Mark (In the terms of Unit Defined)', production.notCoveredQuantity, NC);
+  lv1(ws, r++, 'Reason(s) for non-coverage', production.notCoveredReason, NC);
   lv1(ws, r++, 'Brief information regarding difficulties if any, experienced in operating of BIS Licence *', production.difficulties, NC, 32);
   spacer(ws, r++, NC, 6);
 
@@ -1432,6 +1435,7 @@ async function generateExcelISIRenewal(submission) {
   secHeader2(ws, r++, NC, 'Declaration & Notice');
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, 'I Agree', authentication.agreed ? 'Yes' : 'No', NC);
+  lv2(ws, r++, 'Authorised Signatory', authentication.signatoryName || '', 'Designation', authentication.signatoryDesignation || '');
   spacer(ws, r++, NC, 6);
 
   secHeader(ws, r++, NC, 'Self Compliance Report — Section A: Changes in Organization Profile');
