@@ -4,20 +4,27 @@ import { PesoDoc, missingDocs } from './PesoDoc';
 
 const FEE_PER_CERTIFICATE = 2000;
 // PESO SOP lists these as one item; split so clients can upload their existing separate files
-const TECH_DOCS = [
+export const TECH_DOCS = [
   ['technical_manpower', 'Technical manpower deployed for manufacturing'],
   ['technical_equipment_list', 'List of manufacturing equipment'],
   ['technical_qc_instruments', 'Quality control instruments'],
 ];
-const RECOMMENDED = [
-  ['technical_iecex_qar', 'Valid IECEx Quality Assessment Report'],
-  ['technical_datasheet', 'Datasheet / brochure with models and Ex marking'],
+export const PRODUCT_DOCS = [
+  ['technical_datasheet', 'Datasheet / catalogue with electrical ratings and operating principle'],
+  ['technical_photos', 'Product photographs and nameplate / marking artwork'],
+  ['technical_manual', 'Installation, operating and maintenance instructions'],
 ];
-const RECEIPT = ['technical_fee_receipt', 'Scrutiny fee payment receipt'];
+export const RECOMMENDED = [
+  ['technical_iecex_qar', 'Valid IECEx Quality Assessment Report'],
+  ['technical_iso9001', 'ISO 9001 or other quality-system certificate, and customer references'],
+  ['technical_end_use', 'Purchase order / enquiry or intended end-use evidence (if requested by PESO)'],
+  ['technical_declarations', 'Non-installation or other portal declarations (if requested by PESO)'],
+];
+export const RECEIPT = ['technical_fee_receipt', 'Scrutiny fee payment receipt'];
 
 TechnicalFee.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.technical || {};
-  const missing = missingDocs(TECH_DOCS, getDocForField);
+  const missing = missingDocs([...TECH_DOCS, ...PRODUCT_DOCS], getDocForField);
   if (!(parseInt(d.certificateCount) > 0)) missing.push('Number of certificates applied for');
   return missing;
 };
@@ -38,6 +45,13 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
       </div>
 
       <div className="card">
+        <div className="section-header">Product Documents</div>
+        <div className="p-6 space-y-4">
+          {PRODUCT_DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
+        </div>
+      </div>
+
+      <div className="card">
         <div className="section-header">Scrutiny Fee</div>
         <div className="p-6 space-y-4">
           <div className="form-row">
@@ -54,7 +68,7 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
       </div>
 
       <div className="card">
-        <div className="section-header">Recommended Attachments</div>
+        <div className="section-header">Supporting Documents (optional)</div>
         <div className="p-6 space-y-4">
           {RECOMMENDED.map(doc => <PesoDoc key={doc[0]} doc={doc} {...docProps} />)}
         </div>

@@ -1,7 +1,7 @@
 import { Field } from '../../../components/FormField';
 import { PesoDoc, missingDocs } from './PesoDoc';
 
-const SETS = {
+export const SETS = {
 // Per PESO SOP (2025): Indian-made → Indian lab or IECEx; imported → IECEx or EU (EU-based manufacturers only)
   A: { label: 'Set A — IECEx', origins: ['indian', 'imported'], docs: [
     ['certificates_iecex_coc', 'IECEx Certificate of Conformity'],
@@ -9,7 +9,7 @@ const SETS = {
     ['certificates_iecex_drawing', 'Certified Drawing'],
   ] },
   B: { label: 'Set B — EU Type Examination (EU-based manufacturers only)', origins: ['imported'], docs: [
-    ['certificates_eu_type_exam', 'EU Type Examination Certificate'],
+    ['certificates_eu_type_exam', 'EU Type Examination Certificate (incl. current schedules and supplements)'],
     ['certificates_eu_test_report', 'Test Report'],
     ['certificates_eu_drawing', 'Certified Drawing'],
     ['certificates_eu_pqan', 'Production Quality Assurance Notification'],
@@ -22,7 +22,13 @@ const SETS = {
   ] },
 };
 
-const allowedSets = (formData) => {
+// Conditional (SOP / AV checklist D6, E7): only when the camera uses separately certified components or is an assembly
+export const OPTIONAL = [
+  ['certificates_components', 'Component certificates and supporting test evidence (where applicable)'],
+  ['certificates_assembly', 'Assembly: component schedule and assembly-level conformity evidence (where applicable)'],
+];
+
+export const allowedSets = (formData) => {
   const origin = formData.application?.origin;
   return Object.keys(SETS).filter(k => !origin || SETS[k].origins.includes(origin));
 };
@@ -68,6 +74,7 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
               onChange={e => set('coversWholeCamera', e.target.checked)} disabled={isSubmitted} />
             The certificate / report covers the complete camera and all electrical components in it *
           </label>
+          {OPTIONAL.map(doc => <PesoDoc key={doc[0]} doc={doc} {...docProps} />)}
         </div>
       </div>
     </div>

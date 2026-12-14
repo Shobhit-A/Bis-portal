@@ -1,13 +1,15 @@
 import { Field } from '../../../components/FormField';
 import { PesoDoc, missingDocs } from './PesoDoc';
 
-const DOCS = [
+export const DOCS = [
   ['agent_incorporation', 'Certificate of Incorporation / Partnership Deed / LLP document / GST with PAN (proprietorship)'],
   ['agent_authorisation_letter', 'Authorisation letter from the manufacturer to the Chief Controller of Explosives'],
   ['agent_service_agreement', 'Service agreement (spares, repair, commissioning and after-sales service)'],
+  ['agent_company_profile', 'Company profile of the Indian agent / service provider'],
+  ['agent_service_team', 'Technical service team list with qualifications, OEM training evidence and service infrastructure'],
 ];
 
-const isImported = (formData) => formData.application?.origin !== 'indian';
+export const isImported = (formData) => formData.application?.origin !== 'indian';
 
 IndianAgent.isComplete = (formData, getDocForField = () => null) => {
   if (!isImported(formData)) return [];
@@ -15,6 +17,8 @@ IndianAgent.isComplete = (formData, getDocForField = () => null) => {
   const missing = [];
   if (!d.agentName) missing.push('Indian Agent / Service Provider Name');
   if (!d.agentAddress) missing.push('Indian Agent Address');
+  if (!d.agentSignatoryName) missing.push('Indian Agent Authorised Signatory Name');
+  if (!d.agentSignatoryDesignation) missing.push('Indian Agent Authorised Signatory Designation');
   return [...missing, ...missingDocs(DOCS, getDocForField)];
 };
 
@@ -37,7 +41,15 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
         <div className="section-header">Indian Agent / Service Provider (imported cameras)</div>
         <div className="p-6 space-y-4">
           <Field label="Agent / Service Provider Name" required><input {...d('agentName')} /></Field>
-          <Field label="Address" required><textarea rows={2} {...d('agentAddress')} /></Field>
+          <Field label="Correspondence Address" required><textarea rows={2} {...d('agentAddress')} /></Field>
+          <div className="form-row">
+            <Field label="GST Number" hint="Where applicable"><input {...d('agentGst')} /></Field>
+            <Field label="PAN" hint="Where applicable"><input {...d('agentPan')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Authorised Signatory Name" required><input {...d('agentSignatoryName')} /></Field>
+            <Field label="Designation" required><input {...d('agentSignatoryDesignation')} /></Field>
+          </div>
           {DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
         </div>
       </div>

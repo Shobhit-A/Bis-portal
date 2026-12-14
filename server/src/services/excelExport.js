@@ -1546,7 +1546,7 @@ async function generateExcelISIRenewal(submission) {
 // Field keys and upload fieldKeys must match client/src/pages/portal/peso/*.jsx
 const PESO_CERT_SETS = {
   A: ['Set A — IECEx', [['certificates_iecex_coc', 'IECEx Certificate of Conformity'], ['certificates_iecex_test_report', 'IECEx Test Report'], ['certificates_iecex_drawing', 'Certified Drawing']]],
-  B: ['Set B — EU', [['certificates_eu_type_exam', 'EU Type Examination Certificate'], ['certificates_eu_test_report', 'Test Report'], ['certificates_eu_drawing', 'Certified Drawing'], ['certificates_eu_pqan', 'Production Quality Assurance Notification'], ['certificates_eu_doc', 'Declaration of Conformity']]],
+  B: ['Set B — EU', [['certificates_eu_type_exam', 'EU Type Examination Certificate (incl. schedules & supplements)'], ['certificates_eu_test_report', 'Test Report'], ['certificates_eu_drawing', 'Certified Drawing'], ['certificates_eu_pqan', 'Production Quality Assurance Notification'], ['certificates_eu_doc', 'Declaration of Conformity']]],
   C: ['Set C — CCE-recognised Indian lab', [['certificates_lab_certificate', 'Test Certificate'], ['certificates_lab_test_report', 'Test Report'], ['certificates_lab_drawing', 'Certified Drawing']]],
 };
 
@@ -1570,13 +1570,28 @@ async function generateExcelPESO(submission) {
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
+  const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
+  const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');
+  lv1(ws, r++, 'Application Type *', TYPES[app.applicationType] || '');
+  if (renewal) {
+    lv1(ws, r++, 'Previous PESO Approval *', getDoc(docs, 'application_previous_approval'));
+    lv1(ws, r++, 'Change Details *', app.changeDetails || '', 4, 40);
+  }
   lv2(ws, r++, 'Applicant Company *', app.applicantName || '', 'Manufacturer *', app.manufacturerName || '');
-  lv1(ws, r++, 'Manufacturer Address', app.manufacturerAddress || '', 4, 28);
+  lv1(ws, r++, 'Registered Address *', app.manufacturerAddress || '', 4, 28);
+  lv1(ws, r++, 'Factory Address *', app.factoryAddress || '', 4, 28);
   lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Origin *', app.origin === 'indian' ? 'Made in India' : app.origin === 'imported' ? 'Imported' : '');
-  lv2(ws, r++, 'Camera Series *', app.cameraSeries || '', 'Ex Marking *', app.exMarking || '');
+  lv1(ws, r++, 'Company Profile & Registration *', getDoc(docs, 'application_company_profile'));
+  lv1(ws, r++, 'Camera Series *', app.cameraSeries || '');
   lv1(ws, r++, 'Camera Models *', app.cameraModels || '', 4, 40);
-  lv1(ws, r++, 'Applicable Standards', app.standards || '');
+  lv1(ws, r++, 'Description & Intended Use *', app.productDescription || '', 4, 40);
+  lv2(ws, r++, 'Ex Marking *', app.exMarking || '', 'Protection Concept *', app.protectionConcept || '');
+  lv2(ws, r++, 'Gas Group *', app.gasGroup || '', 'Zone *', app.zone || '');
+  lv2(ws, r++, 'EPL *', app.epl || '', 'Temperature Class *', app.tempClass || '');
+  lv2(ws, r++, 'Ambient Range *', app.ambientRange || '', 'IP Rating *', app.ipRating || '');
+  lv1(ws, r++, 'Special Conditions (X)', app.specialConditions || '', 4, 28);
+  lv1(ws, r++, 'Applicable Standards *', app.standards || '');
   lv2(ws, r++, 'Authorised Signatory *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
   lv1(ws, r++, 'Signed Application Form', getDoc(docs, 'application_signed_form'));
   lv1(ws, r++, 'Covering Letter to CCE', getDoc(docs, 'application_covering_letter'));
@@ -1587,16 +1602,22 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Certificate Set *', set ? set[0] : '');
   (set ? set[1] : []).forEach(([key, label]) => lv1(ws, r++, `  ↳ ${label}`, getDoc(docs, key)));
   lv1(ws, r++, 'Covers complete camera & all electrical components', cert.coversWholeCamera ? 'Yes' : 'No');
+  lv1(ws, r++, 'Component Certificates (if applicable)', getDoc(docs, 'certificates_components'));
+  lv1(ws, r++, 'Assembly Evidence (if applicable)', getDoc(docs, 'certificates_assembly'));
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Indian Agent / Service Provider');
   if (!imported) lv1(ws, r++, 'Not applicable', 'Made in India');
   else {
     lv1(ws, r++, 'Agent Name *', agent.agentName || '');
-    lv1(ws, r++, 'Address *', agent.agentAddress || '', 4, 28);
+    lv1(ws, r++, 'Correspondence Address *', agent.agentAddress || '', 4, 28);
+    lv2(ws, r++, 'GST', agent.agentGst || '', 'PAN', agent.agentPan || '');
+    lv2(ws, r++, 'Authorised Signatory *', agent.agentSignatoryName || '', 'Designation *', agent.agentSignatoryDesignation || '');
     lv1(ws, r++, 'Incorporation / Partnership / LLP / GST+PAN', getDoc(docs, 'agent_incorporation'));
     lv1(ws, r++, 'Authorisation Letter to CCE', getDoc(docs, 'agent_authorisation_letter'));
     lv1(ws, r++, 'Service Agreement', getDoc(docs, 'agent_service_agreement'));
+    lv1(ws, r++, 'Agent Company Profile', getDoc(docs, 'agent_company_profile'));
+    lv1(ws, r++, 'Service Team, Training & Infrastructure', getDoc(docs, 'agent_service_team'));
   }
   spacer(ws, r++, 4, 6);
 
@@ -1605,10 +1626,15 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Technical Manpower', getDoc(docs, 'technical_manpower'));
   lv1(ws, r++, 'List of Manufacturing Equipment', getDoc(docs, 'technical_equipment_list'));
   lv1(ws, r++, 'Quality Control Instruments', getDoc(docs, 'technical_qc_instruments'));
+  lv1(ws, r++, 'Datasheet / Catalogue', getDoc(docs, 'technical_datasheet'));
+  lv1(ws, r++, 'Photos & Nameplate Artwork', getDoc(docs, 'technical_photos'));
+  lv1(ws, r++, 'Installation / Operating / Maintenance Manual', getDoc(docs, 'technical_manual'));
   lv2(ws, r++, 'Certificates Applied For *', count || '', 'Scrutiny Fee (₹2,000 each)', count ? `₹${(count * 2000).toLocaleString('en-IN')}` : '');
   lv1(ws, r++, 'Fee Payment Receipt', getDoc(docs, 'technical_fee_receipt'));
-  lv1(ws, r++, 'IECEx Quality Assessment Report (recommended)', getDoc(docs, 'technical_iecex_qar'));
-  lv1(ws, r++, 'Datasheet / Brochure (recommended)', getDoc(docs, 'technical_datasheet'));
+  lv1(ws, r++, 'IECEx Quality Assessment Report (optional)', getDoc(docs, 'technical_iecex_qar'));
+  lv1(ws, r++, 'ISO 9001 & Customer References (optional)', getDoc(docs, 'technical_iso9001'));
+  lv1(ws, r++, 'PO / End-Use Evidence (if requested)', getDoc(docs, 'technical_end_use'));
+  lv1(ws, r++, 'Portal Declarations (if requested)', getDoc(docs, 'technical_declarations'));
 
   return wb;
 }
