@@ -1455,6 +1455,7 @@ async function generateExcelISIRenewal(submission) {
     const doc = SC_CHANGE_DOCS[key];
     if (doc) lv1(ws, r++, `  ↳ ${doc[1]}`, getDoc(docs, doc[0]), NC);
     if (key === 'weeklyOffChange' && v === 'yes') lv1(ws, r++, '  ↳ Updated Weekly Off Day(s)', selfCompliance.weeklyOffDays, NC);
+    if (key === 'installedCapacityChange' && v === 'yes') lv1(ws, r++, '  ↳ New Installed Capacity', selfCompliance.newInstalledCapacity, NC);
   });
   spacer(ws, r++, NC, 6);
 

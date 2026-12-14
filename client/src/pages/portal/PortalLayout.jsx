@@ -56,6 +56,12 @@ export default function PortalLayout({ basePath, TABS, tabComponents }) {
   };
 
   const handleSubmit = async () => {
+    const incomplete = TABS.findIndex((_, i) => missingOnTab(i).length);
+    if (incomplete !== -1) {
+      toast.error(`Please complete "${TABS[incomplete].label}" first: ${missingOnTab(incomplete).join(', ')}`);
+      navigate(`${formBasePath}/${TABS[incomplete].path}`);
+      return;
+    }
     if (!window.confirm('Submit the form? You will not be able to edit after submission unless admin unlocks it.')) return;
     setSubmitting(true);
     try {

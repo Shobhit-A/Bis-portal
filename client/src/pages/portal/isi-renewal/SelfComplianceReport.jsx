@@ -50,9 +50,16 @@ const SECTION_B_ROWS = [
   { key: 'installedCapacityChange', label: 'Is there any change in installed capacity? *' },
 ];
 
-SelfComplianceReport.isComplete = (formData) => {
+SelfComplianceReport.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.selfCompliance || {};
   const missing = [];
+  const needDoc = (when, key, label) => { if (when && !getDocForField(key)) missing.push(`${label} (upload)`); };
+  needDoc(d.orgChange === 'yes' || d.contactChange === 'yes' || d.brandChange === 'yes', 'selfCompliance_sectionA_docs', 'Section A change documents');
+  SECTION_B_ROWS.forEach(row => { if (row.doc) needDoc(d[row.key] === 'yes', row.doc[0], row.doc[1]); });
+  if (d.weeklyOffChange === 'yes' && !d.weeklyOffDays) missing.push('Updated Weekly Off Day(s)');
+  if (d.installedCapacityChange === 'yes' && !d.newInstalledCapacity) missing.push('New Installed Capacity');
+  needDoc(d.rawMaterialChange === 'yes', 'selfCompliance_raw_material', 'Raw Material Details');
+  needDoc(d.sitChange === 'yes', 'selfCompliance_sit_reports', 'Subcontracted Lab Test Reports');
   if (!d.orgChange) missing.push('Organization Details (Section A)');
   if (!d.contactChange) missing.push('Contact Details (Section A)');
   if (!d.brandChange) missing.push('Brand Detail (Section A)');
@@ -134,6 +141,11 @@ export default function SelfComplianceReport({ formData, updateSection, getDocFo
               {data[row.key] === 'yes' && row.key === 'weeklyOffChange' && (
                 <div className="pl-6 py-2">
                   <Field label="Updated Weekly Off Day(s)"><input type="text" placeholder="e.g. Sunday" {...d('weeklyOffDays')} /></Field>
+                </div>
+              )}
+              {data[row.key] === 'yes' && row.key === 'installedCapacityChange' && (
+                <div className="pl-6 py-2">
+                  <Field label="New Installed Capacity"><input type="text" placeholder="e.g. 50,000 units per month" {...d('newInstalledCapacity')} /></Field>
                 </div>
               )}
             </div>
