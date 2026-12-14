@@ -1,12 +1,11 @@
 const express = require('express');
 const multer = require('multer');
-const { PrismaClient } = require('@prisma/client');
 const { sendAdminAlert } = require('../services/emailService');
 const { uploadObject, deleteObject } = require('../services/storage');
 const { FORM_TYPES } = require('../constants');
 
 const router = express.Router();
-const prisma = new PrismaClient();
+const prisma = require('../db');
 
 // Multer config — buffer in memory, then streamed to R2 (no local disk involved)
 const upload = multer({

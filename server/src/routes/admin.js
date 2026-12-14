@@ -2,7 +2,6 @@ const express = require('express');
 const bcrypt = require('bcryptjs');
 const archiver = require('archiver');
 const { body, validationResult } = require('express-validator');
-const { PrismaClient } = require('@prisma/client');
 const { adminMiddleware } = require('../middleware/authMiddleware');
 const { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal } = require('../services/excelExport');
 const { getObjectStream } = require('../services/storage');
@@ -10,7 +9,7 @@ const { sendActivationEmail } = require('../services/emailService');
 const { FORM_TYPES } = require('../constants');
 
 const router = express.Router();
-const prisma = new PrismaClient();
+const prisma = require('../db');
 
 // All admin routes require admin role
 router.use(adminMiddleware);
