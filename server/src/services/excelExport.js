@@ -1602,7 +1602,9 @@ async function generateExcelPESO(submission) {
 
   secHeader(ws, r++, 4, 'Technical & Fee');
   const count = parseInt(tech.certificateCount) || 0;
-  lv1(ws, r++, 'Technical Manpower / Equipment / QC Instruments', getDoc(docs, 'technical_manpower_equipment'));
+  lv1(ws, r++, 'Technical Manpower', getDoc(docs, 'technical_manpower'));
+  lv1(ws, r++, 'List of Manufacturing Equipment', getDoc(docs, 'technical_equipment_list'));
+  lv1(ws, r++, 'Quality Control Instruments', getDoc(docs, 'technical_qc_instruments'));
   lv2(ws, r++, 'Certificates Applied For *', count || '', 'Scrutiny Fee (₹2,000 each)', count ? `₹${(count * 2000).toLocaleString('en-IN')}` : '');
   lv1(ws, r++, 'Fee Payment Receipt', getDoc(docs, 'technical_fee_receipt'));
   lv1(ws, r++, 'IECEx Quality Assessment Report (recommended)', getDoc(docs, 'technical_iecex_qar'));

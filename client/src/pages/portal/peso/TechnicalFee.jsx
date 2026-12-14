@@ -3,7 +3,12 @@ import { ParticleButton } from '../../../components/ParticleButton';
 import { PesoDoc, missingDocs } from './PesoDoc';
 
 const FEE_PER_CERTIFICATE = 2000;
-const TECH_DOC = ['technical_manpower_equipment', 'Technical manpower, equipment list and quality control instruments'];
+// PESO SOP lists these as one item; split so clients can upload their existing separate files
+const TECH_DOCS = [
+  ['technical_manpower', 'Technical manpower deployed for manufacturing'],
+  ['technical_equipment_list', 'List of manufacturing equipment'],
+  ['technical_qc_instruments', 'Quality control instruments'],
+];
 const RECOMMENDED = [
   ['technical_iecex_qar', 'Valid IECEx Quality Assessment Report'],
   ['technical_datasheet', 'Datasheet / brochure with models and Ex marking'],
@@ -12,7 +17,7 @@ const RECEIPT = ['technical_fee_receipt', 'Scrutiny fee payment receipt'];
 
 TechnicalFee.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.technical || {};
-  const missing = missingDocs([TECH_DOC], getDocForField);
+  const missing = missingDocs(TECH_DOCS, getDocForField);
   if (!(parseInt(d.certificateCount) > 0)) missing.push('Number of certificates applied for');
   return missing;
 };
@@ -28,7 +33,7 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
       <div className="card">
         <div className="section-header">Technical</div>
         <div className="p-6 space-y-4">
-          <PesoDoc doc={TECH_DOC} required {...docProps} />
+          {TECH_DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
         </div>
       </div>
 
