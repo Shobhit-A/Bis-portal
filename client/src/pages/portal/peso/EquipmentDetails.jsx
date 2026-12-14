@@ -1,0 +1,130 @@
+import { Field } from '../../../components/FormField';
+import { TableSection } from '../tabs/ManagementDetails';
+
+// Mirrors the "Equipment Detail", "Equipment Details" and "Components Details" screens of PESO's
+// online Flame Proof Equipment application (Help_Operational_Guidline_For_Flame_Proof_Equipment.pdf).
+export const APPROVAL_TYPES = [['individual', 'Individual Item Approval'], ['assembled', 'Assembled Equipment Approval']];
+export const PROTECTIONS = ['Flame Proof', 'Increased Safety', 'Intrinsically Safe', 'Encapsulated', 'Non Sparking', 'Oil Immersed', 'Pressurised', 'Sand Filled'];
+export const ZONES = ['Zone 0', 'Zone 1', 'Zone 2'];
+const GAS_GROUPS = ['IIA', 'IIB', 'IIC', 'IIA/IIB', 'IIB + H2', 'I (Mining)'];
+const TEMP_CLASSES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
+
+export const EQUIPMENT_COLS = [
+  { key: 'model', label: 'Model / Catalogue *' },
+  { key: 'protection', label: 'Safety Protection *', placeholder: 'e.g. Ex db IIC T6 Gb' },
+  { key: 'agency', label: 'Agency *', placeholder: 'Certifying body' },
+  { key: 'certNo', label: 'Certificate No' },
+  { key: 'certDate', label: 'Certificate Date', type: 'date' },
+  { key: 'drawingNo', label: 'Drawing Nos.' },
+  { key: 'drawingDate', label: 'Drawing Date', type: 'date' },
+];
+export const COMPONENT_COLS = (models) => [
+  { key: 'equipment', label: 'Equipment *', type: 'select', options: models },
+  { key: 'type', label: 'Type *', placeholder: 'e.g. Component' },
+  { key: 'make', label: 'Make' },
+  { key: 'model', label: 'Model / Catalogue' },
+  { key: 'protection', label: 'Type of Safety Protection' },
+  { key: 'agency', label: 'Testing Agency' },
+  { key: 'certNo', label: 'Certification No' },
+  { key: 'certDate', label: 'Certificate Date', type: 'date' },
+];
+
+const REQUIRED = [
+  ['approvalType', 'Approval Type'],
+  ['gasGroup', 'Gas Group'],
+  ['tempClass', 'Temperature Class'],
+  ['exMarking', 'Ex Marking'],
+  ['epl', 'EPL'],
+  ['ambientRange', 'Ambient Temperature Range'],
+  ['ipRating', 'IP Rating'],
+  ['standards', 'Applicable Standards'],
+];
+
+EquipmentDetails.isComplete = (formData) => {
+  const d = formData.equipment || {};
+  const missing = REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l);
+  if (!PROTECTIONS.some(p => d.protections?.[p])) missing.push('Types of Safety Protection');
+  if (!ZONES.some(z => d.zones?.[z])) missing.push('Zones');
+  const rows = (d.items || []).filter(r => Object.values(r).some(Boolean));
+  if (!rows.length) missing.push('Equipment Details (at least one model)');
+  else if (rows.some(r => !r.model || !r.protection || !r.agency)) missing.push('Equipment Details (Model, Safety Protection and Agency on every row)');
+  if ((d.components || []).some(r => Object.values(r).some(Boolean) && (!r.equipment || !r.type))) missing.push('Components Details (Equipment and Type on every row)');
+  return missing;
+};
+
+export default function EquipmentDetails({ formData, updateSection, isSubmitted }) {
+  const data = formData.equipment || {};
+  const set = (key, val) => updateSection('equipment', { ...data, [key]: val });
+  const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
+  const checks = (key, options) => (
+    <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2">
+      {options.map(o => (
+        <label key={o} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+          <input type="checkbox" checked={!!data[key]?.[o]} disabled={isSubmitted}
+            onChange={e => set(key, { ...data[key], [o]: e.target.checked })} /> {o}
+        </label>
+      ))}
+    </div>
+  );
+  const select = (key, options) => (
+    <select {...d(key)}>
+      <option value="">Select</option>
+      {options.map(o => <option key={o}>{o}</option>)}
+    </select>
+  );
+  const items = data.items?.length ? data.items : [{}];
+  const models = items.map(r => r.model).filter(Boolean);
+
+  return (
+    <div className="space-y-6">
+      <div className="card">
+        <div className="section-header">Equipment Detail</div>
+        <div className="p-6 space-y-4">
+          <Field label="Approval Type" required hint="Assembled: several certified items built into one equipment">
+            <div className="flex flex-wrap gap-6 pt-2">
+              {APPROVAL_TYPES.map(([v, l]) => (
+                <label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" checked={data.approvalType === v} onChange={() => set('approvalType', v)} disabled={isSubmitted} /> {l}
+                </label>
+              ))}
+            </div>
+          </Field>
+          <Field label="Types of Safety Protection" required>{checks('protections', PROTECTIONS)}</Field>
+          <Field label="Zones" required>{checks('zones', ZONES)}</Field>
+          <div className="form-row">
+            <Field label="Gas Group" required>{select('gasGroup', GAS_GROUPS)}</Field>
+            <Field label="Temperature Class" required>{select('tempClass', TEMP_CLASSES)}</Field>
+          </div>
+          <div className="form-row">
+            <Field label="Ex Marking" required hint="As on the certificate, e.g. Ex db IIC T6 Gb"><input {...d('exMarking')} /></Field>
+            <Field label="EPL" required hint="e.g. Gb"><input {...d('epl')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Ambient Temperature Range" required hint="e.g. -40°C to +60°C"><input {...d('ambientRange')} /></Field>
+            <Field label="IP Rating" required hint="e.g. IP66/IP68"><input {...d('ipRating')} /></Field>
+          </div>
+          <Field label="Applicable Standards" required hint="With editions, e.g. IS/IEC 60079-0:2017, IS/IEC 60079-1:2014"><input {...d('standards')} /></Field>
+          <Field label="Special Conditions of Use (X) / Restrictions" hint="Leave blank if the certificate has no X conditions"><textarea rows={2} {...d('specialConditions')} /></Field>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-header">Equipment Details</div>
+        <div className="p-6">
+          <TableSection rows={items} setRows={rows => set('items', rows)} cols={EQUIPMENT_COLS} isSubmitted={isSubmitted}
+            note="One row per model. For foreign manufacturers the certificate is the ATEX (EC type exam, DoC, PQAN) or IECEx (CoC, QAR) certificate." />
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-header">Components Details</div>
+        <div className="p-6">
+          {models.length ? (
+            <TableSection rows={data.components || []} setRows={rows => set('components', rows)} cols={COMPONENT_COLS(models)} isSubmitted={isSubmitted}
+              note="Separately certified components fitted in the equipment (e.g. cable glands, terminals). Leave empty if none." />
+          ) : <p className="text-xs text-gray-500">Add a model under Equipment Details first.</p>}
+        </div>
+      </div>
+    </div>
+  );
+}

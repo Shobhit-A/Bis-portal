@@ -28,6 +28,8 @@ export const OPTIONAL = [
   ['certificates_assembly', 'Assembly: component schedule and assembly-level conformity evidence (where applicable)'],
 ];
 
+export const isAssembled = (formData) => formData.equipment?.approvalType === 'assembled';
+
 export const allowedSets = (formData) => {
   const origin = formData.application?.origin;
   return Object.keys(SETS).filter(k => !origin || SETS[k].origins.includes(origin));
@@ -39,6 +41,7 @@ Certificates.isComplete = (formData, getDocForField = () => null) => {
   if (!SETS[d.set] || !allowedSets(formData).includes(d.set)) missing.push('Certificate Set (valid for the equipment origin)');
   else missing.push(...missingDocs(SETS[d.set].docs, getDocForField));
   if (!d.coversWholeCamera) missing.push('Confirmation that the certificate covers the complete equipment');
+  if (isAssembled(formData)) missing.push(...missingDocs([OPTIONAL[1]], getDocForField));
   return missing;
 };
 
@@ -74,7 +77,7 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
               onChange={e => set('coversWholeCamera', e.target.checked)} disabled={isSubmitted} />
             The certificate / report covers the complete equipment and all electrical components in it *
           </label>
-          {OPTIONAL.map(doc => <PesoDoc key={doc[0]} doc={doc} {...docProps} />)}
+          {OPTIONAL.map((doc, i) => <PesoDoc key={doc[0]} doc={doc} required={i === 1 && isAssembled(formData)} {...docProps} />)}
         </div>
       </div>
     </div>

@@ -1609,19 +1609,30 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Registered Address *', app.manufacturerAddress || '', 4, 28);
   lv1(ws, r++, 'Factory Address *', app.factoryAddress || '', 4, 28);
   lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Origin *', app.origin === 'indian' ? 'Made in India' : app.origin === 'imported' ? 'Imported' : '');
+  if (imported) lv2(ws, r++, 'Manufacturer City / Zip', [app.manufacturerCity, app.manufacturerZip].filter(Boolean).join(' '), 'Manufacturer Email / Phone', [app.manufacturerEmail, app.manufacturerPhone].filter(Boolean).join(' / '));
   lv1(ws, r++, 'Company Profile & Registration *', getDoc(docs, 'application_company_profile'));
   lv1(ws, r++, 'Product Series *', app.cameraSeries || '');
-  lv1(ws, r++, 'Models *', app.cameraModels || '', 4, 40);
   lv1(ws, r++, 'Description & Intended Use *', app.productDescription || '', 4, 40);
-  lv2(ws, r++, 'Ex Marking *', app.exMarking || '', 'Protection Concept *', app.protectionConcept || '');
-  lv2(ws, r++, 'Gas Group *', app.gasGroup || '', 'Zone *', app.zone || '');
-  lv2(ws, r++, 'EPL *', app.epl || '', 'Temperature Class *', app.tempClass || '');
-  lv2(ws, r++, 'Ambient Range *', app.ambientRange || '', 'IP Rating *', app.ipRating || '');
-  lv1(ws, r++, 'Special Conditions (X)', app.specialConditions || '', 4, 28);
-  lv1(ws, r++, 'Applicable Standards *', app.standards || '');
   lv2(ws, r++, 'Authorised Signatory *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
   lv1(ws, r++, 'Signed Application Form', getDoc(docs, 'application_signed_form'));
   lv1(ws, r++, 'Covering Letter to CCE', getDoc(docs, 'application_covering_letter'));
+  spacer(ws, r++, 4, 6);
+
+  const eq = fd.equipment || {};
+  const ticked = (o) => Object.keys(o || {}).filter(k => o[k]).join(', ');
+  secHeader(ws, r++, 4, 'Equipment Details');
+  lv1(ws, r++, 'Approval Type *', { individual: 'Individual Item Approval', assembled: 'Assembled Equipment Approval' }[eq.approvalType] || '');
+  lv1(ws, r++, 'Types of Safety Protection *', ticked(eq.protections));
+  lv2(ws, r++, 'Zones *', ticked(eq.zones), 'Gas Group *', eq.gasGroup || '');
+  lv2(ws, r++, 'Temperature Class *', eq.tempClass || '', 'EPL *', eq.epl || '');
+  lv2(ws, r++, 'Ex Marking *', eq.exMarking || '', 'IP Rating *', eq.ipRating || '');
+  lv1(ws, r++, 'Ambient Temperature Range *', eq.ambientRange || '');
+  lv1(ws, r++, 'Applicable Standards *', eq.standards || '');
+  lv1(ws, r++, 'Special Conditions (X)', eq.specialConditions || '', 4, 28);
+  (eq.items || []).filter(i => i.model).forEach((i, n) => lv1(ws, r++, `Equipment ${n + 1}: ${i.model}`,
+    [i.protection, i.agency, i.certNo && `Cert ${i.certNo}${i.certDate ? ` (${i.certDate})` : ''}`, i.drawingNo && `Drawing ${i.drawingNo}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
+  (eq.components || []).filter(c => c.equipment).forEach((c, n) => lv1(ws, r++, `Component ${n + 1} (${c.equipment})`,
+    [c.type, c.make, c.model, c.protection, c.agency, c.certNo && `Cert ${c.certNo}${c.certDate ? ` (${c.certDate})` : ''}`].filter(Boolean).join(' | ')));
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Certificates');

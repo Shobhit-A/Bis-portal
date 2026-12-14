@@ -1,5 +1,5 @@
 import { DOCS as APP_DOCS, PROFILE, PREVIOUS, isRenewal } from './ApplicationDetails';
-import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets } from './Certificates';
+import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets, isAssembled } from './Certificates';
 import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
 import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
 
@@ -27,7 +27,8 @@ export default function DocumentChecklist({ formData, getDocForField }) {
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
       ...(set ? set.docs.map(req) : [{ label: 'IECEx / EU / Indian-lab certificate set', status: 'Choose a set', required: true }]),
       { label: 'Certificate covers the complete equipment and all electrical components', status: cert.coversWholeCamera ? 'Done' : 'Missing', required: true },
-      ...CERT_OPTIONAL.map(opt),
+      opt(CERT_OPTIONAL[0]),
+      isAssembled(formData) ? req(CERT_OPTIONAL[1]) : opt(CERT_OPTIONAL[1]),
     ]],
     ['Indian agent or service provider (imported equipment)', AGENT_DOCS.map(d => imported ? req(d) : { label: d[1], status: 'Not applicable', required: false })],
     ['Technical and fee', [...TECH_DOCS.map(req), opt(RECEIPT)]],

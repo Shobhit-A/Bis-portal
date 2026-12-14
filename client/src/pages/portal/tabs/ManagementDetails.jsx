@@ -3,7 +3,7 @@ import { Plus, Trash2 } from 'lucide-react';
 
 const JPEG_ONLY = { 'image/jpeg': ['.jpg', '.jpeg'] };
 
-function TableSection({ title, rows, setRows, cols, isSubmitted, fixedRows, note, getDocForField, onDocUploaded, onDocRemoved }) {
+export function TableSection({ title, rows, setRows, cols, isSubmitted, fixedRows, note, getDocForField, onDocUploaded, onDocRemoved }) {
   const addRow = () => setRows([...rows, Object.fromEntries(cols.map(c => [c.key, '']))]);
   const removeRow = (i) => setRows(rows.filter((_, idx) => idx !== i));
   const updateRow = (i, key, val) => setRows(rows.map((r, idx) => idx === i ? { ...r, [key]: val } : r));
@@ -37,7 +37,7 @@ function TableSection({ title, rows, setRows, cols, isSubmitted, fixedRows, note
                           onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
                       </div>
                     ) : (
-                      <input className="w-full border-0 bg-transparent text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 rounded px-1 py-0.5" value={row[c.key] || ''} onChange={e => updateRow(i, c.key, e.target.value)} disabled={isSubmitted} placeholder={c.placeholder || ''} />
+                      <input type={c.type === 'date' ? 'date' : 'text'} className="w-full border-0 bg-transparent text-xs focus:outline-none focus:ring-1 focus:ring-primary/30 rounded px-1 py-0.5" value={row[c.key] || ''} onChange={e => updateRow(i, c.key, e.target.value)} disabled={isSubmitted} placeholder={c.placeholder || ''} />
                     )}
                   </td>
                 ))}

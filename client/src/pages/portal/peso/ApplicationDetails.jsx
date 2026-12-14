@@ -33,17 +33,7 @@ const REQUIRED = [
   ['manufacturerCountry', 'Manufacturer Country'],
   ['origin', 'Equipment Origin'],
   ['cameraSeries', 'Product Series'],
-  ['cameraModels', 'Models'],
   ['productDescription', 'Product Description & Intended Use'],
-  ['exMarking', 'Ex Marking'],
-  ['protectionConcept', 'Protection Concept'],
-  ['gasGroup', 'Gas Group'],
-  ['zone', 'Zone'],
-  ['epl', 'EPL'],
-  ['tempClass', 'Temperature Class'],
-  ['ambientRange', 'Ambient Temperature Range'],
-  ['ipRating', 'IP Rating'],
-  ['standards', 'Applicable Standards'],
   ['signatoryName', 'Authorised Signatory Name'],
   ['signatoryDesignation', 'Authorised Signatory Designation'],
 ];
@@ -130,34 +120,29 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
             <Field label="Manufacturer Country" required><input {...d('manufacturerCountry')} /></Field>
             <Field label="Equipment Origin" required>{radios('origin', [['imported', 'Imported'], ['indian', 'Made in India']])}</Field>
           </div>
+          {data.origin === 'imported' && (
+            <>
+              <p className="text-xs text-gray-500">Foreign address details, as PESO asks for them</p>
+              <div className="form-row">
+                <Field label="City"><input {...d('manufacturerCity')} /></Field>
+                <Field label="Zip / Pin Code"><input {...d('manufacturerZip')} /></Field>
+              </div>
+              <div className="form-row">
+                <Field label="Email"><input type="email" {...d('manufacturerEmail')} /></Field>
+                <Field label="Phone" hint="With country and area code"><input {...d('manufacturerPhone')} /></Field>
+              </div>
+            </>
+          )}
           <PesoDoc doc={PROFILE} required {...docProps} />
         </div>
       </div>
 
       <div className="card">
-        <div className="section-header">Ex Equipment</div>
+        <div className="section-header">Product</div>
         <div className="p-6 space-y-4">
           <Field label="Product Series" required><input {...d('cameraSeries')} /></Field>
-          <Field label="Models" required hint="One model per line, with the certificate number that covers it"><textarea rows={3} {...d('cameraModels')} /></Field>
           <Field label="Product Description & Intended Use" required><textarea rows={3} {...d('productDescription')} /></Field>
-          <div className="form-row">
-            <Field label="Ex Marking" required hint="As on the certificate, e.g. Ex db IIC T6 Gb"><input {...d('exMarking')} /></Field>
-            <Field label="Protection Concept" required hint="e.g. Flameproof (Ex d)"><input {...d('protectionConcept')} /></Field>
-          </div>
-          <div className="form-row">
-            <Field label="Gas Group" required hint="e.g. IIC"><input {...d('gasGroup')} /></Field>
-            <Field label="Zone" required hint="e.g. Zone 1 & 2"><input {...d('zone')} /></Field>
-          </div>
-          <div className="form-row">
-            <Field label="EPL" required hint="e.g. Gb"><input {...d('epl')} /></Field>
-            <Field label="Temperature Class" required hint="e.g. T6"><input {...d('tempClass')} /></Field>
-          </div>
-          <div className="form-row">
-            <Field label="Ambient Temperature Range" required hint="e.g. -40°C to +60°C"><input {...d('ambientRange')} /></Field>
-            <Field label="IP Rating" required hint="e.g. IP66/IP68"><input {...d('ipRating')} /></Field>
-          </div>
-          <Field label="Special Conditions of Use (X) / Restrictions" hint="Leave blank if the certificate has no X conditions"><textarea rows={2} {...d('specialConditions')} /></Field>
-          <Field label="Applicable Standards" required hint="With editions, as on the certificate, e.g. IEC 60079-0:2017, IEC 60079-1:2014"><input {...d('standards')} /></Field>
+          <p className="text-xs text-gray-500">Models, Ex data and standards go on the next tab, Equipment Details.</p>
         </div>
       </div>
 
