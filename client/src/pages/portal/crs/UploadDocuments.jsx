@@ -21,7 +21,7 @@ UploadDocuments.isComplete = (formData, getDocForField) => {
   return missing;
 };
 
-export default function UploadDocuments({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted }) {
+export default function UploadDocuments({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved }) {
   const data = formData.uploads || {};
   const set = (key, val) => updateSection('uploads', { ...data, [key]: val });
 

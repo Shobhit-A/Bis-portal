@@ -9,7 +9,7 @@ TestReportDetails.isComplete = (formData, getDocForField) => {
   return missing;
 };
 
-export default function TestReportDetails({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted }) {
+export default function TestReportDetails({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved }) {
   const data = formData.testReport || {};
   const set = (key, val) => updateSection('testReport', { ...data, [key]: val });
 

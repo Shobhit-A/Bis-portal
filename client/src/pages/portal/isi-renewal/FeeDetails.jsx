@@ -74,7 +74,6 @@ export default function FeeDetails({ formData, updateSection, isSubmitted, onSub
       if (data[feeKey] === undefined && renewal[renewalKey]) fill[feeKey] = renewal[renewalKey];
     }
     if (Object.keys(fill).length) updateSection('fee', { ...data, ...fill });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [renewalVals, isSubmitted]);
 
   return (
