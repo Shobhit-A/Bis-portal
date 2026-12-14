@@ -22,6 +22,13 @@ export const RECOMMENDED = [
 ];
 export const RECEIPT = ['technical_fee_receipt', 'Scrutiny fee payment receipt'];
 
+// Advisory only: distinct certificate numbers entered on the Equipment Details tab vs the count the fee is based on
+export const certCountMismatch = (formData) => {
+  const certs = new Set((formData.equipment?.items || []).map(i => (i.certNo || '').trim().toUpperCase()).filter(Boolean));
+  const count = parseInt(formData.technical?.certificateCount) || 0;
+  return certs.size && count && certs.size !== count ? { count, certs: certs.size } : null;
+};
+
 TechnicalFee.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.technical || {};
   const missing = missingDocs([...TECH_DOCS, ...PRODUCT_DOCS], getDocForField);
@@ -33,6 +40,7 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
   const data = formData.technical || {};
   const set = (key, val) => updateSection('technical', { ...data, [key]: val });
   const count = parseInt(data.certificateCount) || 0;
+  const mismatch = certCountMismatch(formData);
   const missing = TechnicalFee.isComplete(formData, docProps.getDocForField);
 
   return (
@@ -63,6 +71,12 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
               <div className="input bg-gray-50 font-semibold">₹{(count * FEE_PER_CERTIFICATE).toLocaleString('en-IN')}</div>
             </Field>
           </div>
+          {mismatch && (
+            <div className="bg-yellow-50 border border-yellow-300 rounded px-4 py-3 text-xs text-yellow-800">
+              ⚠ You entered {mismatch.count} certificate{mismatch.count > 1 ? 's' : ''}, but the Equipment Details tab lists {mismatch.certs} different certificate number{mismatch.certs > 1 ? 's' : ''}.
+              The fee is ₹{FEE_PER_CERTIFICATE.toLocaleString('en-IN')} per certificate, so please check the count.
+            </div>
+          )}
           <PesoDoc doc={RECEIPT} hint="Upload once paid" {...docProps} />
         </div>
       </div>

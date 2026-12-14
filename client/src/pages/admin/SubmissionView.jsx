@@ -4,6 +4,7 @@ import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Download, FileText, Unlock, File, Loader2 } from 'lucide-react';
 import { checkFees, FEE_CHECK_LABELS } from '../portal/isi-renewal/FeeDetails';
+import { certCountMismatch } from '../portal/peso/TechnicalFee';
 
 const SECTIONS_BY_TYPE = {
   FMCS: [
@@ -208,6 +209,14 @@ export default function SubmissionView() {
         <div className="card rounded-tl-none">
           <div className="section-header rounded-none">{SECTIONS.find(s => s.key === effectiveTab)?.label}</div>
           <div className="p-6">
+            {submission.formType === 'PESO' && effectiveTab === 'technical' && (() => {
+              const m = certCountMismatch(formData);
+              return m && (
+                <div className="mb-4 bg-yellow-50 border border-yellow-300 rounded-lg px-4 py-3 text-xs text-yellow-800">
+                  ⚠ Fee check: {m.count} certificate(s) entered for the fee, but Equipment Details lists {m.certs} different certificate number(s). Verify before paying.
+                </div>
+              );
+            })()}
             {submission.formType === 'ISI_RENEWAL' && effectiveTab === 'fee' && (() => {
               const { issues } = checkFees(activeData);
               const keys = Object.keys(issues);
