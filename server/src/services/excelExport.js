@@ -1597,7 +1597,7 @@ async function generateExcelPESO(submission) {
   const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');
-  const CATS = { ex_electrical: 'Petroleum Rules, 2002 — Ex electrical equipment (Rule 106)' };
+  const CATS = { ex_electrical: 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas' };
   lv1(ws, r++, 'PESO Category *', CATS[app.category] || '');
   lv1(ws, r++, 'Product Type *', app.productType === 'Other' ? app.productTypeOther || 'Other' : app.productType || '');
   lv1(ws, r++, 'Application Type *', TYPES[app.applicationType] || '');

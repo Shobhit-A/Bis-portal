@@ -10,7 +10,7 @@ export const PREVIOUS = ['application_previous_approval', 'Previous PESO approva
 
 // PESO approvals are grouped by the rules they fall under; only Ex electrical is built so far
 export const CATEGORIES = [
-  ['ex_electrical', 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas (Rule 106)', true],
+  ['ex_electrical', 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas', true],
   ['petroleum', 'Petroleum Rules, 2002 — Storage / transport licences', false],
   ['gas_cylinders', 'Gas Cylinders Rules, 2016 — Cylinders, valves and regulators', false],
   ['smpv', 'SMPV(U) Rules, 2016 — Static and mobile pressure vessels', false],
