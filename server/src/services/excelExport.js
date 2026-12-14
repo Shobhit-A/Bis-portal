@@ -1570,6 +1570,30 @@ async function generateExcelPESO(submission) {
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
+  const reg = fd.registration || {};
+  const REG_RULES = { petroleum: 'Petroleum Rules 2002', gas_cylinders: 'Gas Cylinders Rules 2016', smpv: 'SMPV (U) Rules 2016', petroleum_gc_smpv: 'Petroleum / Gas Cylinders / SMPV (U)', calcium_carbide: 'Calcium Carbide Rule 1987' };
+  secHeader(ws, r++, 4, 'Step 1 — PESO User ID');
+  if (reg.hasPesoId === 'yes') lv1(ws, r++, 'Existing PESO User ID *', reg.pesoUserId || '');
+  else if (reg.hasPesoId === 'no') {
+    lv2(ws, r++, 'Select', 'New Licensee', 'Applicant Type *', [reg.applicantType, reg.companyCategory].filter(Boolean).join(' — '));
+    lv1(ws, r++, 'Name of Licensee *', `${reg.namePrefix || 'M/s'} ${reg.licenseeName || ''}`);
+    lv2(ws, r++, 'Address Line 1 *', reg.address1 || '', 'Address Line 2 *', reg.address2 || '');
+    lv2(ws, r++, 'State *', reg.state || '', 'District *', reg.district || '');
+    lv2(ws, r++, 'Taluka / Tehsil *', reg.taluka || '', 'City *', reg.city || '');
+    lv2(ws, r++, 'Village / Town *', reg.village || '', 'Pincode *', reg.pincode || '');
+    lv2(ws, r++, 'Mobile No *', reg.mobile || '', 'Phone No', reg.phone || '');
+    lv2(ws, r++, 'Email Id *', reg.email || '', 'FAX No', reg.fax || '');
+    lv1(ws, r++, 'Web Site', reg.website || '');
+    lv1(ws, r++, 'Application Under Rule *', Object.keys(REG_RULES).filter(k => reg.rules?.[k]).map(k => REG_RULES[k]).join(', '));
+    lv1(ws, r++, 'Preferred PESO User ID *', reg.userId || '');
+  } else lv1(ws, r++, 'Status', 'Not filled');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Step 2 — NSWS Application');
+  lv2(ws, r++, 'Please select *', reg.nswsType === 'existing' ? 'Existing Licensee' : reg.nswsType === 'new' ? 'New Licensee' : '', 'PAN', reg.pan || '');
+  if (reg.nswsType === 'existing') lv2(ws, r++, 'PESO DOCKEY *', reg.pesoDockey || '', 'Transaction Type *', reg.transactionType || '');
+  spacer(ws, r++, 4, 6);
+
   const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');

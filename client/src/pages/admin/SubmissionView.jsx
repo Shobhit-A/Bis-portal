@@ -57,6 +57,7 @@ const SECTIONS_BY_TYPE = {
     { key: 'fee', label: 'Fee Details & Payment' },
   ],
   PESO: [
+    { key: 'registration', label: 'PESO Registration' },
     { key: 'application', label: 'Application & Product' },
     { key: 'certificates', label: 'Certificates' },
     { key: 'agent', label: 'Indian Agent' },

@@ -1,4 +1,5 @@
 import DocumentChecklist from './peso/DocumentChecklist';
+import Registration from './peso/Registration';
 import ApplicationDetails from './peso/ApplicationDetails';
 import Certificates from './peso/Certificates';
 import IndianAgent from './peso/IndianAgent';
@@ -6,6 +7,7 @@ import TechnicalFee from './peso/TechnicalFee';
 
 export const PESO_TABS = [
   { key: 'checklist', label: 'Document Checklist', path: '' },
+  { key: 'registration', label: 'PESO Registration', path: 'registration' },
   { key: 'application', label: 'Application & Product', path: 'application' },
   { key: 'certificates', label: 'Certificates', path: 'certificates' },
   { key: 'agent', label: 'Indian Agent', path: 'indian-agent' },
@@ -14,6 +16,7 @@ export const PESO_TABS = [
 
 export const PESO_TAB_COMPONENTS = {
   checklist: DocumentChecklist,
+  registration: Registration,
   application: ApplicationDetails,
   certificates: Certificates,
   agent: IndianAgent,
