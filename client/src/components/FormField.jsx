@@ -7,6 +7,7 @@ import toast from 'react-hot-toast';
 // Provided by PortalLayout, consumed here so none of the 9 tab components
 // need to thread submissionId through as a prop.
 export const SubmissionIdContext = createContext(null);
+export const SubmittedContext = createContext(false);
 
 export function Field({ label, required, error, children, hint }) {
   return (
@@ -51,6 +52,7 @@ export const DOC_OR_SHEET = {
 
 export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRemoved, accept = DEFAULT_ACCEPT, acceptLabel = DEFAULT_ACCEPT_LABEL, maxSizeMB = 5 }) {
   const submissionId = useContext(SubmissionIdContext);
+  const isSubmitted = useContext(SubmittedContext);
   const [uploading, setUploading] = useState(false);
   const [doc, setDoc] = useState(existingDoc || null);
   // Tabs mount before the submission loads, so pick up existingDoc when it arrives
@@ -85,8 +87,8 @@ export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRe
       setDoc(null);
       onRemoved?.(doc.id);
       toast.success('Document removed');
-    } catch {
-      toast.error('Remove failed');
+    } catch (err) {
+      toast.error(err.response?.data?.error || 'Remove failed');
     }
   };
 
@@ -111,12 +113,16 @@ export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRe
           <div className="text-xs font-medium text-gray-800 truncate">{doc.fileName}</div>
           <div className="text-xs text-gray-400">Uploaded</div>
         </div>
-        <button onClick={handleRemove} className="text-gray-400 hover:text-red-500 flex-shrink-0">
-          <X size={14} />
-        </button>
+        {!isSubmitted && (
+          <button onClick={handleRemove} className="text-gray-400 hover:text-red-500 flex-shrink-0">
+            <X size={14} />
+          </button>
+        )}
       </div>
     );
   }
+
+  if (isSubmitted) return <div className="border border-border rounded p-3 text-xs text-gray-400">Not uploaded</div>;
 
   return (
     <div {...getRootProps()} className={`border-2 border-dashed rounded p-4 cursor-pointer text-center transition-colors ${isDragActive ? 'border-primary bg-blue-50' : 'border-border hover:border-primary/50 hover:bg-gray-50'}`}>

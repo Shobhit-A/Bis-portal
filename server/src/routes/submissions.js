@@ -172,6 +172,7 @@ router.delete('/:id/documents/:docId', async (req, res) => {
   try {
     const submission = await ownSubmission(req.user.id, req.params.id);
     if (!submission) return res.status(404).json({ error: 'Form not found' });
+    if (submission.status === 'SUBMITTED') return res.status(403).json({ error: 'Form already submitted. Contact admin to unlock.' });
     const doc = await prisma.document.findUnique({ where: { id: req.params.docId } });
     if (!doc || doc.submissionId !== submission.id) return res.status(404).json({ error: 'Not found' });
     await deleteObject(doc.filePath);

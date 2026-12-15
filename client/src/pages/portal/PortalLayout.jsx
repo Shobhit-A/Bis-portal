@@ -4,7 +4,7 @@ import { useAuth } from '../../lib/AuthContext';
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { LogOut, CheckCircle, Clock, Save, ArrowLeft } from 'lucide-react';
-import { SubmissionIdContext } from '../../components/FormField';
+import { SubmissionIdContext, SubmittedContext } from '../../components/FormField';
 
 export default function PortalLayout({ basePath, TABS, tabComponents }) {
   const { user, logout } = useAuth();
@@ -121,6 +121,7 @@ export default function PortalLayout({ basePath, TABS, tabComponents }) {
 
   return (
     <SubmissionIdContext.Provider value={submissionId}>
+      <SubmittedContext.Provider value={isSubmitted}>
       <div className="min-h-screen bg-surface flex flex-col">
         <div className="sticky top-0 z-20 shrink-0">
           <nav className="bg-white border-b border-border shadow-sm px-6 py-3 flex items-center justify-between">
@@ -211,6 +212,7 @@ export default function PortalLayout({ basePath, TABS, tabComponents }) {
           </div>
         </div>
       </div>
+      </SubmittedContext.Provider>
     </SubmissionIdContext.Provider>
   );
 }
