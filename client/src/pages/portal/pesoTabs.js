@@ -14,7 +14,7 @@ import GasFee from './peso/gas/GasFee';
 import { isGas, isForeign, isReval } from './peso/gas/gas';
 
 // The category is chosen on the Application tab; the tabs after it depend on that choice
-const ex = (fd) => !isGas(fd);
+const ex = (fd) => !!fd.application?.category && !isGas(fd);
 const gasNew = (fd) => isGas(fd) && !isReval(fd);
 
 export const PESO_TABS = [

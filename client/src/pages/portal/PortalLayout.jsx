@@ -121,6 +121,9 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
     navigate(`${formBasePath}/${TABS[targetIdx].path}`);
   };
 
+  // Editing before the saved answers arrive would autosave over them
+  if (!submission) return <div className="min-h-screen bg-surface flex items-center justify-center text-sm text-gray-400">Loading form...</div>;
+
   return (
     <SubmissionIdContext.Provider value={submissionId}>
       <SubmittedContext.Provider value={isSubmitted}>

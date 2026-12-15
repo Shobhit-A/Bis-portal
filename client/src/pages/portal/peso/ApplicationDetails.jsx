@@ -41,6 +41,19 @@ const REQUIRED = [
   ['signatoryDesignation', 'Authorised Signatory Designation'],
 ];
 
+// Also shown on the Document Checklist until a category is chosen, because the later tabs depend on it
+export function CategorySelect({ formData, updateSection, isSubmitted }) {
+  const data = formData.application || {};
+  return (
+    <Field label="Which PESO approval is this?" required>
+      <select className="input" value={data.category || ''} onChange={e => updateSection('application', { ...data, category: e.target.value })} disabled={isSubmitted}>
+        <option value="">Select category</option>
+        {CATEGORIES.map(([v, l, built]) => <option key={v} value={v} disabled={!built}>{l}{built ? '' : ' (coming soon)'}</option>)}
+      </select>
+    </Field>
+  );
+}
+
 ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.application || {};
   if (isGas(formData)) return GasApplication.isComplete(formData, getDocForField);
@@ -72,12 +85,7 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
       <div className="card">
         <div className="section-header">PESO Category</div>
         <div className="p-6 space-y-4">
-          <Field label="Which PESO approval is this?" required>
-            <select className="input" value={data.category || ''} onChange={e => set('category', e.target.value)} disabled={isSubmitted}>
-              <option value="">Select category</option>
-              {CATEGORIES.map(([v, l, built]) => <option key={v} value={v} disabled={!built}>{l}{built ? '' : ' (coming soon)'}</option>)}
-            </select>
-          </Field>
+          <CategorySelect formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} />
           {data.category === 'ex_electrical' && (
             <div className="form-row">
               <Field label="Product Type" required>

@@ -1,4 +1,4 @@
-import { DOCS as APP_DOCS, PROFILE, PREVIOUS, isRenewal } from './ApplicationDetails';
+import { DOCS as APP_DOCS, PROFILE, PREVIOUS, isRenewal, CategorySelect } from './ApplicationDetails';
 import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets, isAssembled } from './Certificates';
 import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
 import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
@@ -13,8 +13,22 @@ const BADGE = {
   'Choose a set': 'bg-yellow-100 text-yellow-700',
 };
 
-// Read-only: status is derived from the uploads/answers on the other tabs, so it can never go stale
-export default function DocumentChecklist({ formData, getDocForField }) {
+DocumentChecklist.isComplete = (formData) => (formData.application?.category ? [] : ['PESO Category']);
+
+// Read-only once a category is chosen: status is derived from the uploads/answers on the other tabs, so it can never go stale
+export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField }) {
+  if (!formData.application?.category) {
+    return (
+      <div className="card">
+        <div className="section-header">Choose your PESO category first</div>
+        <div className="p-6 space-y-4">
+          <CategorySelect formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} />
+          <p className="text-xs text-gray-500">The document checklist and the next tabs depend on this choice. You can change it later on the Application & Product tab.</p>
+        </div>
+      </div>
+    );
+  }
+
   const has = key => !!getDocForField(key);
   const req = ([key, label]) => ({ label, status: has(key) ? 'Uploaded' : 'Missing', required: true });
   const opt = ([key, label]) => ({ label, status: has(key) ? 'Uploaded' : 'Not uploaded', required: false });
