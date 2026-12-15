@@ -188,6 +188,9 @@ router.get('/submissions/:id/excel', async (req, res) => {
   }
 });
 
+// Labels like "Datasheet / catalogue" would otherwise become nested folders, and Windows rejects \ / : * ? " < > | and trailing dots or spaces
+const zipSafe = (name) => String(name).replace(/\s*[\\/:*?"<>|]+\s*/g, ' - ').replace(/[. ]+$/, '').trim();
+
 // GET /api/admin/submissions/:id/docs — download all docs as ZIP
 router.get('/submissions/:id/docs', async (req, res) => {
   try {
@@ -203,7 +206,7 @@ router.get('/submissions/:id/docs', async (req, res) => {
     for (const doc of submission.documents) {
       try {
         const stream = await getObjectStream(doc.filePath);
-        archive.append(stream, { name: `${doc.fieldLabel}/${doc.fileName}` });
+        archive.append(stream, { name: `${zipSafe(doc.fieldLabel)}/${zipSafe(doc.fileName)}` });
       } catch (err) {
         console.error(`Skipping missing document ${doc.filePath}:`, err.message);
       }
