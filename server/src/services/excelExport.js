@@ -1605,7 +1605,19 @@ async function generateExcelPESO(submission) {
     lv1(ws, r++, 'Previous PESO Approval *', getDoc(docs, 'application_previous_approval'));
     lv1(ws, r++, 'Change Details *', app.changeDetails || '', 4, 40);
   }
-  lv2(ws, r++, 'Applicant Company *', app.applicantName || '', 'Manufacturer *', app.manufacturerName || '');
+  if (app.category === 'ex_electrical' && app.applicationType === 'new') {
+    lv2(ws, r++, 'PESO Rules', 'Petroleum Rules 2002', 'PESO Purpose', 'Approval for Flame Proof Equipment');
+    lv2(ws, r++, 'PESO Form No', 'Flame Proof Equipment', 'PESO Subject', 'Prior Approval');
+  }
+  lv2(ws, r++, 'Applicant Name *', app.applicantPerson || '', 'Name in which License is required *', app.applicantName || '');
+  lv2(ws, r++, 'Plot / Survey / Door No *', app.partyPlotNo || '', 'Address Line 1 *', app.partyAddress || '');
+  lv2(ws, r++, 'State *', app.partyState || '', 'District *', app.partyDistrict || '');
+  lv2(ws, r++, 'Taluka / Tahsil', app.partyTaluka || '', 'City', app.partyCity || '');
+  lv2(ws, r++, 'Village / Town', app.partyVillage || '', 'Pin code *', app.partyPincode || '');
+  lv2(ws, r++, 'Mobile *', app.partyMobile || '', 'Email *', app.partyEmail || '');
+  lv2(ws, r++, 'Phone', app.partyPhone || '', 'Fax', app.partyFax || '');
+  lv1(ws, r++, 'PESO Office Name', app.partyOffice || '');
+  lv1(ws, r++, 'Manufacturer *', app.manufacturerName || '');
   lv1(ws, r++, 'Registered Address *', app.manufacturerAddress || '', 4, 28);
   lv1(ws, r++, 'Factory Address *', app.factoryAddress || '', 4, 28);
   lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Origin *', app.origin === 'indian' ? 'Made in India' : app.origin === 'imported' ? 'Imported' : '');

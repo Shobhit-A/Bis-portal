@@ -4,9 +4,9 @@ import { TableSection } from '../tabs/ManagementDetails';
 // Mirrors the "Equipment Detail", "Equipment Details" and "Components Details" screens of PESO's
 // online Flame Proof Equipment application (Help_Operational_Guidline_For_Flame_Proof_Equipment.pdf).
 export const APPROVAL_TYPES = [['individual', 'Individual Item Approval'], ['assembled', 'Assembled Equipment Approval']];
-export const PROTECTIONS = ['Flame Proof', 'Increased Safety', 'Intrinsically Safe', 'Encapsulated', 'Non Sparking', 'Oil Immersed', 'Pressurised', 'Sand Filled'];
+export const PROTECTIONS = ['Flame Proof', 'Increased Safety', 'Others (heat tracers)', 'Intrinsically Safe', 'Encapsulated', 'Non Sparking', 'Oil Immersed', 'Pressurised', 'Sand Filled'];
 export const ZONES = ['Zone 0', 'Zone 1', 'Zone 2'];
-const GAS_GROUPS = ['IIA', 'IIB', 'IIC', 'IIA/IIB', 'IIB + H2', 'I (Mining)'];
+const GAS_GROUPS = ['General', 'IIA', 'IIB', 'IIC', 'IIA/IIB', 'IIB + H2', 'I (Mining)'];
 const TEMP_CLASSES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
 
 export const EQUIPMENT_COLS = [

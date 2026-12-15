@@ -22,11 +22,28 @@ export const PRODUCT_TYPES = ['Camera / CCTV', 'Motor', 'Light fitting', 'Juncti
 
 export const isRenewal = (formData) => ['amendment', 'revalidation'].includes(formData.application?.applicationType);
 
+// "Party Details / Corresponding Details" on PESO's live flameproof application (checked 15 Dec 2026).
+// For a new approval, Rules, Purpose, Form No and Subject have a single valid value, so they are not asked.
+// [application key, PESO registration key] — lets the client copy the address already typed on the Registration tab
+const FROM_REGISTRATION = [
+  ['applicantName', 'licenseeName'], ['partyState', 'state'], ['partyDistrict', 'district'],
+  ['partyTaluka', 'taluka'], ['partyCity', 'city'], ['partyVillage', 'village'], ['partyPincode', 'pincode'],
+  ['partyPhone', 'phone'], ['partyFax', 'fax'], ['partyMobile', 'mobile'], ['partyEmail', 'email'],
+];
+
 const REQUIRED = [
   ['category', 'PESO Category'],
   ['productType', 'Product Type'],
   ['applicationType', 'Application Type'],
-  ['applicantName', 'Applicant Company Name'],
+  ['applicantPerson', 'Applicant Name'],
+  ['applicantName', 'Name in which License is required'],
+  ['partyPlotNo', 'Plot / Survey / Door No'],
+  ['partyAddress', 'Address Line 1'],
+  ['partyState', 'State'],
+  ['partyDistrict', 'District'],
+  ['partyPincode', 'Pin code'],
+  ['partyMobile', 'Mobile'],
+  ['partyEmail', 'Email'],
   ['manufacturerName', 'Manufacturer Name'],
   ['manufacturerAddress', 'Manufacturer Registered Address'],
   ['factoryAddress', 'Factory Address'],
@@ -41,6 +58,9 @@ const REQUIRED = [
 ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.application || {};
   const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...missingDocs([...DOCS, PROFILE], getDocForField)];
+  if (d.partyPincode && !/^\d{6}$/.test(d.partyPincode)) missing.push('Pin code (6 digits)');
+  if (d.partyMobile && !/^\d{10}$/.test(d.partyMobile)) missing.push('Mobile (10 digits)');
+  if (d.partyEmail && !/^\S+@\S+\.\S+$/.test(d.partyEmail)) missing.push('Email (valid address)');
   if (d.productType === 'Other' && !d.productTypeOther) missing.push('Product Type (specify)');
   if (isRenewal(formData)) {
     if (!d.changeDetails) missing.push('Change Details');
@@ -52,6 +72,12 @@ ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
 export default function ApplicationDetails({ formData, updateSection, isSubmitted, ...docProps }) {
   const data = formData.application || {};
   const set = (key, val) => updateSection('application', { ...data, [key]: val });
+  const reg = formData.registration || {};
+  const copyFromRegistration = () => updateSection('application', {
+    ...data,
+    ...Object.fromEntries(FROM_REGISTRATION.filter(([, from]) => reg[from]).map(([to, from]) => [to, reg[from]])),
+    partyAddress: [reg.address1, reg.address2].filter(Boolean).join(', ') || data.partyAddress,
+  });
   const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
   const radios = (key, options) => (
     <div className="flex flex-wrap gap-6 pt-2">
@@ -106,30 +132,66 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
       </div>
 
       <div className="card">
-        <div className="section-header">Applicant & Manufacturer</div>
+        <div className="section-header">Applicant & Party Details</div>
         <div className="p-6 space-y-4">
+          {reg.hasPesoId === 'no' && !isSubmitted && (
+            <button type="button" onClick={copyFromRegistration} className="btn-secondary text-xs">Copy from PESO Registration tab</button>
+          )}
           <div className="form-row">
-            <Field label="Applicant Company Name" required><input {...d('applicantName')} /></Field>
-            <Field label="Manufacturer Name" required><input {...d('manufacturerName')} /></Field>
+            <Field label="Applicant Name" required hint="Person applying on behalf of the company"><input {...d('applicantPerson')} /></Field>
+            <Field label="Name in which License is required" required hint="Company name, exactly as on the PESO account"><input {...d('applicantName')} /></Field>
           </div>
+          <p className="text-xs text-gray-500">Address in India. For a foreign manufacturer, the foreign address goes in the next section.</p>
+          <div className="form-row">
+            <Field label="Plot / Survey / Door No" required><input {...d('partyPlotNo')} /></Field>
+            <Field label="Address Line 1" required><input {...d('partyAddress')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="State" required><input {...d('partyState')} /></Field>
+            <Field label="District" required><input {...d('partyDistrict')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Taluka / Tahsil"><input {...d('partyTaluka')} /></Field>
+            <Field label="City"><input {...d('partyCity')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Village / Town"><input {...d('partyVillage')} /></Field>
+            <Field label="Pin code" required><input inputMode="numeric" maxLength={6} {...d('partyPincode')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Mobile" required hint="10 digits, without +91"><input inputMode="numeric" maxLength={10} {...d('partyMobile')} /></Field>
+            <Field label="Email" required><input type="email" {...d('partyEmail')} /></Field>
+          </div>
+          <div className="form-row">
+            <Field label="Phone" hint="With STD code"><input {...d('partyPhone')} /></Field>
+            <Field label="Fax"><input {...d('partyFax')} /></Field>
+          </div>
+          <Field label="PESO Office Name" hint="Leave blank if you are not sure. We will select it when filing."><input {...d('partyOffice')} /></Field>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-header">Manufacturer</div>
+        <div className="p-6 space-y-4">
+          <Field label="Manufacturer Name" required><input {...d('manufacturerName')} /></Field>
           <div className="form-row">
             <Field label="Manufacturer Registered Address" required><textarea rows={2} {...d('manufacturerAddress')} /></Field>
             <Field label="Complete Factory Address" required><textarea rows={2} {...d('factoryAddress')} /></Field>
           </div>
           <div className="form-row">
             <Field label="Manufacturer Country" required><input {...d('manufacturerCountry')} /></Field>
-            <Field label="Equipment Origin" required>{radios('origin', [['imported', 'Imported'], ['indian', 'Made in India']])}</Field>
+            <Field label="Equipment Origin" required hint="Manufacturer Type on PESO: Foreign or Indian">{radios('origin', [['imported', 'Imported'], ['indian', 'Made in India']])}</Field>
           </div>
           {data.origin === 'imported' && (
             <>
               <p className="text-xs text-gray-500">Foreign address details, as PESO asks for them</p>
               <div className="form-row">
-                <Field label="City"><input {...d('manufacturerCity')} /></Field>
+                <Field label="Foreign City"><input {...d('manufacturerCity')} /></Field>
                 <Field label="Zip / Pin Code"><input {...d('manufacturerZip')} /></Field>
               </div>
               <div className="form-row">
-                <Field label="Email"><input type="email" {...d('manufacturerEmail')} /></Field>
-                <Field label="Phone" hint="With country and area code"><input {...d('manufacturerPhone')} /></Field>
+                <Field label="Manufacturer Email"><input type="email" {...d('manufacturerEmail')} /></Field>
+                <Field label="Manufacturer Phone" hint="With country and area code"><input {...d('manufacturerPhone')} /></Field>
               </div>
             </>
           )}
