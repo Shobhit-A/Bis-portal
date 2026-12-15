@@ -36,6 +36,20 @@ TechnicalFee.isComplete = (formData, getDocForField = () => null) => {
   return missing;
 };
 
+export function SubmitCard({ onSubmit, submitting, blocked }) {
+  return (
+    <div className="card">
+      <div className="p-6">
+        <ParticleButton onClick={onSubmit} disabled={submitting || blocked}
+          className="btn-primary bg-green-600 hover:bg-green-700 w-full py-3 text-base">
+          {submitting ? 'Submitting...' : '✓ Submit PESO Application'}
+        </ParticleButton>
+        {blocked && <p className="text-xs text-gray-400 mt-2 text-center">Complete all required fields before submitting.</p>}
+      </div>
+    </div>
+  );
+}
+
 export default function TechnicalFee({ formData, updateSection, isSubmitted, onSubmit, submitting, ...docProps }) {
   const data = formData.technical || {};
   const set = (key, val) => updateSection('technical', { ...data, [key]: val });
@@ -88,19 +102,7 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
         </div>
       </div>
 
-      {!isSubmitted && (
-        <div className="card">
-          <div className="p-6">
-            <ParticleButton onClick={onSubmit} disabled={submitting || missing.length > 0}
-              className="btn-primary bg-green-600 hover:bg-green-700 w-full py-3 text-base">
-              {submitting ? 'Submitting...' : '✓ Submit PESO Application'}
-            </ParticleButton>
-            {missing.length > 0 && (
-              <p className="text-xs text-gray-400 mt-2 text-center">Complete all required fields before submitting.</p>
-            )}
-          </div>
-        </div>
-      )}
+      {!isSubmitted && <SubmitCard onSubmit={onSubmit} submitting={submitting} blocked={missing.length > 0} />}
     </div>
   );
 }

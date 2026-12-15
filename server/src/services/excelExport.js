@@ -1550,6 +1550,131 @@ const PESO_CERT_SETS = {
   C: ['Set C — CCE-recognised Indian lab', [['certificates_lab_certificate', 'Test Certificate'], ['certificates_lab_test_report', 'Test Report'], ['certificates_lab_drawing', 'Certified Drawing']]],
 };
 
+// Applicant and address rows, the same on every PESO category. Returns the next free row.
+function pesoPartyRows(ws, r, app) {
+  lv2(ws, r++, 'Applicant Name *', app.applicantPerson || '', 'Name in which License is required *', app.applicantName || '');
+  lv2(ws, r++, 'Plot / Survey / Door No *', app.partyPlotNo || '', 'Address Line 1 *', app.partyAddress || '');
+  lv2(ws, r++, 'State *', app.partyState || '', 'District *', app.partyDistrict || '');
+  lv2(ws, r++, 'Taluka / Tahsil', app.partyTaluka || '', 'City', app.partyCity || '');
+  lv2(ws, r++, 'Village / Town', app.partyVillage || '', 'Pin code *', app.partyPincode || '');
+  lv2(ws, r++, 'Mobile *', app.partyMobile || '', 'Email *', app.partyEmail || '');
+  lv2(ws, r++, 'Phone', app.partyPhone || '', 'Fax', app.partyFax || '');
+  lv1(ws, r++, 'PESO Office Name', app.partyOffice || '');
+  return r;
+}
+
+// Schedule V fees [Indian, foreign]; keep in step with FEES in client/src/pages/portal/peso/gas/gas.js
+const PESO_GAS_FEES = {
+  'New manufacturing unit': [10000, 650000],
+  'New design': [2000, 65000],
+  'Change in approved design': [1000, 13000],
+  Revalidation: [2000, 32500],
+};
+
+// Everything after Step 2 for the Gas Cylinders category (valves and regulators)
+function pesoGasSections(ws, r, fd, docs) {
+  const app = fd.application || {};
+  const mfg = fd.manufacturing || {};
+  const design = fd.design || {};
+  const site = fd.sitedocs || {};
+  const foreign = fd.foreign || {};
+  const reval = fd.revalidation || {};
+  const isForeign = app.origin === 'imported';
+  const isReval = app.gasType === 'Revalidation';
+  const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
+  // Excel does not grow merged rows to fit, so size long answers here
+  const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
+
+  secHeader(ws, r++, 4, 'Application & Product');
+  lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', { Valve: 'Approval for Fabrication of Valve', Regulator: 'Application for Approval of Regulator' }[app.gasProduct] || '');
+  if (app.gasProduct === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
+  lv2(ws, r++, 'Product *', app.gasProduct || '', 'Application Type *', app.gasType || '');
+  if (app.gasType && app.gasType !== 'New manufacturing unit') {
+    lv2(ws, r++, 'Previous Approval No *', app.previousApprovalNo || '', 'Previous Approval Date', app.previousApprovalDate || '');
+    doc('Previous Approval *', 'application_previous_approval');
+  }
+  if (app.gasType === 'Change in approved design') long('Change Details *', app.changeDetails);
+  r = pesoPartyRows(ws, r, app);
+  lv2(ws, r++, 'Nearest Police Station *', app.nearestPolice || '', 'Nearest Railway Station *', app.nearestRailway || '');
+  lv1(ws, r++, 'Nearest Port', app.nearestPort || '');
+  lv2(ws, r++, 'Manufacturer *', app.manufacturerName || '', 'Manufacturer Type *', isForeign ? 'Foreign' : app.origin === 'indian' ? 'Indian' : '');
+  long('Manufacturing Address *', app.factoryAddress);
+  lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Manufacturer Email / Phone', [app.manufacturerEmail, app.manufacturerPhone].filter(Boolean).join(' / '));
+  lv2(ws, r++, 'Authorised Person *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
+  if (!isReval) {
+    doc('Covering Letter to CCE *', 'application_covering_letter');
+    doc('Signed Schedule III *', 'application_signed_form');
+  }
+  spacer(ws, r++, 4, 6);
+
+  if (isReval) {
+    secHeader(ws, r++, 4, 'Revalidation (Rule 55)');
+    lv2(ws, r++, 'Approval Expiry Date *', reval.expiry || '', 'Extension Required (years) *', reval.years || '');
+    doc('Revalidation Request *', 'revalidation_request');
+    doc('Manufacturing Report / Testing Records *', 'revalidation_production');
+    doc('ISO Certificate *', 'revalidation_iso');
+    doc('Undertaking of No Change *', 'revalidation_undertaking');
+    spacer(ws, r++, 4, 6);
+  } else {
+    secHeader(ws, r++, 4, 'Manufacturing (Schedule III)');
+    lv2(ws, r++, 'Manufactured before? *', mfg.madeBefore || '', 'Manufacturing since', mfg.madeBefore === 'Yes' ? mfg.madeSince || '' : '');
+    if (mfg.madeBefore === 'Yes') {
+      long('Made for whom, approx. numbers *', mfg.madeFor);
+      long('Products manufactured *', mfg.madeDetails);
+    }
+    [['Specifications / codes *', 'codes'], ['Organisation & manufacturing staff *', 'organisation'], ['Inspection staff *', 'inspectionStaff'],
+      ['Manufacturing process *', 'process'], ['Quality control checks *', 'qualityChecks'], ['Chemical & mechanical test equipment *', 'testEquipment'],
+      ['Templates / gauges *', 'gauges'], ['Test equipment accuracy checks *', 'calibration'], ['Non-destructive testing equipment *', 'ndt'],
+      ['Machinery *', 'machinery'], ['Inspecting authority *', 'inspectingAuthority'], ['Codes & literature available *', 'literature'],
+    ].forEach(([label, key]) => long(label, mfg[key]));
+    doc('Manufacturing Details (separate file)', 'manufacturing_details');
+    doc('Proforma of Test Records *', 'manufacturing_test_proforma');
+    doc('Proforma of Inspection Certificate *', 'manufacturing_certificate_proforma');
+    lv2(ws, r++, 'ISO Certified *', mfg.isoCertified || '', 'ISO Certificate', mfg.isoCertified === 'Yes' ? getDoc(docs, 'manufacturing_iso') : '');
+    spacer(ws, r++, 4, 6);
+
+    secHeader(ws, r++, 4, 'Design');
+    (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
+      [i.standard, i.gas && `Gas: ${i.gas}`, i.inlet && `Inlet: ${i.inlet}`, i.outlet && `Outlet: ${i.outlet}`, i.pressure && `Pressure: ${i.pressure}`, i.material && `Material: ${i.material}`,
+        i.drawingNo && `Drawing ${i.drawingNo}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
+    lv1(ws, r++, 'Endorsing Agency *', design.agency || '');
+    doc('Design Drawings *', 'design_drawings');
+    doc('Design Calculations *', 'design_calculations');
+    doc('Test & Inspection Certificate (if issued)', 'design_test_certificate');
+    spacer(ws, r++, 4, 6);
+
+    secHeader(ws, r++, 4, 'Site & Company Documents');
+    lv2(ws, r++, 'Business Type *', site.firmType || '', 'Occupier Name *', site.occupierName || '');
+    doc('Site Plan *', 'sitedocs_site_plan');
+    doc('Layout Plan *', 'sitedocs_layout_plan');
+    doc('Land Documents *', 'sitedocs_land');
+    doc('Undertaking of Possession *', 'sitedocs_possession');
+    doc('Nomination of Occupier *', 'sitedocs_occupier');
+    doc('Incorporation / Partnership Deed / Other *', 'sitedocs_constitution');
+    spacer(ws, r++, 4, 6);
+
+    if (isForeign) {
+      secHeader(ws, r++, 4, 'Foreign Manufacturer');
+      lv1(ws, r++, 'Indian Importer *', foreign.importerName || '');
+      long('Importer Address *', foreign.importerAddress);
+      lv2(ws, r++, 'Importer Email *', foreign.importerEmail || '', 'Importer Phone *', foreign.importerPhone || '');
+      lv1(ws, r++, 'Years of Experience *', foreign.yearsExperience || '');
+      doc('Agreement with Importer *', 'foreign_agreement');
+      doc('Track Record *', 'foreign_track_record');
+      doc('Product Liability Insurance *', 'foreign_liability');
+      doc('Facility Photographs *', 'foreign_photos');
+      doc('Supplies in Last 10 Years *', 'foreign_supply_record');
+      spacer(ws, r++, 4, 6);
+    }
+  }
+
+  secHeader(ws, r++, 4, 'Fee');
+  const rate = app.origin ? (PESO_GAS_FEES[app.gasType] || [])[isForeign ? 1 : 0] : 0;
+  const fee = (rate || 0) * (isReval ? Number(reval.years) || 0 : 1);
+  lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
+  doc('Fee Payment Receipt', 'gasfee_receipt');
+}
+
 async function generateExcelPESO(submission) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Absolute Veritas Portal';
@@ -1566,7 +1691,8 @@ async function generateExcelPESO(submission) {
   ws.columns = [{ width: 34 }, { width: 40 }, { width: 28 }, { width: 40 }];
   let r = 1;
   spacer(ws, r++, 4, 8);
-  titleRow(ws, r++, 4, 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
+  const isGas = app.category === 'gas_cylinders';
+  titleRow(ws, r++, 4, isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
@@ -1594,6 +1720,11 @@ async function generateExcelPESO(submission) {
   if (reg.nswsType === 'existing') lv2(ws, r++, 'PESO DOCKEY *', reg.pesoDockey || '', 'Transaction Type *', reg.transactionType || '');
   spacer(ws, r++, 4, 6);
 
+  if (isGas) {
+    pesoGasSections(ws, r, fd, docs);
+    return wb;
+  }
+
   const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');
@@ -1609,14 +1740,7 @@ async function generateExcelPESO(submission) {
     lv2(ws, r++, 'PESO Rules', 'Petroleum Rules 2002', 'PESO Purpose', 'Approval for Flame Proof Equipment');
     lv2(ws, r++, 'PESO Form No', 'Flame Proof Equipment', 'PESO Subject', 'Prior Approval');
   }
-  lv2(ws, r++, 'Applicant Name *', app.applicantPerson || '', 'Name in which License is required *', app.applicantName || '');
-  lv2(ws, r++, 'Plot / Survey / Door No *', app.partyPlotNo || '', 'Address Line 1 *', app.partyAddress || '');
-  lv2(ws, r++, 'State *', app.partyState || '', 'District *', app.partyDistrict || '');
-  lv2(ws, r++, 'Taluka / Tahsil', app.partyTaluka || '', 'City', app.partyCity || '');
-  lv2(ws, r++, 'Village / Town', app.partyVillage || '', 'Pin code *', app.partyPincode || '');
-  lv2(ws, r++, 'Mobile *', app.partyMobile || '', 'Email *', app.partyEmail || '');
-  lv2(ws, r++, 'Phone', app.partyPhone || '', 'Fax', app.partyFax || '');
-  lv1(ws, r++, 'PESO Office Name', app.partyOffice || '');
+  r = pesoPartyRows(ws, r, app);
   lv1(ws, r++, 'Manufacturer *', app.manufacturerName || '');
   lv1(ws, r++, 'Registered Address *', app.manufacturerAddress || '', 4, 28);
   lv1(ws, r++, 'Factory Address *', app.factoryAddress || '', 4, 28);

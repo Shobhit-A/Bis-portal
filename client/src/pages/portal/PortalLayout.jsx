@@ -6,13 +6,15 @@ import toast from 'react-hot-toast';
 import { LogOut, CheckCircle, Clock, Save, ArrowLeft } from 'lucide-react';
 import { SubmissionIdContext, SubmittedContext } from '../../components/FormField';
 
-export default function PortalLayout({ basePath, TABS, tabComponents }) {
+export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }) {
   const { user, logout } = useAuth();
   const { submissionId } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const [submission, setSubmission] = useState(null);
   const [formData, setFormData] = useState({});
+  // A tab with `show(formData)` appears only when it returns true (PESO tabs depend on the chosen category)
+  const TABS = ALL_TABS.filter(t => !t.show || t.show(formData));
   const [saving, setSaving] = useState(false);
   const [lastSaved, setLastSaved] = useState(null);
   const [submitting, setSubmitting] = useState(false);

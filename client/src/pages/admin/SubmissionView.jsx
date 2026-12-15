@@ -5,6 +5,7 @@ import toast from 'react-hot-toast';
 import { ArrowLeft, Download, FileText, Unlock, File, Loader2 } from 'lucide-react';
 import { checkFees, FEE_CHECK_LABELS } from '../portal/isi-renewal/FeeDetails';
 import { certCountMismatch } from '../portal/peso/TechnicalFee';
+import { PESO_TABS } from '../portal/pesoTabs';
 
 const SECTIONS_BY_TYPE = {
   FMCS: [
@@ -56,14 +57,6 @@ const SECTIONS_BY_TYPE = {
     { key: 'selfCompliance', label: 'Self Compliance Report' },
     { key: 'consignee', label: 'Consignee Details' },
     { key: 'fee', label: 'Fee Details & Payment' },
-  ],
-  PESO: [
-    { key: 'registration', label: 'PESO Registration' },
-    { key: 'application', label: 'Application & Product' },
-    { key: 'equipment', label: 'Equipment Details' },
-    { key: 'certificates', label: 'Certificates' },
-    { key: 'agent', label: 'Indian Agent' },
-    { key: 'technical', label: 'Technical & Fee' },
   ],
 };
 
@@ -155,10 +148,13 @@ export default function SubmissionView() {
     </div>
   );
 
-  const SECTIONS = SECTIONS_BY_TYPE[submission.formType] || SECTIONS_BY_TYPE.FMCS;
+  const formData = submission.formData || {};
+  // PESO sections depend on the category the client chose, so they come from the client's own tab list
+  const SECTIONS = submission.formType === 'PESO'
+    ? PESO_TABS.filter(t => t.key !== 'checklist' && (!t.show || t.show(formData)))
+    : SECTIONS_BY_TYPE[submission.formType] || SECTIONS_BY_TYPE.FMCS;
   const effectiveTab = activeTab && SECTIONS.some(s => s.key === activeTab) ? activeTab : SECTIONS[0].key;
 
-  const formData = submission.formData || {};
   const activeData = formData[effectiveTab] || {};
   const activeDocs = submission.documents?.filter(d => d.fieldKey.startsWith(effectiveTab)) || [];
 

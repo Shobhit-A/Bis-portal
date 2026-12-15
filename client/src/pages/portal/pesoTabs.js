@@ -5,15 +5,32 @@ import EquipmentDetails from './peso/EquipmentDetails';
 import Certificates from './peso/Certificates';
 import IndianAgent from './peso/IndianAgent';
 import TechnicalFee from './peso/TechnicalFee';
+import GasManufacturing from './peso/gas/GasManufacturing';
+import GasDesign from './peso/gas/GasDesign';
+import GasSiteDocs from './peso/gas/GasSiteDocs';
+import GasForeign from './peso/gas/GasForeign';
+import GasRevalidation from './peso/gas/GasRevalidation';
+import GasFee from './peso/gas/GasFee';
+import { isGas, isForeign, isReval } from './peso/gas/gas';
+
+// The category is chosen on the Application tab; the tabs after it depend on that choice
+const ex = (fd) => !isGas(fd);
+const gasNew = (fd) => isGas(fd) && !isReval(fd);
 
 export const PESO_TABS = [
   { key: 'checklist', label: 'Document Checklist', path: '' },
   { key: 'registration', label: 'PESO Registration', path: 'registration' },
   { key: 'application', label: 'Application & Product', path: 'application' },
-  { key: 'equipment', label: 'Equipment Details', path: 'equipment' },
-  { key: 'certificates', label: 'Certificates', path: 'certificates' },
-  { key: 'agent', label: 'Indian Agent', path: 'indian-agent' },
-  { key: 'technical', label: 'Technical & Fee', path: 'technical-fee' },
+  { key: 'equipment', label: 'Equipment Details', path: 'equipment', show: ex },
+  { key: 'certificates', label: 'Certificates', path: 'certificates', show: ex },
+  { key: 'agent', label: 'Indian Agent', path: 'indian-agent', show: ex },
+  { key: 'technical', label: 'Technical & Fee', path: 'technical-fee', show: ex },
+  { key: 'manufacturing', label: 'Manufacturing', path: 'manufacturing', show: gasNew },
+  { key: 'design', label: 'Design', path: 'design', show: gasNew },
+  { key: 'sitedocs', label: 'Site & Company Documents', path: 'site-documents', show: gasNew },
+  { key: 'foreign', label: 'Foreign Manufacturer', path: 'foreign-manufacturer', show: (fd) => gasNew(fd) && isForeign(fd) },
+  { key: 'revalidation', label: 'Revalidation', path: 'revalidation', show: (fd) => isGas(fd) && isReval(fd) },
+  { key: 'gasfee', label: 'Fee & Submit', path: 'fee', show: isGas },
 ];
 
 export const PESO_TAB_COMPONENTS = {
@@ -24,4 +41,10 @@ export const PESO_TAB_COMPONENTS = {
   certificates: Certificates,
   agent: IndianAgent,
   technical: TechnicalFee,
+  manufacturing: GasManufacturing,
+  design: GasDesign,
+  sitedocs: GasSiteDocs,
+  foreign: GasForeign,
+  revalidation: GasRevalidation,
+  gasfee: GasFee,
 };

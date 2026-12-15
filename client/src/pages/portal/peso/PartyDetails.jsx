@@ -1,0 +1,94 @@
+import { Field } from '../../../components/FormField';
+
+// Shared by every PESO category. "Party Details / Corresponding Details" on PESO's live flameproof application (checked 15 Dec 2026).
+// For a new flameproof approval, Rules, Purpose, Form No and Subject have a single valid value, so they are not asked.
+// [application key, PESO registration key] — lets the client copy the address already typed on the Registration tab
+const FROM_REGISTRATION = [
+  ['applicantName', 'licenseeName'], ['partyState', 'state'], ['partyDistrict', 'district'],
+  ['partyTaluka', 'taluka'], ['partyCity', 'city'], ['partyVillage', 'village'], ['partyPincode', 'pincode'],
+  ['partyPhone', 'phone'], ['partyFax', 'fax'], ['partyMobile', 'mobile'], ['partyEmail', 'email'],
+];
+
+const REQUIRED = [
+  ['applicantPerson', 'Applicant Name'],
+  ['applicantName', 'Name in which License is required'],
+  ['partyPlotNo', 'Plot / Survey / Door No'],
+  ['partyAddress', 'Address Line 1'],
+  ['partyState', 'State'],
+  ['partyDistrict', 'District'],
+  ['partyPincode', 'Pin code'],
+  ['partyMobile', 'Mobile'],
+  ['partyEmail', 'Email'],
+];
+// Asked only on PESO's "Site Address" screens (gas cylinders), not on the flameproof one
+const SITE_REQUIRED = [['nearestPolice', 'Nearest Police Station'], ['nearestRailway', 'Nearest Railway Station']];
+
+export const partyMissing = (d, site) => {
+  const missing = [...REQUIRED, ...(site ? SITE_REQUIRED : [])].filter(([k]) => !d[k]).map(([, l]) => l);
+  if (d.partyPincode && !/^\d{6}$/.test(d.partyPincode)) missing.push('Pin code (6 digits)');
+  if (d.partyMobile && !/^\d{10}$/.test(d.partyMobile)) missing.push('Mobile (10 digits)');
+  if (d.partyEmail && !/^\S+@\S+\.\S+$/.test(d.partyEmail)) missing.push('Email (valid address)');
+  return missing;
+};
+
+export default function PartyDetails({ formData, updateSection, isSubmitted, site }) {
+  const data = formData.application || {};
+  const set = (key, val) => updateSection('application', { ...data, [key]: val });
+  const reg = formData.registration || {};
+  const copyFromRegistration = () => updateSection('application', {
+    ...data,
+    ...Object.fromEntries(FROM_REGISTRATION.filter(([, from]) => reg[from]).map(([to, from]) => [to, reg[from]])),
+    partyAddress: [reg.address1, reg.address2].filter(Boolean).join(', ') || data.partyAddress,
+  });
+  const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
+
+  return (
+    <div className="card">
+      <div className="section-header">Applicant & Party Details</div>
+      <div className="p-6 space-y-4">
+        {reg.hasPesoId === 'no' && !isSubmitted && (
+          <button type="button" onClick={copyFromRegistration} className="btn-secondary text-xs">Copy from PESO Registration tab</button>
+        )}
+        <div className="form-row">
+          <Field label="Applicant Name" required hint="Person applying on behalf of the company"><input {...d('applicantPerson')} /></Field>
+          <Field label="Name in which License is required" required hint="Company name, exactly as on the PESO account"><input {...d('applicantName')} /></Field>
+        </div>
+        <p className="text-xs text-gray-500">Address in India. For a foreign manufacturer, the foreign address goes in the next section.</p>
+        <div className="form-row">
+          <Field label="Plot / Survey / Door No" required><input {...d('partyPlotNo')} /></Field>
+          <Field label="Address Line 1" required><input {...d('partyAddress')} /></Field>
+        </div>
+        <div className="form-row">
+          <Field label="State" required><input {...d('partyState')} /></Field>
+          <Field label="District" required><input {...d('partyDistrict')} /></Field>
+        </div>
+        <div className="form-row">
+          <Field label="Taluka / Tahsil"><input {...d('partyTaluka')} /></Field>
+          <Field label="City"><input {...d('partyCity')} /></Field>
+        </div>
+        <div className="form-row">
+          <Field label="Village / Town"><input {...d('partyVillage')} /></Field>
+          <Field label="Pin code" required><input inputMode="numeric" maxLength={6} {...d('partyPincode')} /></Field>
+        </div>
+        <div className="form-row">
+          <Field label="Mobile" required hint="10 digits, without +91"><input inputMode="numeric" maxLength={10} {...d('partyMobile')} /></Field>
+          <Field label="Email" required><input type="email" {...d('partyEmail')} /></Field>
+        </div>
+        <div className="form-row">
+          <Field label="Phone" hint="With STD code"><input {...d('partyPhone')} /></Field>
+          <Field label="Fax"><input {...d('partyFax')} /></Field>
+        </div>
+        {site && (
+          <>
+            <div className="form-row">
+              <Field label="Nearest Police Station" required><input {...d('nearestPolice')} /></Field>
+              <Field label="Nearest Railway Station" required><input {...d('nearestRailway')} /></Field>
+            </div>
+            <Field label="Nearest Port"><input {...d('nearestPort')} /></Field>
+          </>
+        )}
+        <Field label="PESO Office Name" hint="Leave blank if you are not sure. We will select it when filing."><input {...d('partyOffice')} /></Field>
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@ import { DOCS as APP_DOCS, PROFILE, PREVIOUS, isRenewal } from './ApplicationDet
 import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets, isAssembled } from './Certificates';
 import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
 import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
+import * as gas from './gas/gas';
 
 const BADGE = {
   Uploaded: 'bg-green-100 text-green-700',
@@ -21,7 +22,21 @@ export default function DocumentChecklist({ formData, getDocForField }) {
   const set = allowedSets(formData).includes(cert.set) ? SETS[cert.set] : null;
   const imported = isImported(formData);
 
-  const groups = [
+  const isGas = gas.isGas(formData);
+  const gasGroups = () => {
+    const previous = formData.application?.gasType && !gas.isNewUnit(formData) ? [req(gas.PREVIOUS)] : [];
+    if (gas.isReval(formData)) return [['Application', previous], ['Revalidation', gas.REVAL_DOCS.map(req)], ['Fee', [opt(gas.RECEIPT)]]];
+    return [
+      ['Application', [...gas.APP_DOCS.map(req), ...previous]],
+      ['Manufacturing', [...gas.MFG_DOCS.map(req), formData.manufacturing?.isoCertified === 'Yes' ? req(gas.ISO) : opt(gas.ISO), opt(gas.MFG_EXTRA)]],
+      ['Design', [...gas.DESIGN_DOCS.map(req), opt(gas.DESIGN_CERT)]],
+      ['Site and company documents', gas.siteDocs(formData).map(req)],
+      ...(gas.isForeign(formData) ? [['Foreign manufacturer', gas.FOREIGN_DOCS.map(req)]] : []),
+      ['Fee', [opt(gas.RECEIPT)]],
+    ];
+  };
+
+  const groups = isGas ? gasGroups() : [
     ['Application', [...APP_DOCS.map(req), req(PROFILE),
       isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (amendment / revalidation only)', status: 'Not applicable', required: false }]],
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
@@ -41,7 +56,7 @@ export default function DocumentChecklist({ formData, getDocForField }) {
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — PESO Ex Electrical Equipment</div>
+        <div className="section-header">Document Checklist — PESO {isGas ? 'Gas Cylinder Valves & Regulators' : 'Ex Electrical Equipment'}</div>
         <div className="p-6 space-y-5">
           <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
           {groups.map(([title, rows]) => (
