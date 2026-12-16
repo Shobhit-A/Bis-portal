@@ -150,13 +150,16 @@ export default function SubmissionView() {
 
   const formData = submission.formData || {};
   // PESO sections depend on the category the client chose, so they come from the client's own tab list
-  const SECTIONS = submission.formType === 'PESO'
+  const formSections = submission.formType === 'PESO'
     ? PESO_TABS.filter(t => t.key !== 'checklist' && (!t.show || t.show(formData)))
     : SECTIONS_BY_TYPE[submission.formType] || SECTIONS_BY_TYPE.FMCS;
+  // Files left behind when the client changes the category or application type after uploading: no tab shows them, but the ZIP has them
+  const otherDocs = (submission.documents || []).filter(d => !formSections.some(s => d.fieldKey.startsWith(s.key)));
+  const SECTIONS = otherDocs.length ? [...formSections, { key: 'other', label: `Other files (${otherDocs.length})` }] : formSections;
   const effectiveTab = activeTab && SECTIONS.some(s => s.key === activeTab) ? activeTab : SECTIONS[0].key;
 
   const activeData = formData[effectiveTab] || {};
-  const activeDocs = submission.documents?.filter(d => d.fieldKey.startsWith(effectiveTab)) || [];
+  const activeDocs = effectiveTab === 'other' ? otherDocs : submission.documents?.filter(d => d.fieldKey.startsWith(effectiveTab)) || [];
 
   return (
     <div className="min-h-screen bg-surface">
@@ -205,6 +208,9 @@ export default function SubmissionView() {
         <div className="card rounded-tl-none">
           <div className="section-header rounded-none">{SECTIONS.find(s => s.key === effectiveTab)?.label}</div>
           <div className="p-6">
+            {effectiveTab === 'other' && (
+              <p className="text-xs text-gray-500">These files are not needed for this application type. The client probably uploaded them before changing the type. They are also in the Docs ZIP.</p>
+            )}
             {submission.formType === 'PESO' && effectiveTab === 'technical' && (() => {
               const m = certCountMismatch(formData);
               return m && (
