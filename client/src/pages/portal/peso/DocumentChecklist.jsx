@@ -40,12 +40,14 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   const isGas = gas.isGas(formData);
   const gasGroups = () => {
     const previous = formData.application?.gasType && !gas.isNewUnit(formData) ? [req(gas.PREVIOUS)] : [];
-    if (gas.isReval(formData)) return [['Application', previous], ['Revalidation', gas.REVAL_DOCS.map(req)], ['Fee', [opt(gas.RECEIPT)]]];
+    const reval = ['Revalidation', gas.REVAL_DOCS.map(req)];
+    if (!gas.needsFullDetails(formData)) return [['Application', previous], reval, ['Fee', [opt(gas.RECEIPT)]]];
     return [
       ['Application', [...gas.APP_DOCS.map(req), ...previous]],
-      ['Manufacturing', [...gas.MFG_DOCS.map(req), formData.manufacturing?.isoCertified === 'Yes' ? req(gas.ISO) : opt(gas.ISO), opt(gas.MFG_EXTRA)]],
-      ['Design', [...gas.DESIGN_DOCS.map(req), opt(gas.DESIGN_CERT)]],
+      ['Manufacturing', [...gas.MFG_DOCS.map(req), gas.isoNeeded(formData) ? req(gas.ISO) : opt(gas.ISO), opt(gas.MFG_EXTRA)]],
+      ['Design', [...gas.DESIGN_DOCS.map(req), opt(gas.DESIGN_CERT), ...(gas.isCylinderUnit(formData) ? gas.CYLINDER_LOGOS.map(opt) : [])]],
       ['Site and company documents', gas.siteDocs(formData).map(req)],
+      ...(gas.isReval(formData) ? [reval] : []),
       ...(gas.isForeign(formData) ? [['Foreign manufacturer', gas.FOREIGN_DOCS.map(req)]] : []),
       ['Fee', [opt(gas.RECEIPT)]],
     ];
@@ -79,7 +81,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — PESO {isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : 'Ex Electrical Equipment'}</div>
+        <div className="section-header">Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : 'Ex Electrical Equipment'}</div>
         <div className="p-6 space-y-5">
           <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
           {groups.map(([title, rows]) => (

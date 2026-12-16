@@ -1,7 +1,8 @@
 import { Field } from '../../../../components/FormField';
 import { TableSection } from '../../tabs/ManagementDetails';
 import { PesoDoc, missingDocs } from '../PesoDoc';
-import { DESIGN_DOCS, DESIGN_CERT, isValve } from './gas';
+import { DESIGN_DOCS, DESIGN_CERT, INSPECTION, isValve, isCylinderUnit, cylinderMissing, inspectionMissing } from './gas';
+import CylinderDesign from './CylinderDesign';
 import { sectionFields, missingFields, Warning } from './fields';
 
 // Regulators: PESO's own screen is not known, so the columns follow what the guidelines say a design drawing must show;
@@ -39,9 +40,11 @@ const differs = (rows, key) => new Set(rows.map(r => (r[key] || '').trim().toUpp
 const mixedRows = (formData, rows) => isValve(formData) && (differs(rows, 'standard') || differs(rows, 'material'));
 const usedRows = (formData) => (formData.design?.items || []).filter(r => Object.values(r).some(Boolean));
 const AGENCY = ['agency', 'Agency that endorsed the drawings'];
+const asksAgency = (formData) => !isCylinderUnit(formData) || formData.design?.inspection === INSPECTION[1];
 
 GasDesign.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.design || {};
+  if (isCylinderUnit(formData)) return [...cylinderMissing(formData), ...inspectionMissing(d), ...(asksAgency(formData) ? missingFields(d, [AGENCY]) : []), ...missingDocs(DESIGN_DOCS, getDocForField)];
   const missing = [];
   const rows = usedRows(formData);
   const requiredCols = designCols(formData).filter(c => c.label.endsWith('*')).map(c => c.key);
@@ -55,7 +58,7 @@ export default function GasDesign({ formData, updateSection, isSubmitted, ...doc
   const { data, set, d } = sectionFields('design', { formData, updateSection, isSubmitted });
   return (
     <div className="space-y-6">
-      <div className="card">
+      {isCylinderUnit(formData) ? <CylinderDesign formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <div className="card">
         <div className="section-header">Design Details</div>
         <div className="p-6 space-y-3">
           <div className="overflow-x-auto">
@@ -67,11 +70,11 @@ export default function GasDesign({ formData, updateSection, isSubmitted, ...doc
           {isValve(formData) && <p className="text-xs text-gray-500">PESO allows one specification / code, one body material and one inspection agency per valve application. Use a separate form for any other.</p>}
           {mixedRows(formData, usedRows(formData)) && <Warning>These rows have different codes or body materials. Keep one here and start a separate form for the others.</Warning>}
         </div>
-      </div>
+      </div>}
       <div className="card">
         <div className="section-header">Drawings & Calculations</div>
         <div className="p-6 space-y-4">
-          <Field label={AGENCY[1]} required hint="BIS or an internationally accredited third-party inspection agency"><input {...d('agency')} /></Field>
+          {asksAgency(formData) && <Field label={AGENCY[1]} required hint="BIS or an internationally accredited third-party inspection agency"><input {...d('agency')} /></Field>}
           {DESIGN_DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
           <PesoDoc doc={DESIGN_CERT} hint="Upload if already issued. It may only be available after the prototype is tested." {...docProps} />
         </div>

@@ -8,7 +8,7 @@ const FORM_CARDS = [
   { key: 'CRS', path: '/portal/crs', icon: ClipboardCheck, title: 'CRS', desc: 'Compulsory Registration Scheme application.', manualUrl: 'https://www.crsbis.in/BIS/' },
   { key: 'WPC', path: '/portal/wpc', icon: Radio, title: 'WPC', desc: 'Wireless Planning & Coordination equipment approval application.', manualUrl: 'https://eservices.dot.gov.in/sites/default/files/user-mannual/ETA%20Self%20Declaration%20Applicant%20%20Manual.pdf' },
   { key: 'ISI_RENEWAL', path: '/portal/isi-renewal', icon: RefreshCw, title: 'ISI License Renewal', desc: 'Renewal application for an existing ISI (BIS Standard Mark) license.', manualUrl: 'https://www.bis.gov.in/wp-content/uploads/2021/11/How-To-Apply-for-Renewal-auto-renewal-1.pdf' },
-  { key: 'PESO', path: '/portal/peso', icon: Flame, title: 'PESO', desc: 'PESO (Chief Controller of Explosives) approvals — Ex electrical equipment, gas cylinder valves and regulators, gas cylinder import licence.', manualUrl: 'https://peso.gov.in/' },
+  { key: 'PESO', path: '/portal/peso', icon: Flame, title: 'PESO', desc: 'PESO (Chief Controller of Explosives) approvals — Ex electrical equipment, gas cylinders, valves and regulators, gas cylinder import licence.', manualUrl: 'https://peso.gov.in/' },
 ];
 
 export default function FormTypeSelect() {

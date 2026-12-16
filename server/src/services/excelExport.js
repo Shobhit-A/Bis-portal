@@ -1571,7 +1571,21 @@ const PESO_GAS_FEES = {
   Revalidation: [2000, 32500],
 };
 
-// Everything after Step 2 for the Gas Cylinders category (valves and regulators)
+// Keep in step with CYLINDER_FIELDS in client/src/pages/portal/peso/gas/gas.js. [label, key] pairs, two per row
+const PESO_CYLINDER_ROWS = [
+  ['Cylinder Type *', 'cylinderType', 'Subcategory *', 'subcategory'],
+  ['Gas *', 'gas', 'Material Specification *', 'material'],
+  ['Cylinder Specification *', 'standard', 'Valve Specification *', 'valveSpec'],
+  ['Drawing No *', 'drawingNo', 'Drawing Date *', 'drawingDate'],
+  ['Internal Diameter (mm) *', 'internalDia', 'Length (mm) *', 'length'],
+  ['Water Capacity (litre) *', 'waterCapacity', 'Filling Ratio *', 'fillingRatio'],
+  ['Design Pressure (MPa) *', 'designPressure', 'Test Pressure (MPa) *', 'testPressure'],
+  ['Filling Pressure *', 'fillingPressure', 'Yield / Tensile Ratio', 'yieldRatio'],
+  ['Min Calculated Thickness (mm) *', 'minThickness', 'Nominal Thickness (mm)', 'nominalThickness'],
+];
+const PESO_CYLINDER_RANGES = [['Yield Strength (MPa) *', 'yield', 'Tensile Strength (MPa) *', 'tensile'], ['Quenching (°C)', 'quench', 'Tempering (°C)', 'temper']];
+
+// Everything after Step 2 for the Gas Cylinders categories (valves, regulators and cylinders)
 function pesoGasSections(ws, r, fd, docs) {
   const app = fd.application || {};
   const mfg = fd.manufacturing || {};
@@ -1581,14 +1595,18 @@ function pesoGasSections(ws, r, fd, docs) {
   const reval = fd.revalidation || {};
   const isForeign = app.origin === 'imported';
   const isReval = app.gasType === 'Revalidation';
+  const isCylinder = app.category === 'gas_cylinder_units';
+  const product = isCylinder ? 'Cylinder' : app.gasProduct;
+  const fullDetails = !isReval || (isCylinder && !isForeign && app.approvalIssued === 'Manually, on paper');
   const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
   // Excel does not grow merged rows to fit, so size long answers here
   const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
 
   secHeader(ws, r++, 4, 'Application & Product');
-  lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', { Valve: 'Approval for Fabrication of Valve', Regulator: 'Application for Approval of Regulator' }[app.gasProduct] || '');
-  if (app.gasProduct === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
-  lv2(ws, r++, 'Product *', app.gasProduct || '', 'Application Type *', app.gasType || '');
+  lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', { Valve: 'Approval for Fabrication of Valve', Regulator: 'Application for Approval of Regulator', Cylinder: 'Manufacture of Cylinders' }[product] || '');
+  if (isCylinder) lv2(ws, r++, 'PESO Form No', 'FORM FPS', 'Existing approval issued', isReval ? app.approvalIssued || '' : '');
+  if (product === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
+  lv2(ws, r++, 'Product *', product || '', 'Application Type *', app.gasType || '');
   if (app.gasType && app.gasType !== 'New manufacturing unit') {
     lv2(ws, r++, 'Previous Approval No *', app.previousApprovalNo || '', 'Previous Approval Date', app.previousApprovalDate || '');
     doc('Previous Approval *', 'application_previous_approval');
@@ -1601,7 +1619,7 @@ function pesoGasSections(ws, r, fd, docs) {
   long('Manufacturing Address *', app.factoryAddress);
   lv2(ws, r++, 'Manufacturer Country *', app.manufacturerCountry || '', 'Manufacturer Email / Phone', [app.manufacturerEmail, app.manufacturerPhone].filter(Boolean).join(' / '));
   lv2(ws, r++, 'Authorised Person *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
-  if (!isReval) {
+  if (fullDetails) {
     doc('Covering Letter to CCE *', 'application_covering_letter');
     doc('Signed Schedule III *', 'application_signed_form');
   }
@@ -1615,31 +1633,50 @@ function pesoGasSections(ws, r, fd, docs) {
     doc('ISO Certificate *', 'revalidation_iso');
     doc('Undertaking of No Change *', 'revalidation_undertaking');
     spacer(ws, r++, 4, 6);
-  } else {
+  }
+  if (fullDetails) {
     secHeader(ws, r++, 4, 'Manufacturing (Schedule III)');
     lv2(ws, r++, 'Manufactured before? *', mfg.madeBefore || '', 'Manufacturing since', mfg.madeBefore === 'Yes' ? mfg.madeSince || '' : '');
     if (mfg.madeBefore === 'Yes') {
       long('Made for whom, approx. numbers *', mfg.madeFor);
       long('Products manufactured *', mfg.madeDetails);
     }
+    if (isCylinder) (mfg.people || []).filter(p => p.name).forEach((p, n) => long(`Staff ${n + 1}: ${p.name}`,
+      [p.designation, p.engagedIn, !isForeign && p.dob && `Born ${p.dob}`, !isForeign && p.gender, [p.qualification, p.extraQualification].filter(Boolean).join(', '), p.experience && `${p.experience} years`, p.experienceDetails].filter(Boolean).join(' | ')));
     [['Specifications / codes *', 'codes'], ['Organisation & manufacturing staff *', 'organisation'], ['Inspection staff *', 'inspectionStaff'],
       ['Manufacturing process *', 'process'], ['Quality control checks *', 'qualityChecks'], ['Chemical & mechanical test equipment *', 'testEquipment'],
       ['Templates / gauges *', 'gauges'], ['Test equipment accuracy checks *', 'calibration'], ['Non-destructive testing equipment *', 'ndt'],
       ['Machinery *', 'machinery'], ['Inspecting authority *', 'inspectingAuthority'], ['Codes & literature available *', 'literature'],
-    ].forEach(([label, key]) => long(label, mfg[key]));
+    ].filter(([, key]) => !isCylinder || !['organisation', 'inspectionStaff'].includes(key)).forEach(([label, key]) => long(label, mfg[key]));
     doc('Manufacturing Details (separate file)', 'manufacturing_details');
     doc('Proforma of Test Records *', 'manufacturing_test_proforma');
     doc('Proforma of Inspection Certificate *', 'manufacturing_certificate_proforma');
-    lv2(ws, r++, 'ISO Certified *', mfg.isoCertified || '', 'ISO Certificate', mfg.isoCertified === 'Yes' ? getDoc(docs, 'manufacturing_iso') : '');
+    const iso = isCylinder && !isForeign ? 'Yes' : mfg.isoCertified;
+    lv2(ws, r++, 'ISO Certified *', iso || '', 'ISO Certificate', iso === 'Yes' ? getDoc(docs, 'manufacturing_iso') : '');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Design');
-    (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
+    if (isCylinder) {
+      const range = (c, key) => [c[`${key}Min`], c[`${key}Max`]].filter(Boolean).join(' to ');
+      (design.cylinders || []).filter(c => Object.values(c).some(Boolean)).forEach((c, n) => {
+        lv1(ws, r++, `Design ${n + 1}`, c.drawingNo || '');
+        PESO_CYLINDER_ROWS.forEach(([l1, k1, l2, k2]) => lv2(ws, r++, l1, c[k1] || '', l2, c[k2] || ''));
+        PESO_CYLINDER_RANGES.forEach(([l1, k1, l2, k2]) => lv2(ws, r++, l1, range(c, k1), l2, range(c, k2)));
+        lv2(ws, r++, 'Hardness (BHN)', range(c, 'hardness'), 'Colour: body * / shoulder / band', [c.colourBody, c.colourShoulder, c.colourBand].map(x => x || '—').join(' / '));
+        long('User Industry *', c.userIndustry);
+      });
+      const bis = design.inspection === 'BIS marking scheme';
+      lv1(ws, r++, 'Inspection *', design.inspection || '');
+      if (bis) lv2(ws, r++, 'BIS License No *', design.bisLicenceNo || '', 'BIS Name *', design.bisName || '');
+      else lv1(ws, r++, 'Third-Party Agency *', design.agency || '');
+      doc('Logo of User Industry (optional)', 'design_user_logo');
+      doc('Cylinder Logo (optional)', 'design_cylinder_logo');
+    } else (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
       [i.standard, i.gas && `Gas: ${i.gas}`, i.inlet && `Inlet: ${i.inlet}`, i.outlet && `Outlet: ${i.outlet}`, i.pressure && `Pressure: ${i.pressure}`,
         ...(app.gasProduct === 'Valve' ? [i.testPressure && `Test pressure: ${i.testPressure}`, i.reliefPressure && `Relief device set pressure: ${i.reliefPressure}`, i.reliefTemperature && `Thermal relief set temperature: ${i.reliefTemperature}`] : []),
         i.material && `Material: ${i.material}`,
         i.drawingNo && `Drawing ${i.drawingNo}${app.gasProduct === 'Valve' && i.revisionNo ? ` rev ${i.revisionNo}` : ''}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
-    lv1(ws, r++, 'Endorsing Agency *', design.agency || '');
+    if (!isCylinder) lv1(ws, r++, 'Endorsing Agency *', design.agency || '');
     doc('Design Drawings *', 'design_drawings');
     doc('Design Calculations *', 'design_calculations');
     doc('Test & Inspection Certificate (if issued)', 'design_test_certificate');
@@ -1785,9 +1822,10 @@ async function generateExcelPESO(submission) {
   ws.columns = [{ width: 34 }, { width: 40 }, { width: 28 }, { width: 40 }];
   let r = 1;
   spacer(ws, r++, 4, 8);
-  const isGas = app.category === 'gas_cylinders';
+  const isCylinder = app.category === 'gas_cylinder_units';
+  const isGas = app.category === 'gas_cylinders' || isCylinder;
   const isImport = app.category === 'gas_import';
-  titleRow(ws, r++, 4, isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : isImport ? 'PESO CERTIFICATION — GAS CYLINDER IMPORT LICENCE' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
+  titleRow(ws, r++, 4, isCylinder ? 'PESO CERTIFICATION — MANUFACTURE OF GAS CYLINDERS' : isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : isImport ? 'PESO CERTIFICATION — GAS CYLINDER IMPORT LICENCE' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 

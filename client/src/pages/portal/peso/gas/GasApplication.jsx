@@ -1,7 +1,7 @@
 import { Field } from '../../../../components/FormField';
 import { PesoDoc, missingDocs } from '../PesoDoc';
 import PartyDetails, { partyMissing } from '../PartyDetails';
-import { PRODUCTS, TYPES, APP_DOCS, PREVIOUS, isForeign, isNewUnit, isReval } from './gas';
+import { PRODUCTS, TYPES, APP_DOCS, PREVIOUS, ISSUED, isCylinderUnit, isForeign, isNewUnit, isReval, needsFullDetails } from './gas';
 import { sectionFields, missingFields, Warning } from './fields';
 
 const REQUIRED = [
@@ -17,13 +17,15 @@ const REQUIRED = [
 const FOREIGN = [['manufacturerEmail', 'Manufacturer Email'], ['manufacturerPhone', 'Manufacturer Phone']];
 
 // A revalidation is filed on a company request letter (own tab), not on Schedule III
-const appDocs = (formData) => (isReval(formData) ? [] : APP_DOCS);
+const appDocs = (formData) => (needsFullDetails(formData) ? APP_DOCS : []);
+const asksIssued = (formData) => isCylinderUnit(formData) && isReval(formData) && !isForeign(formData);
 const hasPrevious = (formData) => !!formData.application?.gasType && !isNewUnit(formData);
 
 GasApplication.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.application || {};
-  const missing = [...missingFields(d, REQUIRED), ...partyMissing(d, true)];
-  if (d.gasProduct === 'Valve' && !d.directValve) missing.push('Does the valve connect directly to a gas cylinder?');
+  const missing = [...missingFields(d, isCylinderUnit(formData) ? REQUIRED.slice(1) : REQUIRED), ...partyMissing(d, true)];
+  if (!isCylinderUnit(formData) && d.gasProduct === 'Valve' && !d.directValve) missing.push('Does the valve connect directly to a gas cylinder?');
+  if (asksIssued(formData) && !d.approvalIssued) missing.push('How was the existing approval issued?');
   if (isForeign(formData)) missing.push(...missingFields(d, FOREIGN));
   if (hasPrevious(formData)) {
     if (!d.previousApprovalNo) missing.push('Previous Approval No');
@@ -41,11 +43,11 @@ export default function GasApplication({ formData, updateSection, isSubmitted, .
       <div className="card">
         <div className="section-header">Product & Application Type</div>
         <div className="p-6 space-y-4">
-          <Field label="Product" required>{radios('gasProduct', PRODUCTS)}</Field>
-          {data.gasProduct === 'Valve' && (
+          {!isCylinderUnit(formData) && <Field label="Product" required>{radios('gasProduct', PRODUCTS)}</Field>}
+          {!isCylinderUnit(formData) && data.gasProduct === 'Valve' && (
             <Field label="Does the valve connect directly to a gas cylinder?" required>{radios('directValve', ['Yes', 'No'])}</Field>
           )}
-          {data.gasProduct === 'Valve' && data.directValve === 'No' && (
+          {!isCylinderUnit(formData) && data.gasProduct === 'Valve' && data.directValve === 'No' && (
             <Warning>PESO approval under the Gas Cylinders Rules applies only to valves that connect directly to a gas cylinder. Please check with us before continuing.</Warning>
           )}
           <Field label="This application is for" required>{radios('gasType', TYPES)}</Field>
@@ -62,6 +64,9 @@ export default function GasApplication({ formData, updateSection, isSubmitted, .
             </div>
           )}
           <Field label="Manufacturer Type" required>{radios('origin', [['indian', 'Indian'], ['imported', 'Foreign']])}</Field>
+          {asksIssued(formData) && (
+            <Field label="How was the existing approval issued?" required hint="PESO has no online record of paper approvals, so the design and manufacturing details must be entered again">{radios('approvalIssued', ISSUED)}</Field>
+          )}
           {isForeign(formData) && <p className="text-xs text-gray-500">PESO requires the foreign manufacturer itself to be the applicant, with a named Indian importer.</p>}
         </div>
       </div>

@@ -1,6 +1,7 @@
 import { Field } from '../../../../components/FormField';
+import { TableSection } from '../../tabs/ManagementDetails';
 import { PesoDoc, missingDocs } from '../PesoDoc';
-import { MFG_DOCS, MFG_EXTRA, ISO } from './gas';
+import { MFG_DOCS, MFG_EXTRA, ISO, isCylinderUnit, isForeign, isoNeeded, peopleCols, peopleMissing } from './gas';
 import { sectionFields, missingFields } from './fields';
 
 // Schedule III, columns 2 to 14
@@ -24,16 +25,21 @@ const DETAILS = [
   ['literature', 'Codes, specifications and technical literature available'],
 ];
 
+// Cylinders use PESO's staff table in place of the two organisation boxes
+const details = (formData) => DETAILS.filter(([k]) => !isCylinderUnit(formData) || !['organisation', 'inspectionStaff'].includes(k));
+const asksIso = (formData) => !isCylinderUnit(formData) || isForeign(formData);
+
 GasManufacturing.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.manufacturing || {};
   return [
-    ...missingFields(d, [['madeBefore', 'Past manufacturing experience (Yes / No)'], ...(d.madeBefore === 'Yes' ? PAST : []), ...DETAILS, ['isoCertified', 'ISO certified (Yes / No)']]),
-    ...missingDocs([...MFG_DOCS, ...(d.isoCertified === 'Yes' ? [ISO] : [])], getDocForField),
+    ...missingFields(d, [['madeBefore', 'Past manufacturing experience (Yes / No)'], ...(d.madeBefore === 'Yes' ? PAST : []), ...details(formData), ...(asksIso(formData) ? [['isoCertified', 'ISO certified (Yes / No)']] : [])]),
+    ...(isCylinderUnit(formData) ? peopleMissing(formData) : []),
+    ...missingDocs([...MFG_DOCS, ...(isoNeeded(formData) ? [ISO] : [])], getDocForField),
   ];
 };
 
 export default function GasManufacturing({ formData, updateSection, isSubmitted, ...docProps }) {
-  const { data, d, radios } = sectionFields('manufacturing', { formData, updateSection, isSubmitted });
+  const { data, set, d, radios } = sectionFields('manufacturing', { formData, updateSection, isSubmitted });
   return (
     <div className="space-y-6">
       <div className="card">
@@ -49,12 +55,24 @@ export default function GasManufacturing({ formData, updateSection, isSubmitted,
         </div>
       </div>
 
+      {isCylinderUnit(formData) && (
+        <div className="card">
+          <div className="section-header">Staff Details</div>
+          <div className="p-6 overflow-x-auto">
+            <div className="min-w-[1300px]">
+              <TableSection rows={data.people?.length ? data.people : [{}]} setRows={rows => set('people', rows)} cols={peopleCols(formData)} isSubmitted={isSubmitted}
+                note="One row per person working in the manufacture or inspection of the cylinders." />
+            </div>
+          </div>
+        </div>
+      )}
+
       <div className="card">
         <div className="section-header">Manufacturing Details (PESO Schedule III)</div>
         <div className="p-6 space-y-4">
           <p className="text-xs text-gray-500">If you already have these details in a document, upload it here and write "See attached file" in the boxes it covers. Write "Not applicable" where something does not apply.</p>
           <PesoDoc doc={MFG_EXTRA} {...docProps} />
-          {DETAILS.map(([k, l]) => <Field key={k} label={l} required><textarea rows={2} {...d(k)} /></Field>)}
+          {details(formData).map(([k, l]) => <Field key={k} label={l} required><textarea rows={2} {...d(k)} /></Field>)}
         </div>
       </div>
 
@@ -62,8 +80,8 @@ export default function GasManufacturing({ formData, updateSection, isSubmitted,
         <div className="section-header">Records & Certification</div>
         <div className="p-6 space-y-4">
           {MFG_DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
-          <Field label="Is the manufacturing unit ISO (or equivalent) certified?" required>{radios('isoCertified', ['Yes', 'No'])}</Field>
-          {data.isoCertified === 'Yes' && <PesoDoc doc={ISO} required {...docProps} />}
+          {asksIso(formData) && <Field label="Is the manufacturing unit ISO (or equivalent) certified?" required>{radios('isoCertified', ['Yes', 'No'])}</Field>}
+          {isoNeeded(formData) && <PesoDoc doc={ISO} required {...docProps} />}
         </div>
       </div>
     </div>

@@ -16,11 +16,11 @@ import ImportGoods from './peso/gasimport/ImportGoods';
 import ImportStorage from './peso/gasimport/ImportStorage';
 import ImportFee from './peso/gasimport/ImportFee';
 import { isImport } from './peso/gasimport/gasImport';
-import { isGas, isValve, isForeign, isReval } from './peso/gas/gas';
+import { isGas, isForeign, isReval, needsFullDetails, pdfLimit } from './peso/gas/gas';
 
 // The category is chosen on the Application tab; the tabs after it depend on that choice
 const ex = (fd) => fd.application?.category === 'ex_electrical';
-const gasNew = (fd) => isGas(fd) && !isReval(fd);
+const gasNew = needsFullDetails;
 
 export const PESO_TABS = [
   { key: 'checklist', label: 'Document Checklist', path: '' },
@@ -42,7 +42,7 @@ export const PESO_TABS = [
 ];
 
 // Adds pdfOnly to the props each gas tab passes down to its uploads
-const withFileRules = (Tab) => Object.assign((props) => createElement(Tab, { ...props, pdfOnly: isValve(props.formData) }), { isComplete: Tab.isComplete });
+const withFileRules = (Tab) => Object.assign((props) => createElement(Tab, { ...props, pdfOnly: pdfLimit(props.formData) }), { isComplete: Tab.isComplete });
 
 export const PESO_TAB_COMPONENTS = {
   checklist: DocumentChecklist,

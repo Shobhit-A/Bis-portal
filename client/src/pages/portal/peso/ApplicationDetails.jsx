@@ -19,7 +19,7 @@ export const CATEGORIES = [
   ['petroleum', 'Petroleum Rules, 2002 — Storage / transport licences', false],
   ['gas_cylinders', 'Gas Cylinders Rules, 2016 — Valves and regulators', true],
   ['gas_import', 'Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators', true],
-  ['gas_cylinder_units', 'Gas Cylinders Rules, 2016 — Cylinders', false],
+  ['gas_cylinder_units', 'Gas Cylinders Rules, 2016 — Manufacture of cylinders', true],
   ['smpv', 'SMPV(U) Rules, 2016 — Static and mobile pressure vessels', false],
   ['explosives', 'Explosives Rules, 2008 — Explosives', false],
   ['ammonium_nitrate', 'Ammonium Nitrate Rules, 2012', false],
