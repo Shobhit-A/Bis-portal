@@ -1,5 +1,6 @@
 import { Field } from '../../../components/FormField';
 import { TableSection } from '../tabs/ManagementDetails';
+import { certNumbers, MAX_CERTIFICATES, MAX_CERTIFICATES_NOTE } from './TechnicalFee';
 
 // Mirrors the "Equipment Detail", "Equipment Details" and "Components Details" screens of PESO's
 // online Flame Proof Equipment application (Help_Operational_Guidline_For_Flame_Proof_Equipment.pdf).
@@ -48,6 +49,7 @@ EquipmentDetails.isComplete = (formData) => {
   const rows = (d.items || []).filter(r => Object.values(r).some(Boolean));
   if (!rows.length) missing.push('Equipment Details (at least one model)');
   else if (rows.some(r => !r.model || !r.protection || !r.agency)) missing.push('Equipment Details (Model, Safety Protection and Agency on every row)');
+  if (certNumbers(formData).size > MAX_CERTIFICATES) missing.push(`Equipment Details (maximum ${MAX_CERTIFICATES} different certificates per application)`);
   if ((d.components || []).some(r => Object.values(r).some(Boolean) && (!r.equipment || !r.type))) missing.push('Components Details (Equipment and Type on every row)');
   return missing;
 };
@@ -113,6 +115,9 @@ export default function EquipmentDetails({ formData, updateSection, isSubmitted 
         <div className="p-6">
           <TableSection rows={items} setRows={rows => set('items', rows)} cols={EQUIPMENT_COLS} isSubmitted={isSubmitted}
             note="One row per model. For foreign manufacturers the certificate is the ATEX (EC type exam, DoC, PQAN) or IECEx (CoC, QAR) certificate." />
+          {certNumbers(formData).size > MAX_CERTIFICATES && !isSubmitted && (
+            <div className="bg-red-50 border border-red-300 rounded px-4 py-3 text-xs text-red-700 mt-3">{MAX_CERTIFICATES_NOTE}</div>
+          )}
         </div>
       </div>
 
