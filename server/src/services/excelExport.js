@@ -1675,6 +1675,98 @@ function pesoGasSections(ws, r, fd, docs) {
   doc('Fee Payment Receipt', 'gasfee_receipt');
 }
 
+const wholeNumber = (n) => (/^[1-9]\d*$/.test(String(n ?? '').trim()) ? Number(n) : 0);
+
+// Schedule V import licence fee; keep in step with importFee in client/src/pages/portal/peso/gasimport/gasImport.js
+function pesoImportFee(app, qty) {
+  if (!app.importProduct || !app.importType) return 0;
+  const cylinder = /cylinders$/.test(app.importProduct);
+  const fee = !cylinder ? 1000 : !qty ? 0 : qty <= 100 ? 2000 : 4000 + 4000 * Math.ceil(Math.max(0, qty - 500) / 500);
+  if (app.importType !== 'amendment') return fee;
+  const paid = wholeNumber(app.feePaid);
+  return fee && paid ? 1000 + Math.max(0, fee - paid) : 0;
+}
+
+// Everything after Step 2 for the gas cylinder import licence (applied for in Form B, granted in Form D)
+function pesoImportSections(ws, r, fd, docs) {
+  const app = fd.application || {};
+  const goods = fd.importgoods || {};
+  const store = fd.importstore || {};
+  const filled = app.importProduct === 'Filled gas cylinders';
+  const cylinder = /cylinders$/.test(app.importProduct || '');
+  const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
+  // Excel does not grow merged rows to fit, so size long answers here
+  const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
+
+  secHeader(ws, r++, 4, 'Application (Form B)');
+  lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', 'Licence to Import Gas Cylinders, Valves and LPG regulators by Sea');
+  lv2(ws, r++, 'Goods *', app.importProduct || '', 'Application Type *', { new: 'New licence', amendment: 'Amendment' }[app.importType] || '');
+  if (app.importType === 'amendment') {
+    lv2(ws, r++, 'Existing Licence No *', app.existingLicenceNo || '', 'Fee Paid for Existing Licence *', app.feePaid ? `₹${app.feePaid}` : '');
+    long('Change Details *', app.changeDetails);
+    doc('Existing Form D Licence *', 'application_existing_licence');
+  }
+  lv2(ws, r++, 'Import By *', app.transport || '', 'Port of Import *', app.importPort || '');
+  lv1(ws, r++, 'Country of Origin *', app.originCountry || '');
+  long('Reason for Import *', app.importReason);
+  r = pesoPartyRows(ws, r, app);
+  lv2(ws, r++, 'Nearest Police Station *', app.nearestPolice || '', 'Nearest Railway Station *', app.nearestRailway || '');
+  lv1(ws, r++, 'Nearest Port', app.nearestPort || '');
+  lv2(ws, r++, "Applicant's Age *", app.applicantAge || '', "Applicant's Calling *", app.applicantCalling || '');
+  doc('Covering Letter *', 'application_covering_letter');
+  doc('Signed Form B *', 'application_signed_form');
+  if (['Air', 'Land'].includes(app.transport)) doc('Air / Land Import Permission', 'application_transport_permission');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Goods to Import');
+  lv2(ws, r++, 'Manufactured By *', goods.manufacturerName || '', 'Manufacturer Country *', goods.manufacturerCountry || '');
+  long('Manufacturer Address *', goods.manufacturerAddress);
+  lv2(ws, r++, filled ? 'PESO Approval No' : 'PESO Approval No *', goods.approvalNo || '', 'Approval Valid Until', goods.approvalExpiry || '');
+  if (!filled) lv1(ws, r++, "Manufacturer's Indian distributor? *", goods.isDistributor || '');
+  const items = (goods.items || []).filter(i => Object.values(i).some(Boolean));
+  items.forEach((i, n) => long(`Item ${n + 1}`, [
+    ['Quantity', i.quantity], ['Model', !cylinder && i.model], ['Specification', i.spec], ['Inspected by', i.inspectedBy],
+    ['Valve', cylinder && i.valveSpec], ['Gas', filled && i.gas], ['Filling pressure at 15°C', filled && i.pressure], ['Filling ratio', filled && i.ratio],
+    ['Last hydraulic test', cylinder && i.testDate], ['Serial nos', i.serials],
+  ].filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`).join(' | ')));
+  const qty = items.reduce((n, i) => n + wholeNumber(i.quantity), 0);
+  lv1(ws, r++, 'Total Quantity', qty || '');
+  doc('Test & Inspection Certificates *', 'importgoods_test_certificates');
+  if (filled) {
+    doc("Filler's Certificate *", 'importgoods_filler_certificate');
+    doc('MSDS *', 'importgoods_msds');
+    doc('Agreement to Return Cylinders *', 'importgoods_return_agreement');
+  } else doc('Product Liability Insurance *', 'importgoods_pli');
+  doc('Manufacturer PESO Approval Letter', 'importgoods_manufacturer_approval');
+  doc('Agreement / MOU with Manufacturer', 'importgoods_distributor_agreement');
+  doc('DGFT Import Licence', 'importgoods_dgft');
+  doc('Ozone-Depleting Gas NOC', 'importgoods_ods_noc');
+  doc('Returns under Earlier Licences', 'importgoods_past_returns');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Storage & Safety');
+  long('Proposed to be Stored At *', store.storageAddress);
+  if (filled) {
+    lv1(ws, r++, 'Has Storage Licence? *', store.hasLicence || '');
+    if (store.hasLicence === 'Yes') {
+      lv2(ws, r++, 'Storage Licence No *', store.licenceNo || '', 'Licence Date *', store.licenceDate || '');
+      lv2(ws, r++, 'Valid Until *', store.licenceExpiry || '', 'Capacity *', store.licenceCapacity || '');
+      doc('Storage Licence *', 'importstore_licence');
+    }
+  }
+  const star = cylinder ? ' *' : '';
+  doc(`Infrastructure & Handling Equipment${star}`, 'importstore_infrastructure');
+  doc(`Emergency Action Plan${star}`, 'importstore_emergency_plan');
+  doc(`Technical Manpower${star}`, 'importstore_manpower');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Fee');
+  const fee = pesoImportFee(app, qty);
+  lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
+  doc('Fee Payment Receipt', 'importfee_receipt');
+  long('Remarks', fd.importfee?.remarks);
+}
+
 async function generateExcelPESO(submission) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Absolute Veritas Portal';
@@ -1692,7 +1784,8 @@ async function generateExcelPESO(submission) {
   let r = 1;
   spacer(ws, r++, 4, 8);
   const isGas = app.category === 'gas_cylinders';
-  titleRow(ws, r++, 4, isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
+  const isImport = app.category === 'gas_import';
+  titleRow(ws, r++, 4, isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : isImport ? 'PESO CERTIFICATION — GAS CYLINDER IMPORT LICENCE' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
@@ -1722,6 +1815,10 @@ async function generateExcelPESO(submission) {
 
   if (isGas) {
     pesoGasSections(ws, r, fd, docs);
+    return wb;
+  }
+  if (isImport) {
+    pesoImportSections(ws, r, fd, docs);
     return wb;
   }
 

@@ -53,7 +53,7 @@ export default function PartyDetails({ formData, updateSection, isSubmitted, sit
           <Field label="Applicant Name" required hint="Person applying on behalf of the company"><input {...d('applicantPerson')} /></Field>
           <Field label="Name in which License is required" required hint="Company name, exactly as on the PESO account"><input {...d('applicantName')} /></Field>
         </div>
-        <p className="text-xs text-gray-500">Address in India. For a foreign manufacturer, the foreign address goes in the next section.</p>
+        <p className="text-xs text-gray-500">Address in India. The foreign manufacturer's address, if any, is asked separately.</p>
         <div className="form-row">
           <Field label="Plot / Survey / Door No" required><input {...d('partyPlotNo')} /></Field>
           <Field label="Address Line 1" required><input {...d('partyAddress')} /></Field>

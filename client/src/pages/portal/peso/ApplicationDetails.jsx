@@ -3,6 +3,8 @@ import { PesoDoc, missingDocs } from './PesoDoc';
 import PartyDetails, { partyMissing } from './PartyDetails';
 import GasApplication from './gas/GasApplication';
 import { isGas } from './gas/gas';
+import ImportApplication from './gasimport/ImportApplication';
+import { isImport } from './gasimport/gasImport';
 
 export const DOCS = [
   ['application_signed_form', 'Online application form signed by authorised signatory'],
@@ -11,11 +13,12 @@ export const DOCS = [
 export const PROFILE = ['application_company_profile', 'Manufacturer company profile and business registration / incorporation'];
 export const PREVIOUS = ['application_previous_approval', 'Previous PESO approval'];
 
-// PESO approvals are grouped by the rules they fall under; only Ex electrical and gas cylinder valves / regulators are built so far
+// PESO approvals are grouped by the rules they fall under; only the ones marked true are built so far
 export const CATEGORIES = [
   ['ex_electrical', 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas', true],
   ['petroleum', 'Petroleum Rules, 2002 — Storage / transport licences', false],
   ['gas_cylinders', 'Gas Cylinders Rules, 2016 — Valves and regulators', true],
+  ['gas_import', 'Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators', true],
   ['gas_cylinder_units', 'Gas Cylinders Rules, 2016 — Cylinders', false],
   ['smpv', 'SMPV(U) Rules, 2016 — Static and mobile pressure vessels', false],
   ['explosives', 'Explosives Rules, 2008 — Explosives', false],
@@ -57,6 +60,7 @@ export function CategorySelect({ formData, updateSection, isSubmitted }) {
 ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.application || {};
   if (isGas(formData)) return GasApplication.isComplete(formData, getDocForField);
+  if (isImport(formData)) return ImportApplication.isComplete(formData, getDocForField);
   const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...partyMissing(d), ...missingDocs([...DOCS, PROFILE], getDocForField)];
   if (d.productType === 'Other' && !d.productTypeOther) missing.push('Product Type (specify)');
   if (isRenewal(formData)) {
@@ -100,7 +104,8 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
         </div>
       </div>
 
-      {isGas(formData) ? <GasApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <>
+      {isGas(formData) ? <GasApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} />
+        : isImport(formData) ? <ImportApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <>
       <div className="card">
         <div className="section-header">Application Type</div>
         <div className="p-6 space-y-4">

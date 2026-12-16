@@ -3,6 +3,7 @@ import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets, isAssembled } from './Cer
 import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
 import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
 import * as gas from './gas/gas';
+import * as imp from './gasimport/gasImport';
 
 const BADGE = {
   Uploaded: 'bg-green-100 text-green-700',
@@ -50,7 +51,15 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
     ];
   };
 
-  const groups = isGas ? gasGroups() : [
+  const isImport = imp.isImport(formData);
+  const importGroups = () => [
+    ['Application', [...imp.APP_DOCS.map(req), ...(imp.isAmendment(formData) ? [req(imp.EXISTING)] : [])]],
+    ['Goods to import', [...imp.goodsDocs(formData).map(req), ...imp.GOODS_OPTIONAL.map(opt)]],
+    ['Storage and safety', [...(imp.needsStorageLicence(formData) ? [req(imp.STORAGE_LICENCE)] : []), ...imp.SAFETY_DOCS.map(imp.isCylinder(formData) ? req : opt)]],
+    ['Fee', [opt(imp.RECEIPT)]],
+  ];
+
+  const groups = isGas ? gasGroups() : isImport ? importGroups() : [
     ['Application', [...APP_DOCS.map(req), req(PROFILE),
       isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (amendment / revalidation only)', status: 'Not applicable', required: false }]],
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
@@ -70,7 +79,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — PESO {isGas ? 'Gas Cylinder Valves & Regulators' : 'Ex Electrical Equipment'}</div>
+        <div className="section-header">Document Checklist — PESO {isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : 'Ex Electrical Equipment'}</div>
         <div className="p-6 space-y-5">
           <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
           {groups.map(([title, rows]) => (

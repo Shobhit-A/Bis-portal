@@ -141,7 +141,7 @@ export default function Registration({ formData, updateSection, isSubmitted }) {
           <div className="card">
             <div className="section-header">Application Under Rule</div>
             <div className="p-6 space-y-2">
-              <p className="text-xs text-gray-500 mb-2">For Ex electrical equipment, tick Petroleum Rules 2002. For cylinder valves and regulators, tick Gas Cylinders Rules 2016.</p>
+              <p className="text-xs text-gray-500 mb-2">For Ex electrical equipment, tick Petroleum Rules 2002. For gas cylinders, valves and regulators, tick Gas Cylinders Rules 2016.</p>
               {RULES.map(([k, l]) => (
                 <label key={k} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                   <input type="checkbox" checked={!!data.rules?.[k]} disabled={isSubmitted}

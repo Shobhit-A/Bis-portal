@@ -11,10 +11,14 @@ import GasSiteDocs from './peso/gas/GasSiteDocs';
 import GasForeign from './peso/gas/GasForeign';
 import GasRevalidation from './peso/gas/GasRevalidation';
 import GasFee from './peso/gas/GasFee';
+import ImportGoods from './peso/gasimport/ImportGoods';
+import ImportStorage from './peso/gasimport/ImportStorage';
+import ImportFee from './peso/gasimport/ImportFee';
+import { isImport } from './peso/gasimport/gasImport';
 import { isGas, isForeign, isReval } from './peso/gas/gas';
 
 // The category is chosen on the Application tab; the tabs after it depend on that choice
-const ex = (fd) => !!fd.application?.category && !isGas(fd);
+const ex = (fd) => fd.application?.category === 'ex_electrical';
 const gasNew = (fd) => isGas(fd) && !isReval(fd);
 
 export const PESO_TABS = [
@@ -31,6 +35,9 @@ export const PESO_TABS = [
   { key: 'foreign', label: 'Foreign Manufacturer', path: 'foreign-manufacturer', show: (fd) => gasNew(fd) && isForeign(fd) },
   { key: 'revalidation', label: 'Revalidation', path: 'revalidation', show: (fd) => isGas(fd) && isReval(fd) },
   { key: 'gasfee', label: 'Fee & Submit', path: 'fee', show: isGas },
+  { key: 'importgoods', label: 'Goods to Import', path: 'import-goods', show: isImport },
+  { key: 'importstore', label: 'Storage & Safety', path: 'import-storage', show: isImport },
+  { key: 'importfee', label: 'Fee & Submit', path: 'import-fee', show: isImport },
 ];
 
 export const PESO_TAB_COMPONENTS = {
@@ -47,4 +54,7 @@ export const PESO_TAB_COMPONENTS = {
   foreign: GasForeign,
   revalidation: GasRevalidation,
   gasfee: GasFee,
+  importgoods: ImportGoods,
+  importstore: ImportStorage,
+  importfee: ImportFee,
 };
