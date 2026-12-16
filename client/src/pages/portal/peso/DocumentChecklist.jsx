@@ -61,7 +61,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
 
   const groups = isGas ? gasGroups() : isImport ? importGroups() : [
     ['Application', [...APP_DOCS.map(req), req(PROFILE),
-      isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (amendment / revalidation only)', status: 'Not applicable', required: false }]],
+      isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (change in design or standard only)', status: 'Not applicable', required: false }]],
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
       ...(set ? set.docs.map(req) : [{ label: 'IECEx / EU / Indian-lab certificate set', status: 'Choose a set', required: true }]),
       { label: 'Certificate covers the complete equipment and all electrical components', status: cert.coversWholeCamera ? 'Done' : 'Missing', required: true },

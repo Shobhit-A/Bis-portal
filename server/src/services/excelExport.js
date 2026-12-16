@@ -1635,8 +1635,10 @@ function pesoGasSections(ws, r, fd, docs) {
 
     secHeader(ws, r++, 4, 'Design');
     (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
-      [i.standard, i.gas && `Gas: ${i.gas}`, i.inlet && `Inlet: ${i.inlet}`, i.outlet && `Outlet: ${i.outlet}`, i.pressure && `Pressure: ${i.pressure}`, i.material && `Material: ${i.material}`,
-        i.drawingNo && `Drawing ${i.drawingNo}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
+      [i.standard, i.gas && `Gas: ${i.gas}`, i.inlet && `Inlet: ${i.inlet}`, i.outlet && `Outlet: ${i.outlet}`, i.pressure && `Pressure: ${i.pressure}`,
+        ...(app.gasProduct === 'Valve' ? [i.testPressure && `Test pressure: ${i.testPressure}`, i.reliefPressure && `Relief device set pressure: ${i.reliefPressure}`, i.reliefTemperature && `Thermal relief set temperature: ${i.reliefTemperature}`] : []),
+        i.material && `Material: ${i.material}`,
+        i.drawingNo && `Drawing ${i.drawingNo}${app.gasProduct === 'Valve' && i.revisionNo ? ` rev ${i.revisionNo}` : ''}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
     lv1(ws, r++, 'Endorsing Agency *', design.agency || '');
     doc('Design Drawings *', 'design_drawings');
     doc('Design Calculations *', 'design_calculations');
@@ -1822,7 +1824,7 @@ async function generateExcelPESO(submission) {
     return wb;
   }
 
-  const TYPES = { new: 'New approval', amendment: 'Amendment', revalidation: 'Revalidation' };
+  const TYPES = { new: 'New approval', amendment: 'Change in approved design or standard', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
   secHeader(ws, r++, 4, 'Application & Product');
   const CATS = { ex_electrical: 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas' };

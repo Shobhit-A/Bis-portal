@@ -4,6 +4,7 @@
 export const isGas = (formData) => formData.application?.category === 'gas_cylinders';
 
 export const PRODUCTS = ['Valve', 'Regulator'];
+export const isValve = (formData) => isGas(formData) && formData.application?.gasProduct === 'Valve';
 export const TYPES = ['New manufacturing unit', 'New design', 'Change in approved design', 'Revalidation'];
 export const isForeign = (formData) => formData.application?.origin === 'imported';
 export const isReval = (formData) => formData.application?.gasType === 'Revalidation';

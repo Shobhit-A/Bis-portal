@@ -27,6 +27,8 @@ export const CATEGORIES = [
 ];
 export const PRODUCT_TYPES = ['Camera / CCTV', 'Motor', 'Light fitting', 'Junction box', 'Control station / panel', 'Sensor / transmitter', 'Other'];
 
+// PESO circular FLP/General/2025 (10 Sep 2025): approvals stay valid until the standard or design changes, and expired ones
+// need a fresh approval. 'revalidation' is no longer offered; it is only recognised on forms submitted before this change.
 export const isRenewal = (formData) => ['amendment', 'revalidation'].includes(formData.application?.applicationType);
 
 const REQUIRED = [
@@ -62,6 +64,7 @@ ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   if (isGas(formData)) return GasApplication.isComplete(formData, getDocForField);
   if (isImport(formData)) return ImportApplication.isComplete(formData, getDocForField);
   const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...partyMissing(d), ...missingDocs([...DOCS, PROFILE], getDocForField)];
+  if (d.applicationType === 'revalidation') missing.push('Application Type (revalidation is no longer available)');
   if (d.productType === 'Other' && !d.productTypeOther) missing.push('Product Type (specify)');
   if (isRenewal(formData)) {
     if (!d.changeDetails) missing.push('Change Details');
@@ -109,8 +112,8 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
       <div className="card">
         <div className="section-header">Application Type</div>
         <div className="p-6 space-y-4">
-          <Field label="This application is for" required>
-            {radios('applicationType', [['new', 'New approval'], ['amendment', 'Amendment'], ['revalidation', 'Revalidation']])}
+          <Field label="This application is for" required hint="Most PESO approvals stay valid until the product's standard or design changes. If your approval has already expired, choose New approval.">
+            {radios('applicationType', [['new', 'New approval'], ['amendment', 'Change in approved design or standard'], ...(isSubmitted && data.applicationType === 'revalidation' ? [['revalidation', 'Revalidation']] : [])])}
           </Field>
           {isRenewal(formData) && (
             <div className="space-y-4 pl-6 border-l-2 border-primary/20">

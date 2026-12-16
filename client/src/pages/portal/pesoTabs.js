@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import DocumentChecklist from './peso/DocumentChecklist';
 import Registration from './peso/Registration';
 import ApplicationDetails from './peso/ApplicationDetails';
@@ -15,7 +16,7 @@ import ImportGoods from './peso/gasimport/ImportGoods';
 import ImportStorage from './peso/gasimport/ImportStorage';
 import ImportFee from './peso/gasimport/ImportFee';
 import { isImport } from './peso/gasimport/gasImport';
-import { isGas, isForeign, isReval } from './peso/gas/gas';
+import { isGas, isValve, isForeign, isReval } from './peso/gas/gas';
 
 // The category is chosen on the Application tab; the tabs after it depend on that choice
 const ex = (fd) => fd.application?.category === 'ex_electrical';
@@ -40,20 +41,23 @@ export const PESO_TABS = [
   { key: 'importfee', label: 'Fee & Submit', path: 'import-fee', show: isImport },
 ];
 
+// Adds pdfOnly to the props each gas tab passes down to its uploads
+const withFileRules = (Tab) => Object.assign((props) => createElement(Tab, { ...props, pdfOnly: isValve(props.formData) }), { isComplete: Tab.isComplete });
+
 export const PESO_TAB_COMPONENTS = {
   checklist: DocumentChecklist,
   registration: Registration,
-  application: ApplicationDetails,
+  application: withFileRules(ApplicationDetails),
   equipment: EquipmentDetails,
   certificates: Certificates,
   agent: IndianAgent,
   technical: TechnicalFee,
-  manufacturing: GasManufacturing,
-  design: GasDesign,
-  sitedocs: GasSiteDocs,
-  foreign: GasForeign,
-  revalidation: GasRevalidation,
-  gasfee: GasFee,
+  manufacturing: withFileRules(GasManufacturing),
+  design: withFileRules(GasDesign),
+  sitedocs: withFileRules(GasSiteDocs),
+  foreign: withFileRules(GasForeign),
+  revalidation: withFileRules(GasRevalidation),
+  gasfee: withFileRules(GasFee),
   importgoods: ImportGoods,
   importstore: ImportStorage,
   importfee: ImportFee,
