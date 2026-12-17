@@ -1,21 +1,24 @@
 // Gas Cylinders Rules, 2016 — approval to manufacture valves, regulators and cylinders.
 // Source: PESO "Guidelines for issuing of licenses under Gas Cylinders Rules, 2016" (Jan 2025), part II,
 // Schedules III and V, and the PESO GCR FAQ (Aug 2024). Site address fields: PESO online FORM FV screen.
+// Regulator fields, documents and upload limit: PESO circular C.VIII(3)125/Circular/GCR (14 Nov 2024), help guide screens.
 // Cylinder fields and upload limit: PESO circular C.VIII(3)125/Circular/GCR (13 May 2026), help guide screens.
 export const isCylinderUnit = (formData) => formData.application?.category === 'gas_cylinder_units';
 export const isGas = (formData) => formData.application?.category === 'gas_cylinders' || isCylinderUnit(formData);
 
 export const PRODUCTS = ['Valve', 'Regulator'];
 export const isValve = (formData) => formData.application?.category === 'gas_cylinders' && formData.application?.gasProduct === 'Valve';
+export const isRegulator = (formData) => formData.application?.category === 'gas_cylinders' && formData.application?.gasProduct === 'Regulator';
 export const TYPES = ['New manufacturing unit', 'New design', 'Change in approved design', 'Revalidation'];
 export const isForeign = (formData) => formData.application?.origin === 'imported';
 export const isReval = (formData) => formData.application?.gasType === 'Revalidation';
 // PESO's online system has no record of an approval issued on paper, so revalidating one means entering everything again
 export const ISSUED = ["Online, through PESO's system", 'Manually, on paper'];
-export const isManualReval = (formData) => isCylinderUnit(formData) && !isForeign(formData) && isReval(formData) && formData.application?.approvalIssued === ISSUED[1];
+export const asksIssued = (formData) => isReval(formData) && (isRegulator(formData) || (isCylinderUnit(formData) && !isForeign(formData)));
+export const isManualReval = (formData) => asksIssued(formData) && formData.application?.approvalIssued === ISSUED[1];
 export const needsFullDetails = (formData) => isGas(formData) && (!isReval(formData) || isManualReval(formData));
 // Largest PDF in MB that PESO's online module takes; 0 = no PDF-only rule known. Foreign cylinder makers do not use the online module.
-export const pdfLimit = (formData) => (isValve(formData) ? 5 : isCylinderUnit(formData) && !isForeign(formData) ? 1 : 0);
+export const pdfLimit = (formData) => (isValve(formData) || isRegulator(formData) ? 5 : isCylinderUnit(formData) && !isForeign(formData) ? 1 : 0);
 export const isNewUnit = (formData) => formData.application?.gasType === 'New manufacturing unit';
 
 // Schedule V, "Fees other than licence fees", items 2 (Indian) and 3 (foreign). Revalidation is per 12 months.
@@ -27,11 +30,14 @@ const FEES = {
   'Change in approved design': [1000, 13000],
   Revalidation: [2000, 32500],
 };
+export const usedDesigns = (formData) => (formData.design?.items || []).filter(r => Object.values(r).some(Boolean));
 export const validYears = (years) => /^([1-9]|10)$/.test(String(years || ''));
 export const gasFee = (formData) => {
   const { gasType, origin } = formData.application || {};
   if (!FEES[gasType] || !origin) return 0;
   const fee = FEES[gasType][origin === 'imported' ? 1 : 0];
+  // PESO's regulator guide shows Rs 12,000 for a new approval with one drawing, read here as the unit fee plus the new-design fee per drawing
+  if (gasType === 'New manufacturing unit' && origin === 'indian' && isRegulator(formData)) return fee + FEES['New design'][0] * Math.max(1, usedDesigns(formData).length);
   if (gasType !== 'Revalidation') return fee;
   const { years } = formData.revalidation || {};
   return validYears(years) ? fee * Number(years) : 0;
@@ -161,7 +167,12 @@ const CONSTITUTION = {
   'Partnership firm': ['sitedocs_constitution', 'Registered partnership deed'],
   Other: ['sitedocs_constitution', 'Proof of business constitution'],
 };
-export const siteDocs = (formData) => [...SITE_DOCS, CONSTITUTION[formData.sitedocs?.firmType]].filter(Boolean);
+// On PESO's compulsory list for regulators; a foreign maker has neither
+const REGULATOR_DOCS = [
+  ['sitedocs_pan', 'PAN card'],
+  ['sitedocs_gst', 'GST registration certificate'],
+];
+export const siteDocs = (formData) => [...SITE_DOCS, CONSTITUTION[formData.sitedocs?.firmType], ...(isRegulator(formData) && !isForeign(formData) ? REGULATOR_DOCS : [])].filter(Boolean);
 
 export const FOREIGN_DOCS = [
   ['foreign_agreement', 'Agreement between the manufacturer and the Indian importer / distributor'],

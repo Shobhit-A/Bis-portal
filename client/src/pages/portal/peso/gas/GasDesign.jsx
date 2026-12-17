@@ -1,22 +1,25 @@
 import { Field } from '../../../../components/FormField';
 import { TableSection } from '../../tabs/ManagementDetails';
 import { PesoDoc, missingDocs } from '../PesoDoc';
-import { DESIGN_DOCS, DESIGN_CERT, INSPECTION, isValve, isCylinderUnit, cylinderMissing, inspectionMissing } from './gas';
+import { DESIGN_DOCS, DESIGN_CERT, INSPECTION, isValve, isCylinderUnit, usedDesigns, cylinderMissing, inspectionMissing } from './gas';
 import CylinderDesign from './CylinderDesign';
 import { sectionFields, missingFields, Warning } from './fields';
 
-// Regulators: PESO's own screen is not known, so the columns follow what the guidelines say a design drawing must show;
-// model, drawing no/date and pressure are our own.
+// Regulators: PESO's "Regulator Design Drawing Details" screen (online regulator module guide, Nov 2024), plus model and outlet
 const REGULATOR_COLS = [
   { key: 'model', label: 'Model *' },
-  { key: 'standard', label: 'Manufacturing Code *', placeholder: 'e.g. IS 3224' },
-  { key: 'gas', label: 'Gas Service *', placeholder: 'e.g. Oxygen' },
-  { key: 'inlet', label: 'Inlet Connection / Thread *' },
-  { key: 'outlet', label: 'Outlet Connection / Thread *' },
-  { key: 'pressure', label: 'Working Pressure' },
-  { key: 'material', label: 'Raw Material *' },
+  { key: 'standard', label: 'Specification / Code *', placeholder: 'e.g. IS 9798:2013' },
+  { key: 'material', label: 'Regulator Body Material *' },
+  { key: 'gas', label: 'Name of Gas *', placeholder: 'e.g. LPG' },
+  { key: 'pressure', label: 'Max Working Pressure (kg/cm²) *' },
+  { key: 'testPressure', label: 'Min Test Pressure (kg/cm²) *' },
+  { key: 'inlet', label: 'Inlet Size (mm) *' },
+  { key: 'outlet', label: 'Outlet Connection / Thread' },
+  { key: 'diaphragm', label: 'Diaphragm Material *' },
+  { key: 'valvePad', label: 'Valve Pad Material *' },
   { key: 'drawingNo', label: 'Drawing No *' },
-  { key: 'drawingDate', label: 'Drawing Date', type: 'date' },
+  { key: 'revisionNo', label: 'Drawing Revision No *', placeholder: '0 if none' },
+  { key: 'drawingDate', label: 'Drawing Date *', type: 'date' },
 ];
 // Valves: PESO's "Valve Design Drawing Details" screen (online valve module guide, Sep 2024), plus model and connections
 const VALVE_COLS = [
@@ -35,10 +38,10 @@ const VALVE_COLS = [
   { key: 'drawingDate', label: 'Drawing Date *', type: 'date' },
 ];
 const designCols = (formData) => (isValve(formData) ? VALVE_COLS : REGULATOR_COLS);
-// PESO reuses the first drawing's code, body material and agency for the whole valve application
+// PESO reuses the first drawing's details for the whole application: code, body material and agency for valves, everything but the drawing itself for regulators
+const sameKeys = (formData) => (isValve(formData) ? ['standard', 'material'] : ['standard', 'material', 'gas', 'pressure', 'testPressure', 'inlet', 'diaphragm', 'valvePad']);
 const differs = (rows, key) => new Set(rows.map(r => (r[key] || '').trim().toUpperCase()).filter(Boolean)).size > 1;
-const mixedRows = (formData, rows) => isValve(formData) && (differs(rows, 'standard') || differs(rows, 'material'));
-const usedRows = (formData) => (formData.design?.items || []).filter(r => Object.values(r).some(Boolean));
+const mixedLabels = (formData, rows) => designCols(formData).filter(c => sameKeys(formData).includes(c.key) && differs(rows, c.key)).map(c => c.label.replace(' *', ''));
 const AGENCY = ['agency', 'Agency that endorsed the drawings'];
 const asksAgency = (formData) => !isCylinderUnit(formData) || formData.design?.inspection === INSPECTION[1];
 
@@ -46,29 +49,33 @@ GasDesign.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.design || {};
   if (isCylinderUnit(formData)) return [...cylinderMissing(formData), ...inspectionMissing(d), ...(asksAgency(formData) ? missingFields(d, [AGENCY]) : []), ...missingDocs(DESIGN_DOCS, getDocForField)];
   const missing = [];
-  const rows = usedRows(formData);
+  const rows = usedDesigns(formData);
   const requiredCols = designCols(formData).filter(c => c.label.endsWith('*')).map(c => c.key);
   if (!rows.length) missing.push('Design Details (at least one model)');
   else if (rows.some(r => requiredCols.some(k => !r[k]))) missing.push('Design Details (all * columns on every row)');
-  if (mixedRows(formData, rows)) missing.push('Design Details (same Specification / Code and Valve Body Material on every row)');
+  const mixed = mixedLabels(formData, rows);
+  if (mixed.length) missing.push(`Design Details (same ${mixed.join(', ')} on every row)`);
   return [...missing, ...missingFields(d, [AGENCY]), ...missingDocs(DESIGN_DOCS, getDocForField)];
 };
 
 export default function GasDesign({ formData, updateSection, isSubmitted, ...docProps }) {
   const { data, set, d } = sectionFields('design', { formData, updateSection, isSubmitted });
+  const mixed = isCylinderUnit(formData) ? [] : mixedLabels(formData, usedDesigns(formData));
   return (
     <div className="space-y-6">
       {isCylinderUnit(formData) ? <CylinderDesign formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <div className="card">
         <div className="section-header">Design Details</div>
         <div className="p-6 space-y-3">
           <div className="overflow-x-auto">
-            <div className={isValve(formData) ? 'min-w-[1500px]' : ''}>
+            <div className="min-w-[1500px]">
               <TableSection rows={data.items?.length ? data.items : [{}]} setRows={rows => set('items', rows)} cols={designCols(formData)} isSubmitted={isSubmitted}
                 note="One row per model, exactly as shown on the design drawing." />
             </div>
           </div>
-          {isValve(formData) && <p className="text-xs text-gray-500">PESO allows one specification / code, one body material and one inspection agency per valve application. Use a separate form for any other.</p>}
-          {mixedRows(formData, usedRows(formData)) && <Warning>These rows have different codes or body materials. Keep one here and start a separate form for the others.</Warning>}
+          <p className="text-xs text-gray-500">{isValve(formData)
+            ? 'PESO allows one specification / code, one body material and one inspection agency per valve application. Use a separate form for any other.'
+            : 'PESO uses the first drawing\'s details for every drawing in a regulator application. Only the model, outlet and drawing number, revision and date can differ. Use a separate form for anything else.'}</p>
+          {!!mixed.length && <Warning>These rows differ in: {mixed.join(', ')}. Keep one here and start a separate form for the others.</Warning>}
         </div>
       </div>}
       <div className="card">

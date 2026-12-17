@@ -1,7 +1,7 @@
 import { Field } from '../../../../components/FormField';
 import { PesoDoc, missingDocs } from '../PesoDoc';
 import PartyDetails, { partyMissing } from '../PartyDetails';
-import { PRODUCTS, TYPES, APP_DOCS, PREVIOUS, ISSUED, isCylinderUnit, isForeign, isNewUnit, isReval, needsFullDetails } from './gas';
+import { PRODUCTS, TYPES, APP_DOCS, PREVIOUS, ISSUED, asksIssued, isRegulator, isCylinderUnit, isForeign, isNewUnit, needsFullDetails } from './gas';
 import { sectionFields, missingFields, Warning } from './fields';
 
 const REQUIRED = [
@@ -18,7 +18,6 @@ const FOREIGN = [['manufacturerEmail', 'Manufacturer Email'], ['manufacturerPhon
 
 // A revalidation is filed on a company request letter (own tab), not on Schedule III
 const appDocs = (formData) => (needsFullDetails(formData) ? APP_DOCS : []);
-const asksIssued = (formData) => isCylinderUnit(formData) && isReval(formData) && !isForeign(formData);
 const hasPrevious = (formData) => !!formData.application?.gasType && !isNewUnit(formData);
 
 GasApplication.isComplete = (formData, getDocForField = () => null) => {
@@ -29,6 +28,7 @@ GasApplication.isComplete = (formData, getDocForField = () => null) => {
   if (isForeign(formData)) missing.push(...missingFields(d, FOREIGN));
   if (hasPrevious(formData)) {
     if (!d.previousApprovalNo) missing.push('Previous Approval No');
+    if (isRegulator(formData) && !d.previousApprovalDate) missing.push('Previous Approval Date');
     missing.push(...missingDocs([PREVIOUS], getDocForField));
   }
   if (d.gasType === 'Change in approved design' && !d.changeDetails) missing.push('Change Details');
@@ -55,7 +55,7 @@ export default function GasApplication({ formData, updateSection, isSubmitted, .
             <div className="space-y-4 pl-6 border-l-2 border-primary/20">
               <div className="form-row">
                 <Field label="Previous Approval No" required><input {...d('previousApprovalNo')} /></Field>
-                <Field label="Previous Approval Date"><input type="date" {...d('previousApprovalDate')} /></Field>
+                <Field label="Previous Approval Date" required={isRegulator(formData)}><input type="date" {...d('previousApprovalDate')} /></Field>
               </div>
               {data.gasType === 'Change in approved design' && (
                 <Field label="Change Details" required hint="All intended changes, with the old drawing number"><textarea rows={3} {...d('changeDetails')} /></Field>

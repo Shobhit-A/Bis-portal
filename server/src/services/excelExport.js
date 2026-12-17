@@ -1597,14 +1597,14 @@ function pesoGasSections(ws, r, fd, docs) {
   const isReval = app.gasType === 'Revalidation';
   const isCylinder = app.category === 'gas_cylinder_units';
   const product = isCylinder ? 'Cylinder' : app.gasProduct;
-  const fullDetails = !isReval || (isCylinder && !isForeign && app.approvalIssued === 'Manually, on paper');
+  const fullDetails = !isReval || ((product === 'Regulator' || (isCylinder && !isForeign)) && app.approvalIssued === 'Manually, on paper');
   const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
   // Excel does not grow merged rows to fit, so size long answers here
   const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
 
   secHeader(ws, r++, 4, 'Application & Product');
   lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', { Valve: 'Approval for Fabrication of Valve', Regulator: 'Application for Approval of Regulator', Cylinder: 'Manufacture of Cylinders' }[product] || '');
-  if (isCylinder) lv2(ws, r++, 'PESO Form No', 'FORM FPS', 'Existing approval issued', isReval ? app.approvalIssued || '' : '');
+  if (isCylinder || product === 'Regulator') lv2(ws, r++, 'PESO Form No', isCylinder ? 'FORM FPS' : 'FORM REG', 'Existing approval issued', isReval ? app.approvalIssued || '' : '');
   if (product === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
   lv2(ws, r++, 'Product *', product || '', 'Application Type *', app.gasType || '');
   if (app.gasType && app.gasType !== 'New manufacturing unit') {
@@ -1673,9 +1673,11 @@ function pesoGasSections(ws, r, fd, docs) {
       doc('Cylinder Logo (optional)', 'design_cylinder_logo');
     } else (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
       [i.standard, i.gas && `Gas: ${i.gas}`, i.inlet && `Inlet: ${i.inlet}`, i.outlet && `Outlet: ${i.outlet}`, i.pressure && `Pressure: ${i.pressure}`,
-        ...(app.gasProduct === 'Valve' ? [i.testPressure && `Test pressure: ${i.testPressure}`, i.reliefPressure && `Relief device set pressure: ${i.reliefPressure}`, i.reliefTemperature && `Thermal relief set temperature: ${i.reliefTemperature}`] : []),
+        i.testPressure && `Test pressure: ${i.testPressure}`,
+        ...(product === 'Regulator' ? [i.diaphragm && `Diaphragm: ${i.diaphragm}`, i.valvePad && `Valve pad: ${i.valvePad}`] : []),
+        ...(product === 'Valve' ? [i.reliefPressure && `Relief device set pressure: ${i.reliefPressure}`, i.reliefTemperature && `Thermal relief set temperature: ${i.reliefTemperature}`] : []),
         i.material && `Material: ${i.material}`,
-        i.drawingNo && `Drawing ${i.drawingNo}${app.gasProduct === 'Valve' && i.revisionNo ? ` rev ${i.revisionNo}` : ''}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
+        i.drawingNo && `Drawing ${i.drawingNo}${i.revisionNo ? ` rev ${i.revisionNo}` : ''}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
     if (!isCylinder) lv1(ws, r++, 'Endorsing Agency *', design.agency || '');
     doc('Design Drawings *', 'design_drawings');
     doc('Design Calculations *', 'design_calculations');
@@ -1690,6 +1692,10 @@ function pesoGasSections(ws, r, fd, docs) {
     doc('Undertaking of Possession *', 'sitedocs_possession');
     doc('Nomination of Occupier *', 'sitedocs_occupier');
     doc('Incorporation / Partnership Deed / Other *', 'sitedocs_constitution');
+    if (product === 'Regulator' && !isForeign) {
+      doc('PAN Card *', 'sitedocs_pan');
+      doc('GST Registration *', 'sitedocs_gst');
+    }
     spacer(ws, r++, 4, 6);
 
     if (isForeign) {
@@ -1709,7 +1715,9 @@ function pesoGasSections(ws, r, fd, docs) {
 
   secHeader(ws, r++, 4, 'Fee');
   const rate = app.origin ? (PESO_GAS_FEES[app.gasType] || [])[isForeign ? 1 : 0] : 0;
-  const fee = (rate || 0) * (isReval ? Number(reval.years) || 0 : 1);
+  // Regulators: new unit fee plus the new-design fee per drawing; keep in step with gasFee in gas.js
+  const drawings = product === 'Regulator' && !isForeign && app.gasType === 'New manufacturing unit' ? Math.max(1, (design.items || []).filter(i => Object.values(i).some(Boolean)).length) : 0;
+  const fee = (rate || 0) * (isReval ? Number(reval.years) || 0 : 1) + (rate ? drawings * PESO_GAS_FEES['New design'][0] : 0);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
   doc('Fee Payment Receipt', 'gasfee_receipt');
 }
