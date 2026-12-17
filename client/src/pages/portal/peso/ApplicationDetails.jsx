@@ -5,6 +5,8 @@ import GasApplication from './gas/GasApplication';
 import { isGas } from './gas/gas';
 import ImportApplication from './gasimport/ImportApplication';
 import { isImport } from './gasimport/gasImport';
+import SmpvApplication from './smpv/SmpvApplication';
+import { isSmpv } from './smpv/smpv';
 
 export const DOCS = [
   ['application_signed_form', 'Online application form signed by authorised signatory'],
@@ -20,7 +22,7 @@ export const CATEGORIES = [
   ['gas_cylinders', 'Gas Cylinders Rules, 2016 — Valves and regulators', true],
   ['gas_import', 'Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators', true],
   ['gas_cylinder_units', 'Gas Cylinders Rules, 2016 — Manufacture of cylinders', true],
-  ['smpv', 'SMPV(U) Rules, 2016 — Static and mobile pressure vessels', false],
+  ['smpv', 'SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)', true],
   ['explosives', 'Explosives Rules, 2008 — Explosives', false],
   ['ammonium_nitrate', 'Ammonium Nitrate Rules, 2012', false],
   ['calcium_carbide', 'Calcium Carbide Rules, 1987', false],
@@ -63,6 +65,7 @@ ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.application || {};
   if (isGas(formData)) return GasApplication.isComplete(formData, getDocForField);
   if (isImport(formData)) return ImportApplication.isComplete(formData, getDocForField);
+  if (isSmpv(formData)) return SmpvApplication.isComplete(formData, getDocForField);
   const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...partyMissing(d), ...missingDocs([...DOCS, PROFILE], getDocForField)];
   if (d.applicationType === 'revalidation') missing.push('Application Type (revalidation is no longer available)');
   if (d.productType === 'Other' && !d.productTypeOther) missing.push('Product Type (specify)');
@@ -108,7 +111,8 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
       </div>
 
       {isGas(formData) ? <GasApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} />
-        : isImport(formData) ? <ImportApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <>
+        : isImport(formData) ? <ImportApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} />
+        : isSmpv(formData) ? <SmpvApplication formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} {...docProps} /> : <>
       <div className="card">
         <div className="section-header">Application Type</div>
         <div className="p-6 space-y-4">

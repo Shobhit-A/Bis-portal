@@ -4,6 +4,7 @@ import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
 import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
 import * as gas from './gas/gas';
 import * as imp from './gasimport/gasImport';
+import * as smpv from './smpv/smpv';
 
 const BADGE = {
   Uploaded: 'bg-green-100 text-green-700',
@@ -61,7 +62,16 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
     ['Fee', [opt(imp.RECEIPT)]],
   ];
 
-  const groups = isGas ? gasGroups() : isImport ? importGroups() : [
+  const isSmpv = smpv.isSmpv(formData);
+  const smpvType = formData.application?.smpvType;
+  const smpvGroups = () => [
+    ['Application', [...smpv.APP_DOCS.map(req), ...(smpvType === 'grant' ? [req(smpv.PRIOR_APPROVAL)] : []),
+      ...(smpv.hasLicence(formData) ? [req(smpv.LICENCE)] : []), ...(smpvType === 'transfer' ? [req(smpv.CONSENT)] : [])]],
+    ['Documents and drawings', smpvType ? [...smpv.requiredDocs(formData).map(req), opt(smpv.OTHER)] : [{ label: 'Depends on the application type', status: 'Not applicable', required: false }]],
+    ['Fee', [opt(smpv.RECEIPT)]],
+  ];
+
+  const groups = isGas ? gasGroups() : isImport ? importGroups() : isSmpv ? smpvGroups() : [
     ['Application', [...APP_DOCS.map(req), req(PROFILE),
       isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (change in design or standard only)', status: 'Not applicable', required: false }]],
     [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
@@ -81,7 +91,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : 'Ex Electrical Equipment'}</div>
+        <div className="section-header">Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : isSmpv ? `Licence to Store Gas in Pressure Vessels${smpv.licenceForm(formData) ? ` (${smpv.licenceForm(formData)})` : ''}` : 'Ex Electrical Equipment'}</div>
         <div className="p-6 space-y-5">
           <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
           {groups.map(([title, rows]) => (

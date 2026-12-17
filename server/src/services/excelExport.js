@@ -1814,6 +1814,104 @@ function pesoImportSections(ws, r, fd, docs) {
   long('Remarks', fd.importfee?.remarks);
 }
 
+// SMPV(U) Rules storage licence; keep in step with client/src/pages/portal/peso/smpv/smpv.js
+const SMPV_PURPOSES = {
+  end_use: ['Storage of compressed gas for own use', 'LS-1A'],
+  cylinder_filling: ['Storage of compressed gas for filling gas cylinders', 'LS-1A'],
+  generation: ['Generation of compressed gas and filling in tankers, cylinders or own use', 'LS-1A'],
+  lpg_bottling: ['Storage of LPG for filling cylinders (LPG bottling plant)', 'LS-1A'],
+  auto_lpg: ['Storage and dispensing of Auto LPG (Auto LPG station)', 'LS-1B'],
+  lng: ['Storage of LNG for dispensing as LNG / LCNG automotive fuel', 'LS-1C'],
+};
+const SMPV_TYPES = {
+  prior: 'Prior approval of plans', grant: 'Grant of licence', renewal: 'Renewal of licence',
+  prior_amendment: 'Prior approval for changes to licensed premises', amendment: 'Amendment of licence', transfer: 'Transfer of licence',
+};
+const smpvNumber = (v) => (/^\d+(\.\d+)?$/.test(String(v ?? '').trim()) ? Number(v) : 0);
+// Schedule I and rule 55(7)
+function smpvFee(fd, now = new Date()) {
+  const t = fd.application?.smpvType;
+  if (t === 'prior' || t === 'prior_amendment') return 2000;
+  if (t === 'amendment' || t === 'transfer') return 1000;
+  const litres = (fd.smpvstore?.vessels || []).filter(v => v.status !== 'To be removed').reduce((n, v) => n + smpvNumber(v.capacity), 0);
+  const yearFee = !litres ? 0 : litres <= 5000 ? 5000 : Math.min(50000, 5000 + 2500 * Math.ceil((litres - 5000) / 1000));
+  const years = /^[1-5]$/.test(String(fd.smpvfee?.years || '')) ? Number(fd.smpvfee.years) : 0;
+  if (!yearFee || !years) return 0;
+  if (t === 'grant') return yearFee * years;
+  if (t !== 'renewal') return 0;
+  const expiry = fd.application?.licenceExpiry;
+  if (!expiry) return yearFee * years;
+  const end = new Date(`${expiry}T23:59:59`);
+  let quarters = 0;
+  for (const step = new Date(end); step < now; step.setMonth(step.getMonth() + 3)) quarters++;
+  const yearLater = new Date(end);
+  yearLater.setFullYear(yearLater.getFullYear() + 1);
+  if (now > yearLater) return 0;
+  if (!quarters) return yearFee * years;
+  return quarters === 1 ? yearFee * (years + 1) : yearFee * years + yearFee * quarters;
+}
+
+function pesoSmpvSections(ws, r, fd, docs) {
+  const app = fd.application || {};
+  const store = fd.smpvstore || {};
+  const fee = fd.smpvfee || {};
+  const t = app.smpvType;
+  const [purpose, form] = SMPV_PURPOSES[app.smpvPurpose] || ['', ''];
+  const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
+  const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
+
+  secHeader(ws, r++, 4, 'Application (Form AS-1)');
+  lv2(ws, r++, 'PESO Rules', 'SMPV (U) Rules 2016', 'Licence Form', form);
+  lv1(ws, r++, 'Purpose *', purpose);
+  lv2(ws, r++, 'Application Type *', SMPV_TYPES[t] || '', 'Status of Applicant *', app.smpvStatus || '');
+  if (t === 'grant') {
+    lv2(ws, r++, 'Prior Approval No *', app.priorApprovalNo || '', 'Prior Approval Date *', app.priorApprovalDate || '');
+    doc('Prior Approval Letter & Approved Plans *', 'application_prior_approval');
+  }
+  if (t && !['prior', 'grant'].includes(t)) {
+    lv2(ws, r++, 'Licence No *', app.licenceNo || '', 'Licence Valid Until *', app.licenceExpiry || '');
+    doc('Original Licence & Approved Plans *', 'application_licence');
+  }
+  if (t === 'transfer') {
+    lv1(ws, r++, 'Present Licensee *', app.transferFrom || '');
+    doc('Consent Letter of Present Licensee *', 'application_consent');
+  }
+  if (t === 'prior_amendment' || t === 'amendment') long('Changes to the Premises *', app.changeDetails);
+  r = pesoPartyRows(ws, r, app);
+  lv2(ws, r++, 'Premises: Plot / Survey / Khasra / Gat *', app.premisesPlot || '', 'Premises: Town / Village *', app.premisesVillage || '');
+  lv2(ws, r++, 'Premises: Tahsil / Taluka *', app.premisesTaluka || '', 'Premises: Police Station *', app.premisesPolice || '');
+  lv2(ws, r++, 'Premises: District *', app.premisesDistrict || '', 'Premises: State *', app.premisesState || '');
+  lv1(ws, r++, 'Premises: PIN Code *', app.premisesPincode || '');
+  lv2(ws, r++, 'Applicant Designation *', app.signatoryDesignation || '', 'Petroleum Already Stored', app.petroleumStored || '');
+  long('Other Licences for the Premises', app.otherLicences);
+  doc('Covering Letter *', 'application_covering_letter');
+  doc('Signed Form AS-1 *', 'application_signed_form');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Gases & Vessels');
+  const filled = (list) => (list || []).filter(i => Object.values(i).some(Boolean));
+  filled(store.gases).forEach((g, n) => lv1(ws, r++, `Gas ${n + 1}: ${g.gas || ''}`,
+    [g.nature, g.quantity && `${g.quantity} MT${t === 'prior' || t === 'grant' ? ' to be stored' : ' after this application'}`, g.existing && `${g.existing} MT stored now`].filter(Boolean).join(' | ')));
+  const vessels = filled(store.vessels);
+  vessels.forEach((v, n) => lv1(ws, r++, `Vessel ${n + 1}: ${v.vesselNo || ''}`,
+    [v.status, v.gas, v.capacity && `${v.capacity} litres`, v.installation, v.designCode, v.designPressure && `${v.designPressure} kg/cm²`, v.fabricator].filter(Boolean).join(' | ')));
+  const litres = vessels.filter(v => v.status !== 'To be removed').reduce((n, v) => n + smpvNumber(v.capacity), 0);
+  lv1(ws, r++, 'Total Water Capacity', litres ? `${litres.toLocaleString('en-IN')} litres` : '');
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Documents & Drawings');
+  const prefix = 'smpvdocs_';
+  docs.filter(d => d.fieldKey.startsWith(prefix)).forEach(d => lv1(ws, r++, d.fieldLabel, getDoc(docs, d.fieldKey)));
+  spacer(ws, r++, 4, 6);
+
+  secHeader(ws, r++, 4, 'Fee');
+  if (t === 'grant' || t === 'renewal') lv1(ws, r++, 'Licence Period (years) *', fee.years || '');
+  const amount = smpvFee(fd);
+  lv1(ws, r++, 'Estimated Fee (confirm before paying)', amount ? `₹${amount.toLocaleString('en-IN')}` : '');
+  doc('Fee Payment Receipt', 'smpvfee_receipt');
+  long('Remarks', fee.remarks);
+}
+
 async function generateExcelPESO(submission) {
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Absolute Veritas Portal';
@@ -1833,7 +1931,8 @@ async function generateExcelPESO(submission) {
   const isCylinder = app.category === 'gas_cylinder_units';
   const isGas = app.category === 'gas_cylinders' || isCylinder;
   const isImport = app.category === 'gas_import';
-  titleRow(ws, r++, 4, isCylinder ? 'PESO CERTIFICATION — MANUFACTURE OF GAS CYLINDERS' : isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : isImport ? 'PESO CERTIFICATION — GAS CYLINDER IMPORT LICENCE' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
+  const isSmpv = app.category === 'smpv';
+  titleRow(ws, r++, 4, isSmpv ? 'PESO LICENCE — STORAGE OF GAS IN PRESSURE VESSELS (SMPV)' : isCylinder ? 'PESO CERTIFICATION — MANUFACTURE OF GAS CYLINDERS' : isGas ? 'PESO CERTIFICATION — GAS CYLINDER VALVES & REGULATORS' : isImport ? 'PESO CERTIFICATION — GAS CYLINDER IMPORT LICENCE' : 'PESO CERTIFICATION — EX ELECTRICAL EQUIPMENT');
   noteRow(ws, r++, 4, `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`);
   spacer(ws, r++, 4, 6);
 
@@ -1867,6 +1966,10 @@ async function generateExcelPESO(submission) {
   }
   if (isImport) {
     pesoImportSections(ws, r, fd, docs);
+    return wb;
+  }
+  if (isSmpv) {
+    pesoSmpvSections(ws, r, fd, docs);
     return wb;
   }
 

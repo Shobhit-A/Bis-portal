@@ -16,6 +16,10 @@ import ImportGoods from './peso/gasimport/ImportGoods';
 import ImportStorage from './peso/gasimport/ImportStorage';
 import ImportFee from './peso/gasimport/ImportFee';
 import { isImport } from './peso/gasimport/gasImport';
+import SmpvStorage from './peso/smpv/SmpvStorage';
+import SmpvDocs from './peso/smpv/SmpvDocs';
+import SmpvFee from './peso/smpv/SmpvFee';
+import { isSmpv } from './peso/smpv/smpv';
 import { isGas, isForeign, isReval, needsFullDetails, pdfLimit } from './peso/gas/gas';
 
 // The category is chosen on the Application tab; the tabs after it depend on that choice
@@ -39,6 +43,9 @@ export const PESO_TABS = [
   { key: 'importgoods', label: 'Goods to Import', path: 'import-goods', show: isImport },
   { key: 'importstore', label: 'Storage & Safety', path: 'import-storage', show: isImport },
   { key: 'importfee', label: 'Fee & Submit', path: 'import-fee', show: isImport },
+  { key: 'smpvstore', label: 'Gases & Vessels', path: 'gases-vessels', show: isSmpv },
+  { key: 'smpvdocs', label: 'Documents & Drawings', path: 'smpv-documents', show: isSmpv },
+  { key: 'smpvfee', label: 'Fee & Submit', path: 'smpv-fee', show: isSmpv },
 ];
 
 // Adds pdfOnly to the props each gas tab passes down to its uploads
@@ -61,4 +68,7 @@ export const PESO_TAB_COMPONENTS = {
   importgoods: ImportGoods,
   importstore: ImportStorage,
   importfee: ImportFee,
+  smpvstore: SmpvStorage,
+  smpvdocs: SmpvDocs,
+  smpvfee: SmpvFee,
 };
