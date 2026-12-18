@@ -56,7 +56,7 @@ export default function RegisterPage() {
           <div className="card p-8">
             <div className="mb-6">
               <h1 className="text-xl font-semibold text-gray-900">Create an account</h1>
-              <p className="text-sm text-gray-500 mt-1">BIS Certification Client Portal</p>
+              <p className="text-sm text-gray-500 mt-1">Certification Client Portal</p>
             </div>
 
             {success ? (
