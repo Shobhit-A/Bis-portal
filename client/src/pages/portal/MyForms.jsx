@@ -66,8 +66,9 @@ function NewFormModal({ forms, formType, onClose, onCreated }) {
 }
 
 export default function MyForms({ formType, basePath, title }) {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
+  useEffect(refreshUser, []);
   const [forms, setForms] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showNew, setShowNew] = useState(false);

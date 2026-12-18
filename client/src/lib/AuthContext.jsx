@@ -21,6 +21,19 @@ export function AuthProvider({ children }) {
     }
   }, []);
 
+  // Admin can change a client's allowed forms while they are signed in: re-read the user when they come back to the tab
+  const refreshUser = () => {
+    if (!localStorage.getItem('token')) return;
+    api.get('/auth/me').then(res => {
+      setUser(res.data.user);
+      localStorage.setItem('user', JSON.stringify(res.data.user));
+    }).catch(() => {});
+  };
+  useEffect(() => {
+    window.addEventListener('focus', refreshUser);
+    return () => window.removeEventListener('focus', refreshUser);
+  }, []);
+
   const login = async (username, password, captchaToken, captchaAnswer) => {
     const res = await api.post('/auth/login', { username, password, captchaToken, captchaAnswer });
     localStorage.setItem('token', res.data.token);
@@ -35,7 +48,7 @@ export function AuthProvider({ children }) {
     setUser(null);
   };
 
-  return <AuthContext.Provider value={{ user, login, logout, loading }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, login, logout, loading, refreshUser }}>{children}</AuthContext.Provider>;
 }
 
 export const useAuth = () => useContext(AuthContext);

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
 import { LogOut, FileCheck2, ShieldCheck, ClipboardCheck, Radio, RefreshCw, Flame, ExternalLink } from 'lucide-react';
@@ -12,8 +13,9 @@ const FORM_CARDS = [
 ];
 
 export default function FormTypeSelect() {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
+  useEffect(refreshUser, []);
   const allowed = user?.allowedForms || [];
   const cards = FORM_CARDS.filter(c => allowed.includes(c.key));
 
