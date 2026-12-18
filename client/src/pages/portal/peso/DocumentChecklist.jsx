@@ -1,51 +1,48 @@
-import { DOCS as APP_DOCS, PROFILE, PREVIOUS, isRenewal, CategorySelect } from './ApplicationDetails';
-import { SETS, OPTIONAL as CERT_OPTIONAL, allowedSets, isAssembled } from './Certificates';
-import { DOCS as AGENT_DOCS, isImported } from './IndianAgent';
-import { TECH_DOCS, PRODUCT_DOCS, RECOMMENDED, RECEIPT } from './TechnicalFee';
+import { Field, FileUpload } from '../../../components/FormField';
+import { CategorySelect } from './ApplicationDetails';
+import { PROTECTIONS, ZONES } from './EquipmentDetails';
+import { SETS } from './Certificates';
 import * as gas from './gas/gas';
 import * as imp from './gasimport/gasImport';
 import * as smpv from './smpv/smpv';
 
-const BADGE = {
-  Uploaded: 'bg-green-100 text-green-700',
-  Done: 'bg-green-100 text-green-700',
-  Missing: 'bg-red-100 text-red-700',
-  'Not uploaded': 'bg-gray-100 text-gray-500',
-  'Not applicable': 'bg-gray-100 text-gray-400',
-  'Choose a set': 'bg-yellow-100 text-yellow-700',
-};
+// Same codes as Absolute Veritas's PESO documents checklist
+const CODES = [
+  ['M', 'Mandatory — listed in the current PESO SOP'],
+  ['C', 'Conditional — depends on your product, certification route or application type'],
+  ['S', 'Supporting — recommended by Absolute Veritas'],
+];
+const REMARKS = ['Yes', 'No', 'Not applicable'];
 
 DocumentChecklist.isComplete = (formData) => (formData.application?.category ? [] : ['PESO Category']);
 
-// Read-only once a category is chosen: status is derived from the uploads/answers on the other tabs, so it can never go stale
-export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField }) {
+// Rows come from the category and answers on the other tabs. The client marks each one in Remark (saved under formData.checklist, keyed by document).
+export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField, onDocUploaded, onDocRemoved }) {
   if (!formData.application?.category) {
     return (
       <div className="card">
         <div className="section-header">Choose your PESO category first</div>
         <div className="p-6 space-y-4">
           <CategorySelect formData={formData} updateSection={updateSection} isSubmitted={isSubmitted} />
-          <p className="text-xs text-gray-500">The document checklist and the next tabs depend on this choice. You can change it later on the Application & Product tab.</p>
+          <p className="text-xs text-gray-500">The document checklist and the next tabs depend on this choice. You can change it later on the Application Form tab.</p>
         </div>
       </div>
     );
   }
 
   const has = key => !!getDocForField(key);
-  const req = ([key, label]) => ({ label, status: has(key) ? 'Uploaded' : 'Missing', required: true });
-  const opt = ([key, label]) => ({ label, status: has(key) ? 'Uploaded' : 'Not uploaded', required: false });
-  const cert = formData.certificates || {};
-  const set = allowedSets(formData).includes(cert.set) ? SETS[cert.set] : null;
-  const imported = isImported(formData);
+  const req = ([key, label]) => ({ label, code: 'M', uploaded: has(key) });
+  const opt = ([key, label]) => ({ label, code: 'S', uploaded: has(key) });
+  const cond = ([key, label]) => ({ label, code: 'C', uploaded: has(key) });
 
   const isGas = gas.isGas(formData);
   const gasGroups = () => {
-    const previous = formData.application?.gasType && !gas.isNewUnit(formData) ? [req(gas.PREVIOUS)] : [];
+    const previous = formData.application?.gasType && !gas.isNewUnit(formData) ? [cond(gas.PREVIOUS, true)] : [];
     const reval = ['Revalidation', gas.REVAL_DOCS.map(req)];
     if (!gas.needsFullDetails(formData)) return [['Application', previous], reval, ['Fee', [opt(gas.RECEIPT)]]];
     return [
       ['Application', [...gas.APP_DOCS.map(req), ...previous]],
-      ['Manufacturing', [...gas.MFG_DOCS.map(req), gas.isoNeeded(formData) ? req(gas.ISO) : opt(gas.ISO), opt(gas.MFG_EXTRA)]],
+      ['Manufacturing', [...gas.MFG_DOCS.map(req), cond(gas.ISO, gas.isoNeeded(formData)), opt(gas.MFG_EXTRA)]],
       ['Design', [...gas.DESIGN_DOCS.map(req), opt(gas.DESIGN_CERT), ...(gas.isCylinderUnit(formData) ? gas.CYLINDER_LOGOS.map(opt) : [])]],
       ['Site and company documents', gas.siteDocs(formData).map(req)],
       ...(gas.isReval(formData) ? [reval] : []),
@@ -56,54 +53,148 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
 
   const isImport = imp.isImport(formData);
   const importGroups = () => [
-    ['Application', [...imp.APP_DOCS.map(req), ...(imp.isAmendment(formData) ? [req(imp.EXISTING)] : [])]],
+    ['Application', [...imp.APP_DOCS.map(req), ...(imp.isAmendment(formData) ? [cond(imp.EXISTING, true)] : [])]],
     ['Goods to import', [...imp.goodsDocs(formData).map(req), ...imp.GOODS_OPTIONAL.map(opt)]],
-    ['Storage and safety', [...(imp.needsStorageLicence(formData) ? [req(imp.STORAGE_LICENCE)] : []), ...imp.SAFETY_DOCS.map(imp.isCylinder(formData) ? req : opt)]],
+    ['Storage and safety', [...(imp.needsStorageLicence(formData) ? [cond(imp.STORAGE_LICENCE, true)] : []), ...imp.SAFETY_DOCS.map(d => cond(d, imp.isCylinder(formData)))]],
     ['Fee', [opt(imp.RECEIPT)]],
   ];
 
   const isSmpv = smpv.isSmpv(formData);
   const smpvType = formData.application?.smpvType;
   const smpvGroups = () => [
-    ['Application', [...smpv.APP_DOCS.map(req), ...(smpvType === 'grant' ? [req(smpv.PRIOR_APPROVAL)] : []),
-      ...(smpv.hasLicence(formData) ? [req(smpv.LICENCE)] : []), ...(smpvType === 'transfer' ? [req(smpv.CONSENT)] : [])]],
-    ['Documents and drawings', smpvType ? [...smpv.requiredDocs(formData).map(req), opt(smpv.OTHER)] : [{ label: 'Depends on the application type', status: 'Not applicable', required: false }]],
+    ['Application', [...smpv.APP_DOCS.map(req), ...(smpvType === 'grant' ? [cond(smpv.PRIOR_APPROVAL, true)] : []),
+      ...(smpv.hasLicence(formData) ? [cond(smpv.LICENCE, true)] : []), ...(smpvType === 'transfer' ? [cond(smpv.CONSENT, true)] : [])]],
+    ['Documents and drawings', smpvType ? [...smpv.requiredDocs(formData).map(req), opt(smpv.OTHER)] : [{ label: 'Depends on the application type (choose it on the Application Form tab)', code: 'C' }]],
     ['Fee', [opt(smpv.RECEIPT)]],
   ];
 
-  const groups = isGas ? gasGroups() : isImport ? importGroups() : isSmpv ? smpvGroups() : [
-    ['Application', [...APP_DOCS.map(req), req(PROFILE),
-      isRenewal(formData) ? req(PREVIOUS) : { label: PREVIOUS[1] + ' (change in design or standard only)', status: 'Not applicable', required: false }]],
-    [`Certificates${set ? ` — ${set.label}` : ' (any one set)'}`, [
-      ...(set ? set.docs.map(req) : [{ label: 'IECEx / EU / Indian-lab certificate set', status: 'Choose a set', required: true }]),
-      { label: 'Certificate covers the complete equipment and all electrical components', status: cert.coversWholeCamera ? 'Done' : 'Missing', required: true },
-      opt(CERT_OPTIONAL[0]),
-      isAssembled(formData) ? req(CERT_OPTIONAL[1]) : opt(CERT_OPTIONAL[1]),
-    ]],
-    ['Indian agent or service provider (imported equipment)', AGENT_DOCS.map(d => imported ? req(d) : { label: d[1], status: 'Not applicable', required: false })],
-    ['Technical and fee', [...TECH_DOCS.map(req), opt(RECEIPT)]],
-    ['Product documents', PRODUCT_DOCS.map(req)],
-    ['Supporting documents (optional)', RECOMMENDED.map(opt)],
-  ];
-  const required = groups.flatMap(([, rows]) => rows).filter(r => r.required);
-  const done = required.filter(r => r.status === 'Uploaded' || r.status === 'Done').length;
+  // Ex electrical: Absolute Veritas "PESO Approval – Documents Checklist" word for word (PESO SOP for Ex-Electrical Apparatus, July 2025).
+  // Each item is ticked from the upload or answers that cover it on the other tabs.
+  const exGroups = () => {
+    const a = formData.application || {};
+    const e = formData.equipment || {};
+    const up = (...keys) => keys.every(has);
+    const filled = (...vals) => vals.every(Boolean);
+    const models = (e.items || []).some(r => r.model);
+    const certSet = formData.certificates?.set;
+    const row = (label, code, done, doneText) => ({ label, code, uploaded: !!done, doneText });
+    const field = (label, code, done) => row(label, code, done, '✓ filled in');
+    return [
+      ['Foreign manufacturer', [
+        field('Manufacturer name, registered address and complete factory address', 'M', filled(a.manufacturerName, a.manufacturerAddress, a.factoryAddress)),
+        row('Company profile and business registration / incorporation evidence', 'M', up('application_company_profile')),
+        row('Manufacturing technical personnel list with functions and qualifications', 'M', up('technical_manpower')),
+        row('Manufacturing equipment / machinery list', 'M', up('technical_equipment_list')),
+        row('Quality control and testing instrument list', 'M', up('technical_qc_instruments')),
+        row('ISO 9001 or applicable quality-system certificate; customer references, if available', 'S', up('technical_iso9001')),
+        row('OEM authorization letter addressed to the Chief Controller of Explosives, Nagpur, authorizing the Indian entity to apply on its behalf', 'M', up('agent_authorisation_letter')),
+        row('Executed service agreement with Indian distributor/service provider, covering commissioning, repairs, spares and after-sales support', 'M', up('agent_service_agreement')),
+      ]],
+      ['Indian distributor / service provider', [
+        row('Certificate of Incorporation (company), registered partnership / LLP evidence, or GST certificate with PAN (proprietorship)', 'M', up('agent_incorporation')),
+        row('Company profile, correspondence address, GST/PAN where applicable and authorized signatory details', 'M', up('agent_company_profile')),
+        row('Technical service team list, qualifications, OEM training evidence and service infrastructure', 'M', up('agent_service_team')),
+      ]],
+      // The Word checklist lists only the ATEX route; the certificate set chosen on the Test Certificates tab picks the route shown
+      ...(certSet === 'B' ? [['ATEX route – EU manufacturers only', [
+        row('EU Type Examination Certificate, including current schedules and supplements', 'M', up('certificates_eu_type_exam')),
+        row('ATEX test report covering the apparatus', 'M', up('certificates_eu_test_report')),
+        row('Certified drawings corresponding to the certificate and test report', 'M', up('certificates_eu_drawing')),
+        row('Valid Production Quality Assurance / Assessment Notification (QAN)', 'M', up('certificates_eu_pqan')),
+        row('EU Declaration of Conformity (DoC), signed by manufacturer official resident in an EU country', 'M', up('certificates_eu_doc')),
+        row('Relevant component certificates and supporting test evidence, where applicable', 'C', up('certificates_components')),
+      ]]] : SETS[certSet] ? [[`Test certificates – ${SETS[certSet].label.replace(/^Set . — /, '')}`, [
+        ...SETS[certSet].docs.map(([key, label]) => row(label, 'M', up(key))),
+        row('Relevant component certificates and supporting test evidence, where applicable', 'C', up('certificates_components')),
+      ]]] : [['Test certificates', [
+        { label: 'Depends on the certificate set: IECEx, EU Type Examination (ATEX) or an Indian lab recognised by CCE. Choose it on the Test Certificates tab.', code: 'M' },
+      ]]]),
+      ['Product information and technical review', [
+        field('Product description, intended use, list of models and variants with certificate mapping', 'M', filled(a.productDescription, models)),
+        row('Datasheet / catalogue, electrical ratings and operating principle', 'M', up('technical_datasheet')),
+        field('Complete Ex marking, protection concept, gas group, zone, EPL and temperature class', 'M',
+          filled(e.exMarking, e.gasGroup, e.epl, e.tempClass, PROTECTIONS.some(x => e.protections?.[x]), ZONES.some(z => e.zones?.[z]))),
+        field('Ambient temperature range, IP rating, special conditions of use (X) and restrictions, as applicable', 'M', filled(e.ambientRange, e.ipRating)),
+        row('Product photographs, nameplate / marking artwork and installation, operating and maintenance instructions', 'M', up('technical_photos', 'technical_manual')),
+        field('List of applicable IEC / EN standards and editions, referenced drawings and revision numbers', 'M', filled(e.standards)),
+        row('For an assembly: component schedule plus assembly-level conformity evidence covering installed components; check special assembly requirements under SOP Section C', 'C', up('certificates_assembly')),
+      ]],
+      ['PESO application and submission', [
+        row('Online application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
+        row('Covering letter, application reference / inward number and document index', 'S', up('application_covering_letter')),
+        row('Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method', 'M', up('technical_fee_receipt')),
+        row('Non-installation declaration or other portal-specific declarations, if requested', 'C', up('technical_declarations')),
+        row('Purchase order / enquiry or intended end-use evidence, if requested', 'S', up('technical_end_use')),
+        row('Previous PESO approval and change details, for amendment / revalidation cases', 'C', up('application_previous_approval')),
+      ]],
+    ];
+  };
+  const isEx = !isGas && !isImport && !isSmpv;
+  const groups = isGas ? gasGroups() : isImport ? importGroups() : isSmpv ? smpvGroups() : exGroups();
+  const allRows = groups.flatMap(([, rows]) => rows);
+  const remarks = formData.checklist || {};
+  const marked = allRows.filter(r => remarks[r.label]).length;
+  const setRemark = (label, value) => {
+    updateSection('checklist', { ...remarks, [label]: value });
+    // A previous PESO approval means the client already has a PESO account (see hasPreviousApproval in Registration.jsx)
+    if (value === 'Yes' && /previous PESO approval/i.test(label)) updateSection('registration', { ...formData.registration, hasPesoId: 'yes' });
+  };
+  const letter = (i) => String.fromCharCode(65 + i);
 
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : isSmpv ? `Licence to Store Gas in Pressure Vessels${smpv.licenceForm(formData) ? ` (${smpv.licenceForm(formData)})` : ''}` : 'Ex Electrical Equipment'}</div>
+        <div className="section-header flex items-center justify-between gap-4">
+          <span>Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : isSmpv ? `Licence to Store Gas in Pressure Vessels${smpv.licenceForm(formData) ? ` (${smpv.licenceForm(formData)})` : ''}` : 'Ex Electrical Equipment'}</span>
+          {/* Clearing the category brings back the chooser; answers and uploads stay in the form, so picking it again restores them */}
+          {!isSubmitted && (
+            <button type="button" onClick={() => updateSection('application', { ...formData.application, category: '' })} className="text-xs font-normal underline whitespace-nowrap hover:text-gray-200">
+              ← Change category
+            </button>
+          )}
+        </div>
         <div className="p-6 space-y-5">
-          <div className="text-sm font-medium text-gray-700">{done} of {required.length} required items complete</div>
-          {groups.map(([title, rows]) => (
+          {isEx && (
+            <div className="text-xs text-gray-600 space-y-1">
+              <div>Reference: PESO SOP for Ex-Electrical Apparatus (July 2025), Sections B and C. For equipment within the scope of Rule 106 of the Petroleum Rules, 2002.</div>
+              <div className="grid sm:grid-cols-3 gap-2 pt-1">
+                <div><span className="text-gray-500">Manufacturer:</span> {formData.application?.manufacturerName || '—'}</div>
+                <div><span className="text-gray-500">Country:</span> {formData.application?.manufacturerCountry || '—'}</div>
+                <div><span className="text-gray-500">Product / series:</span> {formData.application?.cameraSeries || '—'}</div>
+              </div>
+            </div>
+          )}
+          <div className="text-sm font-medium text-gray-700">{marked} of {allRows.length} items marked</div>
+          <div className="text-xs text-gray-600 bg-gray-50 border border-border rounded p-3 space-y-0.5">
+            {CODES.map(([c, meaning]) => <div key={c}><span className="font-semibold">{c}</span> = {meaning}</div>)}
+            <div className="pt-1 text-gray-500">Remark: mark each document Yes (ready), No (not ready yet) or Not applicable.</div>
+          </div>
+          {groups.map(([title, rows], g) => (
             <div key={title}>
-              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{title}</div>
-              <table className="w-full text-xs border border-border rounded">
+              <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{letter(g)}. {title}</div>
+              <table className="w-full text-xs border border-border">
+                <thead className="bg-gray-50 text-gray-600">
+                  <tr>
+                    <th className="px-3 py-2 text-left w-12">No.</th>
+                    <th className="px-3 py-2 text-left">Document</th>
+                    <th className="px-3 py-2 text-center w-16">Status</th>
+                    <th className="px-3 py-2 text-left w-40">Remark</th>
+                  </tr>
+                </thead>
                 <tbody>
-                  {rows.map(r => (
-                    <tr key={r.label} className="border-t border-border first:border-0">
-                      <td className="px-3 py-2">{r.label}{r.required && <span className="text-red-500"> *</span>}</td>
-                      <td className="px-3 py-2 w-36 text-right">
-                        <span className={`px-2 py-0.5 rounded font-medium ${BADGE[r.status]}`}>{r.status}</span>
+                  {rows.map((r, i) => (
+                    <tr key={r.label} className="border-t border-border">
+                      <td className="px-3 py-2 font-medium text-gray-600">{letter(g)}{i + 1}</td>
+                      <td className="px-3 py-2">
+                        {r.label}
+                        {r.uploaded && <span className="ml-2 text-green-700">{r.doneText || '✓ uploaded'}</span>}
+                      </td>
+                      <td className="px-3 py-2 text-center font-semibold">{r.code}</td>
+                      <td className="px-3 py-2">
+                        <select className="input text-xs py-1" value={remarks[r.label] || ''} onChange={e => setRemark(r.label, e.target.value)} disabled={isSubmitted}>
+                          <option value="">Select</option>
+                          {REMARKS.map(o => <option key={o}>{o}</option>)}
+                        </select>
                       </td>
                     </tr>
                   ))}
@@ -111,7 +202,12 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
               </table>
             </div>
           ))}
-          <p className="text-xs text-gray-400">Statuses update automatically as you upload documents on the following tabs.</p>
+          {/* Same box and fieldKey as the FMCS / CRS / ISI renewal checklists */}
+          <Field label="Miscellaneous Document" hint="Any other supporting document not covered above — included with the rest when documents are downloaded.">
+            <FileUpload fieldKey="checklist_misc" fieldLabel="Miscellaneous Document"
+              existingDoc={getDocForField('checklist_misc')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+          </Field>
+          <p className="text-xs text-gray-400">The list follows your answers on the other tabs. "✓ uploaded" / "✓ filled in" appears as you complete each item there.</p>
         </div>
       </div>
     </div>

@@ -1,5 +1,5 @@
 import { Field } from '../../../../components/FormField';
-import { PesoDoc, missingDocs } from '../PesoDoc';
+import { PesoDoc, missingDocs, CountrySelect } from '../PesoDoc';
 import PartyDetails, { partyMissing } from '../PartyDetails';
 import { sectionFields, missingFields, Warning } from '../gas/fields';
 import { PRODUCTS, APP_DOCS, EXISTING, PERMISSION, isFilled, isCylinder, isAmendment, isWhole } from './gasImport';
@@ -68,7 +68,7 @@ export default function ImportApplication({ formData, updateSection, isSubmitted
             </>
           )}
           <div className="form-row">
-            <Field label="Country of Origin" required><input {...d('originCountry')} /></Field>
+            <Field label="Country of Origin" required><CountrySelect {...d('originCountry')} /></Field>
             <Field label="Port of Import" required hint="Where the goods will enter India"><input {...d('importPort')} /></Field>
           </div>
           <Field label="Reason for Import" required><textarea rows={3} {...d('importReason')} /></Field>

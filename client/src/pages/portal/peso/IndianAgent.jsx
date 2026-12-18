@@ -30,7 +30,7 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
   if (!isImported(formData)) {
     return (
       <div className="card p-10 text-center text-sm text-gray-500">
-        Not required — you selected <span className="font-medium">Made in India</span> on the Application tab. Continue to the next tab.
+        Not required — you selected <span className="font-medium">Made in India</span> on the Application Form tab. Continue to the next tab.
       </div>
     );
   }

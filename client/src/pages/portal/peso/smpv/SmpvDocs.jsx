@@ -11,7 +11,7 @@ export default function SmpvDocs({ formData, ...docProps }) {
       <div className="section-header">Documents & Drawings</div>
       <div className="p-6 space-y-4">
         {!formData.application?.smpvType
-          ? <p className="text-sm text-gray-500">Choose the application type on the Application tab first.</p>
+          ? <p className="text-sm text-gray-500">Choose the application type on the Application Form tab first.</p>
           : <>
             <p className="text-xs text-gray-500">
               Drawings must be to scale. {isAlteration(formData) && 'Mark new facilities in red and facilities to be removed in yellow. '}

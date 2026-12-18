@@ -1,5 +1,6 @@
+import { Download } from 'lucide-react';
 import { Field } from '../../../components/FormField';
-import { PesoDoc, missingDocs } from './PesoDoc';
+import { PesoDoc, missingDocs, CountrySelect } from './PesoDoc';
 import PartyDetails, { partyMissing } from './PartyDetails';
 import GasApplication from './gas/GasApplication';
 import { isGas } from './gas/gas';
@@ -26,6 +27,25 @@ export const CATEGORIES = [
   ['explosives', 'Explosives Rules, 2008 — Explosives', false],
   ['ammonium_nitrate', 'Ammonium Nitrate Rules, 2012', false],
   ['calcium_carbide', 'Calcium Carbide Rules, 1987', false],
+];
+// Plain-language examples for clients who don't know the PESO rule names. Only categories that are built.
+// [category, products, what the approval is for]
+const CATEGORY_HELP = [
+  ['ex_electrical',
+    'Flameproof / explosion-proof (Ex) electrical equipment: CCTV cameras, motors, light fittings, junction boxes, push-button and control stations, control panels, sensors and transmitters, switches, plugs and sockets.',
+    'Approval to sell or use the equipment in hazardous areas where flammable gas or vapour may be present: refineries, petrol pumps, oil & gas sites, chemical, pharma and paint plants.'],
+  ['gas_cylinders',
+    'Cylinder valves (for LPG, oxygen, nitrogen, CO₂, acetylene, CNG and other gases) and gas regulators, including LPG regulators.',
+    'Design approval to make the valve or regulator, or to supply it from abroad, for use on gas cylinders in India.'],
+  ['gas_import',
+    'Gas cylinders, cylinder valves and LPG regulators made outside India.',
+    'Licence for the Indian importer to bring them into India.'],
+  ['gas_cylinder_units',
+    'Gas cylinders: LPG, CNG, oxygen, nitrogen, CO₂, acetylene, other industrial or medical gas cylinders, and fire extinguisher cylinders.',
+    'Approval for the factory to manufacture the cylinders, in India or abroad, for filling and use in India.'],
+  ['smpv',
+    'Fixed storage tanks (pressure vessels) holding liquid oxygen, nitrogen, argon, CO₂, LPG, ammonia and other compressed or liquefied gases.',
+    'Licence to store the gas at your site: hospitals, factories, gas filling and LPG bottling plants, and Auto LPG stations.'],
 ];
 export const PRODUCT_TYPES = ['Camera / CCTV', 'Motor', 'Light fitting', 'Junction box', 'Control station / panel', 'Sensor / transmitter', 'Other'];
 
@@ -57,6 +77,26 @@ export function CategorySelect({ formData, updateSection, isSubmitted }) {
         <option value="">Select category</option>
         {CATEGORIES.map(([v, l, built]) => <option key={v} value={v} disabled={!built}>{l}{built ? '' : ' (coming soon)'}</option>)}
       </select>
+      {!isSubmitted && (
+        <details className="mt-3 text-sm" open={!data.category}>
+          <summary className="cursor-pointer text-primary font-medium">Not sure which one? See examples</summary>
+          <div className="mt-2 space-y-2">
+            {CATEGORY_HELP.map(([v, products, purpose]) => (
+              <div key={v} className="flex items-start justify-between gap-3 border rounded-md p-3">
+                <div className="space-y-1">
+                  <div className="font-medium text-gray-800">{CATEGORIES.find(([k]) => k === v)[1]}</div>
+                  <div className="text-gray-600"><span className="font-medium text-gray-700">Products: </span>{products}</div>
+                  <div className="text-gray-600"><span className="font-medium text-gray-700">Used for: </span>{purpose}</div>
+                </div>
+                <button type="button" className="btn-secondary text-xs whitespace-nowrap" onClick={() => updateSection('application', { ...data, category: v })}>
+                  {data.category === v ? 'Selected' : 'Choose this'}
+                </button>
+              </div>
+            ))}
+            <p className="text-gray-500">Still not sure? Email <a href="mailto:info@absoluteveritas.com" className="text-primary underline">info@absoluteveritas.com</a> with your product details and we will tell you.</p>
+          </div>
+        </details>
+      )}
     </Field>
   );
 }
@@ -66,7 +106,7 @@ ApplicationDetails.isComplete = (formData, getDocForField = () => null) => {
   if (isGas(formData)) return GasApplication.isComplete(formData, getDocForField);
   if (isImport(formData)) return ImportApplication.isComplete(formData, getDocForField);
   if (isSmpv(formData)) return SmpvApplication.isComplete(formData, getDocForField);
-  const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...partyMissing(d), ...missingDocs([...DOCS, PROFILE], getDocForField)];
+  const missing = [...REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l), ...partyMissing(d), ...missingDocs([DOCS[1], PROFILE], getDocForField)];
   if (d.applicationType === 'revalidation') missing.push('Application Type (revalidation is no longer available)');
   if (d.productType === 'Other' && !d.productTypeOther) missing.push('Product Type (specify)');
   if (isRenewal(formData)) {
@@ -141,7 +181,7 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
             <Field label="Complete Factory Address" required><textarea rows={2} {...d('factoryAddress')} /></Field>
           </div>
           <div className="form-row">
-            <Field label="Manufacturer Country" required><input {...d('manufacturerCountry')} /></Field>
+            <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')} /></Field>
             <Field label="Equipment Origin" required hint="Manufacturer Type on PESO: Foreign or Indian">{radios('origin', [['imported', 'Imported'], ['indian', 'Made in India']])}</Field>
           </div>
           {data.origin === 'imported' && (
@@ -177,8 +217,17 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
             <Field label="Authorised Signatory Name" required><input {...d('signatoryName')} /></Field>
             <Field label="Designation" required><input placeholder="e.g. Director" {...d('signatoryDesignation')} /></Field>
           </div>
-          <PesoDoc doc={DOCS[0]} required hint="Signed by the authorised signatory, with name and designation" {...docProps} />
+          {/* Optional: NSWS creates this form only after we fill the application there (PESO's own portal now redirects new applications to NSWS), so a client can't have it yet */}
+          <PesoDoc doc={DOCS[0]} hint="We will send you this form after we fill your application on the National Single Window portal (nsws.gov.in). Sign it (name and designation below the signature) and upload it here then." {...docProps} />
+          <a href="/templates/PESO_Ex_Online_Application_Sample.pdf" target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline -mt-2">
+            <Download size={13} /> View Sample Online Application Form (PESO)
+          </a>
           <PesoDoc doc={DOCS[1]} required hint="Mention the product series and models" {...docProps} />
+          <a href="/templates/PESO_Ex_Covering_Letter_Format.docx" download
+            className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
+            <Download size={13} /> Download Covering Letter Format (Template)
+          </a>
         </div>
       </div>
       </>}

@@ -5,7 +5,7 @@ import { certNumbers, MAX_CERTIFICATES, MAX_CERTIFICATES_NOTE } from './Technica
 // Mirrors the "Equipment Detail", "Equipment Details" and "Components Details" screens of PESO's
 // online Flame Proof Equipment application (Help_Operational_Guidline_For_Flame_Proof_Equipment.pdf).
 export const APPROVAL_TYPES = [['individual', 'Individual Item Approval'], ['assembled', 'Assembled Equipment Approval']];
-export const PROTECTIONS = ['Flame Proof', 'Increased Safety', 'Others (heat tracers)', 'Intrinsically Safe', 'Encapsulated', 'Non Sparking', 'Oil Immersed', 'Pressurised', 'Sand Filled'];
+export const PROTECTIONS = ['Flame Proof', 'Increased Safety', 'Others (heat tracers)', 'Intrinsically Safe', 'Encapsulated', 'Non Sparking', 'Oil Immersed', 'Optical Radiation', 'Pressurised', 'Sand Filled', 'Special Protection', 'Others'];
 export const ZONES = ['Zone 0', 'Zone 1', 'Zone 2'];
 const GAS_GROUPS = ['General', 'IIA', 'IIB', 'IIC', 'IIA/IIB', 'IIB + H2', 'I (Mining)'];
 const TEMP_CLASSES = ['T1', 'T2', 'T3', 'T4', 'T5', 'T6'];
@@ -17,6 +17,7 @@ export const EQUIPMENT_COLS = [
   { key: 'certNo', label: 'Certificate No' },
   { key: 'certDate', label: 'Certificate Date', type: 'date' },
   { key: 'drawingNo', label: 'Drawing Nos.' },
+  { key: 'revisionNo', label: 'Revision No.' },
   { key: 'drawingDate', label: 'Drawing Date', type: 'date' },
 ];
 export const COMPONENT_COLS = (models) => [
@@ -28,6 +29,15 @@ export const COMPONENT_COLS = (models) => [
   { key: 'agency', label: 'Testing Agency' },
   { key: 'certNo', label: 'Certification No' },
   { key: 'certDate', label: 'Certificate Date', type: 'date' },
+];
+// PESO's "Document & Drawing" section. Optional: certified drawings also come in on the Test Certificates tab.
+export const DOC_DRAWING_COLS = [
+  { key: 'docType', label: 'Type', type: 'select', options: ['Drawing', 'Certificate', 'Test Report', 'Other'] },
+  { key: 'title', label: 'Document / Drawing Name' },
+  { key: 'number', label: 'Document / Drawing No.' },
+  { key: 'revisionNo', label: 'Revision No.' },
+  { key: 'date', label: 'Date', type: 'date' },
+  { key: 'file', label: 'File', type: 'file', fieldKey: 'equipment_docdrawing' },
 ];
 
 const REQUIRED = [
@@ -41,7 +51,7 @@ const REQUIRED = [
   ['standards', 'Applicable Standards'],
 ];
 
-EquipmentDetails.isComplete = (formData) => {
+EquipmentDetails.isComplete = (formData, getDocForField = () => null) => {
   const d = formData.equipment || {};
   const missing = REQUIRED.filter(([k]) => !d[k]).map(([, l]) => l);
   if (!PROTECTIONS.some(p => d.protections?.[p])) missing.push('Types of Safety Protection');
@@ -51,10 +61,12 @@ EquipmentDetails.isComplete = (formData) => {
   else if (rows.some(r => !r.model || !r.protection || !r.agency)) missing.push('Equipment Details (Model, Safety Protection and Agency on every row)');
   if (certNumbers(formData).size > MAX_CERTIFICATES) missing.push(`Equipment Details (maximum ${MAX_CERTIFICATES} different certificates per application)`);
   if ((d.components || []).some(r => Object.values(r).some(Boolean) && (!r.equipment || !r.type))) missing.push('Components Details (Equipment and Type on every row)');
+  // PESO's Document & Drawing section takes a file with every entry
+  if ((d.docDrawings || []).some((r, i) => Object.values(r).some(Boolean) && !getDocForField(`equipment_docdrawing_${i}`))) missing.push('Document & Drawing (upload the file on every row you filled in)');
   return missing;
 };
 
-export default function EquipmentDetails({ formData, updateSection, isSubmitted }) {
+export default function EquipmentDetails({ formData, updateSection, isSubmitted, getDocForField, onDocUploaded, onDocRemoved }) {
   const data = formData.equipment || {};
   const set = (key, val) => updateSection('equipment', { ...data, [key]: val });
   const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
@@ -128,6 +140,15 @@ export default function EquipmentDetails({ formData, updateSection, isSubmitted 
             <TableSection rows={data.components || []} setRows={rows => set('components', rows)} cols={COMPONENT_COLS(models)} isSubmitted={isSubmitted}
               note="Separately certified components fitted in the equipment (e.g. cable glands, terminals). Leave empty if none." />
           ) : <p className="text-xs text-gray-500">Add a model under Equipment Details first.</p>}
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-header">Document & Drawing</div>
+        <div className="p-6">
+          <TableSection rows={data.docDrawings || []} setRows={rows => set('docDrawings', rows)} cols={DOC_DRAWING_COLS} isSubmitted={isSubmitted}
+            getDocForField={getDocForField} onDocUploaded={onDocUploaded} onDocRemoved={onDocRemoved}
+            note="One row per drawing or document for PESO's Document & Drawing section. Leave empty if the certified drawings are already on the Test Certificates tab." />
         </div>
       </div>
     </div>

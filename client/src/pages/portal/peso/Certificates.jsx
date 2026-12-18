@@ -59,7 +59,7 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
         <div className="p-6 space-y-4">
           <Field label="Which certificate set are you submitting?" required>
             <div className="space-y-2 pt-1">
-              {!origin && <p className="text-xs text-yellow-700">Select the equipment origin on the Application tab first.</p>}
+              {!origin && <p className="text-xs text-yellow-700">Select the equipment origin on the Application Form tab first.</p>}
               {allowed.map(k => [k, SETS[k]]).map(([k, s]) => (
                 <label key={k} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                   <input type="radio" checked={data.set === k} onChange={() => set('set', k)} disabled={isSubmitted} /> {s.label}

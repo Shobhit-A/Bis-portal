@@ -1,4 +1,15 @@
 import { Field, FileUpload, DOC_OR_SHEET } from '../../../components/FormField';
+import { COUNTRIES } from '../tabs/OrganizationProfile';
+
+// Takes the {...d(key)} props of a text input. A value saved before this was a dropdown stays listed.
+export function CountrySelect(props) {
+  return (
+    <select {...props}>
+      <option value="">Select country</option>
+      {[...new Set([props.value, ...COUNTRIES].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
+    </select>
+  );
+}
 
 // [fieldKey, label] pairs; fieldKey must start with the tab's key so the admin view groups it under that tab
 export function missingDocs(docs, getDocForField) {

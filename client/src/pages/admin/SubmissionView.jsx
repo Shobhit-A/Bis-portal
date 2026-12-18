@@ -151,7 +151,7 @@ export default function SubmissionView() {
   const formData = submission.formData || {};
   // PESO sections depend on the category the client chose, so they come from the client's own tab list
   const formSections = submission.formType === 'PESO'
-    ? PESO_TABS.filter(t => t.key !== 'checklist' && (!t.show || t.show(formData)))
+    ? PESO_TABS.filter(t => (t.key !== 'checklist' || Object.keys(formData.checklist || {}).length || submission.documents?.some(d => d.fieldKey.startsWith('checklist'))) && (!t.show || t.show(formData)))
     : SECTIONS_BY_TYPE[submission.formType] || SECTIONS_BY_TYPE.FMCS;
   // Files left behind when the client changes the category or application type after uploading: no tab shows them, but the ZIP has them
   const otherDocs = (submission.documents || []).filter(d => !formSections.some(s => d.fieldKey.startsWith(s.key)));

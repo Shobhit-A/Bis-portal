@@ -1,5 +1,5 @@
 import { Field } from '../../../../components/FormField';
-import { PesoDoc, missingDocs } from '../PesoDoc';
+import { PesoDoc, missingDocs, CountrySelect } from '../PesoDoc';
 import PartyDetails, { partyMissing } from '../PartyDetails';
 import { PRODUCTS, TYPES, APP_DOCS, PREVIOUS, ISSUED, asksIssued, isRegulator, isCylinderUnit, isForeign, isNewUnit, needsFullDetails } from './gas';
 import { sectionFields, missingFields, Warning } from './fields';
@@ -78,7 +78,7 @@ export default function GasApplication({ formData, updateSection, isSubmitted, .
         <div className="p-6 space-y-4">
           <div className="form-row">
             <Field label="Manufacturer Name" required><input {...d('manufacturerName')} /></Field>
-            <Field label="Manufacturer Country" required><input {...d('manufacturerCountry')} /></Field>
+            <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')} /></Field>
           </div>
           <Field label="Complete Manufacturing Address" required><textarea rows={2} {...d('factoryAddress')} /></Field>
           <div className="form-row">

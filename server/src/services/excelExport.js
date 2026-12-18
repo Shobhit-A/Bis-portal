@@ -1939,24 +1939,30 @@ async function generateExcelPESO(submission) {
   const reg = fd.registration || {};
   const REG_RULES = { petroleum: 'Petroleum Rules 2002', gas_cylinders: 'Gas Cylinders Rules 2016', smpv: 'SMPV (U) Rules 2016', petroleum_gc_smpv: 'Petroleum / Gas Cylinders / SMPV (U)', calcium_carbide: 'Calcium Carbide Rule 1987' };
   secHeader(ws, r++, 4, 'Step 1 — PESO User ID');
-  if (reg.hasPesoId === 'yes') lv1(ws, r++, 'Existing PESO User ID *', reg.pesoUserId || '');
+  if (reg.hasPesoId === 'yes') {
+    lv1(ws, r++, 'Existing PESO User ID *', reg.pesoUserId || '');
+    lv1(ws, r++, 'Previous PESO Certificate *', getDoc(docs, 'registration_previous_certificate'));
+  }
   else if (reg.hasPesoId === 'no') {
     lv2(ws, r++, 'Select', 'New Licensee', 'Applicant Type *', [reg.applicantType, reg.companyCategory].filter(Boolean).join(' — '));
-    lv1(ws, r++, 'Name of Licensee *', `${reg.namePrefix || 'M/s'} ${reg.licenseeName || ''}`);
-    lv2(ws, r++, 'Address Line 1 *', reg.address1 || '', 'Address Line 2 *', reg.address2 || '');
+    lv1(ws, r++, 'Name of Licensee (as printed / required on Licence) *', `${reg.namePrefix || 'M/s'} ${reg.licenseeName || ''}`);
+    lv2(ws, r++, 'Address Correspondence Line 1 *', reg.address1 || '', 'Address Correspondence Line 2', reg.address2 || '');
     lv2(ws, r++, 'State *', reg.state || '', 'District *', reg.district || '');
-    lv2(ws, r++, 'Taluka / Tehsil *', reg.taluka || '', 'City *', reg.city || '');
-    lv2(ws, r++, 'Village / Town *', reg.village || '', 'Pincode *', reg.pincode || '');
+    lv2(ws, r++, 'Taluka / Tahsil', reg.taluka || '', 'City', reg.city || '');
+    lv2(ws, r++, 'Village / Town', reg.village || '', 'Pincode *', reg.pincode || '');
     lv2(ws, r++, 'Mobile No *', reg.mobile || '', 'Phone No', reg.phone || '');
     lv2(ws, r++, 'Email Id *', reg.email || '', 'FAX No', reg.fax || '');
     lv1(ws, r++, 'Web Site', reg.website || '');
-    lv1(ws, r++, 'Application Under Rule *', Object.keys(REG_RULES).filter(k => reg.rules?.[k]).map(k => REG_RULES[k]).join(', '));
-    lv1(ws, r++, 'Preferred PESO User ID *', reg.userId || '');
+    // Same default as tickedRules in client/src/pages/portal/peso/Registration.jsx
+    const RULE_FOR_CATEGORY = { ex_electrical: 'petroleum', gas_cylinders: 'gas_cylinders', gas_import: 'gas_cylinders', gas_cylinder_units: 'gas_cylinders', smpv: 'smpv' };
+    const rules = reg.rules || (RULE_FOR_CATEGORY[app.category] ? { [RULE_FOR_CATEGORY[app.category]]: true } : {});
+    lv1(ws, r++, 'Application Under Rule *', Object.keys(REG_RULES).filter(k => rules[k]).map(k => REG_RULES[k]).join(', '));
+    lv1(ws, r++, 'New User ID *', reg.userId || '');
   } else lv1(ws, r++, 'Status', 'Not filled');
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Step 2 — NSWS Application');
-  lv2(ws, r++, 'Please select *', reg.nswsType === 'existing' ? 'Existing Licensee' : reg.nswsType === 'new' ? 'New Licensee' : '', 'PAN', reg.pan || '');
+  lv2(ws, r++, 'Please select *', reg.nswsType === 'existing' ? 'Existing Licensee' : reg.nswsType === 'new' ? 'New Licensee' : '', 'PAN of the Licensee', reg.pan || '');
   if (reg.nswsType === 'existing') lv2(ws, r++, 'PESO DOCKEY *', reg.pesoDockey || '', 'Transaction Type *', reg.transactionType || '');
   spacer(ws, r++, 4, 6);
 
@@ -2014,9 +2020,13 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Applicable Standards *', eq.standards || '');
   lv1(ws, r++, 'Special Conditions (X)', eq.specialConditions || '', 4, 28);
   (eq.items || []).filter(i => i.model).forEach((i, n) => lv1(ws, r++, `Equipment ${n + 1}: ${i.model}`,
-    [i.protection, i.agency, i.certNo && `Cert ${i.certNo}${i.certDate ? ` (${i.certDate})` : ''}`, i.drawingNo && `Drawing ${i.drawingNo}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
+    [i.protection, i.agency, i.certNo && `Cert ${i.certNo}${i.certDate ? ` (${i.certDate})` : ''}`, i.drawingNo && `Drawing ${i.drawingNo}${i.revisionNo ? ` rev ${i.revisionNo}` : ''}${i.drawingDate ? ` (${i.drawingDate})` : ''}`].filter(Boolean).join(' | ')));
   (eq.components || []).filter(c => c.equipment).forEach((c, n) => lv1(ws, r++, `Component ${n + 1} (${c.equipment})`,
     [c.type, c.make, c.model, c.protection, c.agency, c.certNo && `Cert ${c.certNo}${c.certDate ? ` (${c.certDate})` : ''}`].filter(Boolean).join(' | ')));
+  (eq.docDrawings || []).forEach((d, n) => {
+    const text = [d.docType, d.title, d.number && `No. ${d.number}`, d.revisionNo && `rev ${d.revisionNo}`, d.date, getDoc(docs, `equipment_docdrawing_${n}`)].filter(Boolean).join(' | ');
+    if (text) lv1(ws, r++, `Document & Drawing ${n + 1}`, text);
+  });
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Certificates');

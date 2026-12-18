@@ -1,6 +1,6 @@
 import { Field } from '../../../../components/FormField';
 import { TableSection } from '../../tabs/ManagementDetails';
-import { PesoDoc, missingDocs } from '../PesoDoc';
+import { PesoDoc, missingDocs, CountrySelect } from '../PesoDoc';
 import { sectionFields, missingFields, Warning } from '../gas/fields';
 import { expiryStatus } from '../gas/gas';
 import { goodsCols, goodsDocs, GOODS_OPTIONAL, filledRows, totalQuantity, isFilled, isWhole } from './gasImport';
@@ -40,7 +40,7 @@ export default function ImportGoods({ formData, updateSection, isSubmitted, ...d
         <div className="p-6 space-y-4">
           <div className="form-row">
             <Field label="Manufacturer Name" required><input {...d('manufacturerName')} /></Field>
-            <Field label="Manufacturer Country" required><input {...d('manufacturerCountry')} /></Field>
+            <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')} /></Field>
           </div>
           <Field label="Manufacturer Address" required><textarea rows={2} {...d('manufacturerAddress')} /></Field>
           <div className="form-row">

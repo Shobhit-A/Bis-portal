@@ -2,7 +2,7 @@ import { Field } from '../../../components/FormField';
 
 // Shared by every PESO category. "Party Details / Corresponding Details" on PESO's live flameproof application (checked 15 Dec 2026).
 // For a new flameproof approval, Rules, Purpose, Form No and Subject have a single valid value, so they are not asked.
-// [application key, PESO registration key] — lets the client copy the address already typed on the Registration tab
+// [application key, PESO registration key] — lets the client copy the address already typed on the PESO Account Creation tab
 const FROM_REGISTRATION = [
   ['applicantName', 'licenseeName'], ['partyState', 'state'], ['partyDistrict', 'district'],
   ['partyTaluka', 'taluka'], ['partyCity', 'city'], ['partyVillage', 'village'], ['partyPincode', 'pincode'],
@@ -47,7 +47,7 @@ export default function PartyDetails({ formData, updateSection, isSubmitted, sit
       <div className="section-header">Applicant & Party Details</div>
       <div className="p-6 space-y-4">
         {reg.hasPesoId === 'no' && !isSubmitted && (
-          <button type="button" onClick={copyFromRegistration} className="btn-secondary text-xs">Copy from PESO Registration tab</button>
+          <button type="button" onClick={copyFromRegistration} className="btn-secondary text-xs">Copy from PESO Account Creation tab</button>
         )}
         <div className="form-row">
           <Field label="Applicant Name" required hint="Person applying on behalf of the company"><input {...d('applicantPerson')} /></Field>

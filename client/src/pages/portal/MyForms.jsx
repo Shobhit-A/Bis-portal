@@ -34,7 +34,7 @@ function NewFormModal({ forms, formType, onClose, onCreated }) {
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
       <div className="bg-white rounded-lg w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
-          <h2 className="font-semibold text-gray-900">Start New Form</h2>
+          <h2 className="font-semibold text-gray-900">Start New Application</h2>
           <button onClick={onClose} className="text-gray-400 hover:text-gray-600"><X size={18} /></button>
         </div>
         <form onSubmit={handleSubmit} className="p-6 space-y-4">
@@ -102,7 +102,7 @@ export default function MyForms({ formType, basePath, title }) {
           <h1 className="text-lg font-semibold text-gray-900">{title}</h1>
           {user?.allowedForms?.includes(formType) && (
             <button onClick={() => setShowNew(true)} className="btn-primary flex items-center gap-2">
-              <Plus size={15} /> Start New Form
+              <Plus size={15} /> Start New Application
             </button>
           )}
         </div>
