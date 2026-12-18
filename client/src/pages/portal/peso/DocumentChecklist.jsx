@@ -143,15 +143,15 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
 
   return (
     <div className="space-y-6">
+      {/* Clearing the category brings back the chooser; answers and uploads stay in the form, so picking it again restores them */}
+      {!isSubmitted && (
+        <button type="button" onClick={() => updateSection('application', { ...formData.application, category: '' })} className="btn-secondary text-sm">
+          ← Change category
+        </button>
+      )}
       <div className="card">
-        <div className="section-header flex items-center justify-between gap-4">
-          <span>Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : isSmpv ? `Licence to Store Gas in Pressure Vessels${smpv.licenceForm(formData) ? ` (${smpv.licenceForm(formData)})` : ''}` : 'Ex Electrical Equipment'}</span>
-          {/* Clearing the category brings back the chooser; answers and uploads stay in the form, so picking it again restores them */}
-          {!isSubmitted && (
-            <button type="button" onClick={() => updateSection('application', { ...formData.application, category: '' })} className="text-xs font-normal underline whitespace-nowrap hover:text-gray-200">
-              ← Change category
-            </button>
-          )}
+        <div className="section-header">
+          Document Checklist — PESO {gas.isCylinderUnit(formData) ? 'Manufacture of Gas Cylinders' : isGas ? 'Gas Cylinder Valves & Regulators' : isImport ? 'Gas Cylinder Import Licence' : isSmpv ? `Licence to Store Gas in Pressure Vessels${smpv.licenceForm(formData) ? ` (${smpv.licenceForm(formData)})` : ''}` : 'Ex Electrical Equipment'}
         </div>
         <div className="p-6 space-y-5">
           {isEx && (
