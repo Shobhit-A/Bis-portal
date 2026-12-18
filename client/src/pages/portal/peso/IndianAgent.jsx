@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react';
 import { Field } from '../../../components/FormField';
 import { PesoDoc, missingDocs } from './PesoDoc';
 
@@ -50,7 +51,17 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
             <Field label="Authorised Signatory Name" required><input {...d('agentSignatoryName')} /></Field>
             <Field label="Designation" required><input {...d('agentSignatoryDesignation')} /></Field>
           </div>
-          {DOCS.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
+          {DOCS.map(doc => (
+            <div key={doc[0]} className="space-y-1">
+              <PesoDoc doc={doc} required {...docProps} />
+              {doc[0] === 'agent_authorisation_letter' && (
+                <a href="/templates/PESO_Ex_OEM_Authority_Letter_Format.docx" download
+                  className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline">
+                  <Download size={13} /> Download OEM Authority Letter Format (Template)
+                </a>
+              )}
+            </div>
+          ))}
         </div>
       </div>
     </div>
