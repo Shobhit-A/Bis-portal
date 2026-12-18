@@ -132,7 +132,7 @@ export default function LoginPage() {
       </div>
 
       <div className="py-4 text-center text-xs text-gray-400 border-t border-border">
-        © {new Date().getFullYear()} Absolute Veritas · BIS Certification Consultancy · New Delhi, India
+        © {new Date().getFullYear()} Absolute Veritas · Certification Consultancy · New Delhi, India
       </div>
     </div>
   );
