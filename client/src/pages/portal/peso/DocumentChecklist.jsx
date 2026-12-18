@@ -2,6 +2,7 @@ import { Field, FileUpload } from '../../../components/FormField';
 import { CategorySelect } from './ApplicationDetails';
 import { PROTECTIONS, ZONES } from './EquipmentDetails';
 import { SETS, allowedSets } from './Certificates';
+import { isImported } from './IndianAgent';
 import * as gas from './gas/gas';
 import * as imp from './gasimport/gasImport';
 import * as smpv from './smpv/smpv';
@@ -77,24 +78,28 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
     const filled = (...vals) => vals.every(Boolean);
     const models = (e.items || []).some(r => r.model);
     const certSet = formData.certificates?.set;
+    const imported = isImported(formData);
     const row = (label, code, done, doneText) => ({ label, code, uploaded: !!done, doneText });
     const field = (label, code, done) => row(label, code, done, '✓ filled in');
     return [
-      ['Foreign manufacturer', [
+      // Made in India: no Indian agent, so no OEM letter, service agreement or agent documents (PESO SOP, section A vs B)
+      [imported ? 'Foreign manufacturer' : 'Manufacturer', [
         field('Manufacturer name, registered address and complete factory address', 'M', filled(a.manufacturerName, a.manufacturerAddress, a.factoryAddress)),
         row('Company profile and business registration / incorporation evidence', 'M', up('application_company_profile')),
         row('Manufacturing technical personnel list with functions and qualifications', 'M', up('technical_manpower')),
         row('Manufacturing equipment / machinery list', 'M', up('technical_equipment_list')),
         row('Quality control and testing instrument list', 'M', up('technical_qc_instruments')),
         row('ISO 9001 or applicable quality-system certificate; customer references, if available', 'S', up('technical_iso9001')),
-        row('OEM authorization letter addressed to the Chief Controller of Explosives, Nagpur, authorizing the Indian entity to apply on its behalf', 'M', up('agent_authorisation_letter')),
-        row('Executed service agreement with Indian distributor/service provider, covering commissioning, repairs, spares and after-sales support', 'M', up('agent_service_agreement')),
+        ...(imported ? [
+          row('OEM authorization letter addressed to the Chief Controller of Explosives, Nagpur, authorizing the Indian entity to apply on its behalf', 'M', up('agent_authorisation_letter')),
+          row('Executed service agreement with Indian distributor/service provider, covering commissioning, repairs, spares and after-sales support', 'M', up('agent_service_agreement')),
+        ] : []),
       ]],
-      ['Indian distributor / service provider', [
+      ...(imported ? [['Indian distributor / service provider', [
         row('Certificate of Incorporation (company), registered partnership / LLP evidence, or GST certificate with PAN (proprietorship)', 'M', up('agent_incorporation')),
         row('Company profile, correspondence address, GST/PAN where applicable and authorized signatory details', 'M', up('agent_company_profile')),
         row('Technical service team list, qualifications, OEM training evidence and service infrastructure', 'M', up('agent_service_team')),
-      ]],
+      ]]] : []),
       // The Word checklist lists only the ATEX route; the route picked here (same answer as on Test Certificates) decides the rows
       ['Test certificates', SETS[certSet] ? [
         ...(certSet === 'B' ? [

@@ -4,7 +4,7 @@ import Registration from './peso/Registration';
 import ApplicationDetails from './peso/ApplicationDetails';
 import EquipmentDetails from './peso/EquipmentDetails';
 import Certificates from './peso/Certificates';
-import IndianAgent from './peso/IndianAgent';
+import IndianAgent, { isImported } from './peso/IndianAgent';
 import TechnicalFee from './peso/TechnicalFee';
 import GasManufacturing from './peso/gas/GasManufacturing';
 import GasDesign from './peso/gas/GasDesign';
@@ -32,7 +32,7 @@ export const PESO_TABS = [
   { key: 'application', label: 'Application Form', path: 'application' },
   { key: 'equipment', label: 'Equipment Details', path: 'equipment', show: ex },
   { key: 'certificates', label: 'Test Certificates', path: 'certificates', show: ex },
-  { key: 'agent', label: 'Indian Agent / Service Provider', path: 'indian-agent', show: ex },
+  { key: 'agent', label: 'Indian Agent / Service Provider', path: 'indian-agent', show: (fd) => ex(fd) && isImported(fd) },
   { key: 'technical', label: 'Technical Documents & Fee', path: 'technical-fee', show: ex },
   { key: 'manufacturing', label: 'Factory & Staff', path: 'manufacturing', show: gasNew },
   { key: 'design', label: 'Product Design & Drawings', path: 'design', show: gasNew },
