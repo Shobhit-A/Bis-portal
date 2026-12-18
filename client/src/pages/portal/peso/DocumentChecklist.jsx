@@ -129,7 +129,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
       ['PESO application and submission', [
         row('Application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
         row('Covering letter, application reference / inward number and document index', 'S', up('application_covering_letter')),
-        row('Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method', 'M', up('technical_fee_receipt')),
+        field('Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method', 'M', filled(formData.technical?.certificateCount)),
         row('Non-installation declaration or other portal-specific declarations, if requested', 'C', up('technical_declarations')),
         row('Purchase order / enquiry or intended end-use evidence, if requested', 'S', up('technical_end_use')),
         row('Previous PESO approval and change details, for amendment / revalidation cases', 'C', up('application_previous_approval')),

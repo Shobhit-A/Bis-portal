@@ -20,7 +20,6 @@ export const RECOMMENDED = [
   ['technical_end_use', 'Purchase order / enquiry or intended end-use evidence (if requested by PESO)'],
   ['technical_declarations', 'Non-installation or other portal declarations (if requested by PESO)'],
 ];
-export const RECEIPT = ['technical_fee_receipt', 'Scrutiny fee payment receipt'];
 
 // PESO flameproof guidelines (effective 1 May 2024): at most 5 equipments with different test certificates in one online application
 export const MAX_CERTIFICATES = 5;
@@ -102,7 +101,6 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
               The fee is ₹{FEE_PER_CERTIFICATE.toLocaleString('en-IN')} per certificate, so please check the count.
             </div>
           )}
-          <PesoDoc doc={RECEIPT} hint="Upload once paid" {...docProps} />
         </div>
       </div>
 

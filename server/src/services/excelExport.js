@@ -2062,7 +2062,6 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Photos & Nameplate Artwork', getDoc(docs, 'technical_photos'));
   lv1(ws, r++, 'Installation / Operating / Maintenance Manual', getDoc(docs, 'technical_manual'));
   lv2(ws, r++, 'Certificates Applied For *', count || '', 'Scrutiny Fee (₹2,000 each)', count ? `₹${(count * 2000).toLocaleString('en-IN')}` : '');
-  lv1(ws, r++, 'Fee Payment Receipt', getDoc(docs, 'technical_fee_receipt'));
   lv1(ws, r++, 'IECEx Quality Assessment Report (optional)', getDoc(docs, 'technical_iecex_qar'));
   lv1(ws, r++, 'ISO 9001 & Customer References (optional)', getDoc(docs, 'technical_iso9001'));
   lv1(ws, r++, 'PO / End-Use Evidence (if requested)', getDoc(docs, 'technical_end_use'));
