@@ -69,7 +69,8 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
           </Field>
           {chosen && (
             <div className="space-y-4 pl-6 border-l-2 border-primary/20">
-              {chosen.docs.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps} />)}
+              {chosen.docs.map(doc => <PesoDoc key={doc[0]} doc={doc} required {...docProps}
+                hint={doc[0].endsWith('_drawing') ? 'Several drawings? Combine them into one PDF (e.g. with ilovepdf.com or Adobe) and upload that file.' : undefined} />)}
             </div>
           )}
           <label className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer pt-2">
