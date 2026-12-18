@@ -127,7 +127,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         row('For an assembly: component schedule plus assembly-level conformity evidence covering installed components; check special assembly requirements under SOP Section C', 'C', up('certificates_assembly')),
       ]],
       ['PESO application and submission', [
-        row('Online application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
+        row('Application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
         row('Covering letter, application reference / inward number and document index', 'S', up('application_covering_letter')),
         row('Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method', 'M', up('technical_fee_receipt')),
         row('Non-installation declaration or other portal-specific declarations, if requested', 'C', up('technical_declarations')),

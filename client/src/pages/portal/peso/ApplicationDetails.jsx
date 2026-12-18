@@ -10,7 +10,7 @@ import SmpvApplication from './smpv/SmpvApplication';
 import { isSmpv } from './smpv/smpv';
 
 export const DOCS = [
-  ['application_signed_form', 'Online application form signed by authorised signatory'],
+  ['application_signed_form', 'Application form signed by authorised signatory'],
   ['application_covering_letter', 'Covering letter to the Chief Controller of Explosives'],
 ];
 export const PROFILE = ['application_company_profile', 'Manufacturer company profile and business registration / incorporation'];
@@ -221,7 +221,7 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
           <PesoDoc doc={DOCS[0]} hint="We will send you this form after we fill your application on the National Single Window portal (nsws.gov.in). Sign it (name and designation below the signature) and upload it here then." {...docProps} />
           <a href="/templates/PESO_Ex_Online_Application_Sample.pdf" target="_blank" rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline -mt-2">
-            <Download size={13} /> View Sample Online Application Form (PESO)
+            <Download size={13} /> View Sample Application Form (PESO)
           </a>
           <PesoDoc doc={DOCS[1]} required hint="Mention the product series and models" {...docProps} />
           <a href="/templates/PESO_Ex_Covering_Letter_Format.docx" download
