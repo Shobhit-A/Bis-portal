@@ -9,9 +9,13 @@ const FROM_REGISTRATION = [
   ['partyPhone', 'phone'], ['partyFax', 'fax'], ['partyMobile', 'mobile'], ['partyEmail', 'email'],
 ];
 
+// PESO's dropdown in front of the address number
+const PLOT_TYPES = ['Gut No', 'Khasra No', 'Khata No', 'Plot No', 'Survey No'];
+
 const REQUIRED = [
   ['applicantPerson', 'Applicant Name'],
   ['applicantName', 'Name in which License is required'],
+  ['partyPlotType', 'Number type (Gut / Khasra / Khata / Plot / Survey No)'],
   ['partyPlotNo', 'Plot / Survey / Door No'],
   ['partyAddress', 'Address Line 1'],
   ['partyState', 'State'],
@@ -55,7 +59,15 @@ export default function PartyDetails({ formData, updateSection, isSubmitted, sit
         </div>
         <p className="text-xs text-gray-500">Address in India. The foreign manufacturer's address, if any, is asked separately.</p>
         <div className="form-row">
-          <Field label="Plot / Survey / Door No" required><input {...d('partyPlotNo')} /></Field>
+          <Field label="Plot / Survey / Door No" required>
+            <div className="flex gap-2">
+              <select {...d('partyPlotType')} className="input w-36">
+                <option value="">Select</option>
+                {PLOT_TYPES.map(t => <option key={t}>{t}</option>)}
+              </select>
+              <input {...d('partyPlotNo')} />
+            </div>
+          </Field>
           <Field label="Address Line 1" required><input {...d('partyAddress')} /></Field>
         </div>
         <div className="form-row">

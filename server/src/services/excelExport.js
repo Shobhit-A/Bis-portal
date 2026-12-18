@@ -1553,7 +1553,7 @@ const PESO_CERT_SETS = {
 // Applicant and address rows, the same on every PESO category. Returns the next free row.
 function pesoPartyRows(ws, r, app) {
   lv2(ws, r++, 'Applicant Name *', app.applicantPerson || '', 'Name in which License is required *', app.applicantName || '');
-  lv2(ws, r++, 'Plot / Survey / Door No *', app.partyPlotNo || '', 'Address Line 1 *', app.partyAddress || '');
+  lv2(ws, r++, 'Plot / Survey / Door No *', [app.partyPlotType, app.partyPlotNo].filter(Boolean).join(' '), 'Address Line 1 *', app.partyAddress || '');
   lv2(ws, r++, 'State *', app.partyState || '', 'District *', app.partyDistrict || '');
   lv2(ws, r++, 'Taluka / Tahsil', app.partyTaluka || '', 'City', app.partyCity || '');
   lv2(ws, r++, 'Village / Town', app.partyVillage || '', 'Pin code *', app.partyPincode || '');
