@@ -168,11 +168,22 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         <div className="p-6 space-y-5">
           {isEx && (
             <div className="text-xs text-gray-600 space-y-1">
-              <div>Reference: PESO SOP for Ex-Electrical Apparatus (July 2025), Sections B and C. For equipment within the scope of Rule 106 of the Petroleum Rules, 2002.</div>
+              <div>Reference: PESO SOP for Ex-Electrical Apparatus (July 2025), Section {formData.application?.origin === 'indian' ? 'A' : 'B'} and C. For equipment within the scope of Rule 106 of the Petroleum Rules, 2002.</div>
               <div className="grid sm:grid-cols-3 gap-2 pt-1">
                 <div><span className="text-gray-500">Manufacturer:</span> {formData.application?.manufacturerName || '—'}</div>
                 <div><span className="text-gray-500">Country:</span> {formData.application?.manufacturerCountry || '—'}</div>
                 <div><span className="text-gray-500">Product / series:</span> {formData.application?.cameraSeries || '—'}</div>
+              </div>
+              {/* The checklist is the first tab, so ask the origin here too; it is the same answer as on the Application Form */}
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-sm text-gray-700">
+                <span className="font-medium">Where is the equipment made? *</span>
+                {[['imported', 'Outside India (imported)'], ['indian', 'In India']].map(([v, l]) => (
+                  <label key={v} className="flex items-center gap-2 cursor-pointer">
+                    <input type="radio" checked={formData.application?.origin === v} disabled={isSubmitted}
+                      onChange={() => updateSection('application', { ...formData.application, origin: v })} /> {l}
+                  </label>
+                ))}
+                {!formData.application?.origin && <span className="text-xs text-yellow-700">Choose one to see the right documents.</span>}
               </div>
             </div>
           )}
