@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Field, FileUpload, DOC_OR_SHEET } from '../../../components/FormField';
 import { COUNTRIES } from '../tabs/OrganizationProfile';
 import { INDIAN_STATES } from '../crs/AirSignatory';
@@ -16,24 +16,36 @@ export const CountrySelect = (props) => <ListSelect list={COUNTRIES} placeholder
 export const StateSelect = (props) => <ListSelect list={INDIAN_STATES} placeholder="Select state" {...props} />;
 
 // District / tahsil / city suggestions from the Government's Local Government Directory (lgdirectory.gov.in,
-// via the daily copy at ramseraph.github.io/opendata/lgd, Dec 2026). A text box with a suggestion list, so a place
+// via the daily copy at ramseraph.github.io/opendata/lgd, Dec 2026). A dropdown with an "Other" choice, so a place
 // missing from the list can still be typed. Loaded once, only when an address block is shown.
 let placesPromise;
 const loadPlaces = () => (placesPromise ||= fetch('/data/india-places.json').then(r => r.json()).catch(() => ({})));
 
 export function PlaceInput({ kind, state, district, ...props }) {
   const [places, setPlaces] = useState(null);
-  const id = useId();
+  const [typing, setTyping] = useState(false);
   useEffect(() => { loadPlaces().then(setPlaces); }, []);
-  const s = places?.[state];
+  // A state typed before the dropdown existed ("NEW DELHI", "Tamilnadu") still finds its list
+  const norm = (v) => (v || '').toLowerCase().replace(/&/g, 'and').replace(/\bnct of\b|\bnew\b|[^a-z]/g, '');
+  const s = places && (places[state] || places[Object.keys(places).find(k => norm(k) === norm(state))]);
   const list = !s ? [] : kind === 'district' ? Object.keys(s.d)
     : kind === 'city' ? s.c
     : district ? (s.d[district] || []) : [...new Set(Object.values(s.d).flat())].sort();
+  const value = props.value || '';
+  const set = (v) => props.onChange({ target: { value: v } });
+  // A real dropdown; "Other" opens a text box for a place not on the list (or a value typed before)
+  const other = typing || (value && !list.includes(value));
+  if (!list.length) return <input {...props} placeholder={state ? '' : 'Select the state first'} />;
   return (
-    <>
-      <input {...props} list={id} autoComplete="off" placeholder={state ? 'Type or pick from the list' : 'Select the state first'} />
-      <datalist id={id}>{list.map(n => <option key={n} value={n} />)}</datalist>
-    </>
+    <div className="space-y-2">
+      <select className={props.className} disabled={props.disabled} value={other ? '__other' : value}
+        onChange={e => { const v = e.target.value; setTyping(v === '__other'); set(v === '__other' ? '' : v); }}>
+        <option value="">Select</option>
+        {list.map(n => <option key={n} value={n}>{n}</option>)}
+        <option value="__other">Other (type it)</option>
+      </select>
+      {other && <input {...props} placeholder="Type the name" autoFocus={typing && !value} />}
+    </div>
   );
 }
 
