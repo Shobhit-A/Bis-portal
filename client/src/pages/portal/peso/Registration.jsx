@@ -1,5 +1,5 @@
 import { Field } from '../../../components/FormField';
-import { PesoDoc, missingDocs } from './PesoDoc';
+import { PesoDoc, missingDocs, StateSelect, PlaceInput } from './PesoDoc';
 
 // Step 1 mirrors PESO's "User Registration (New Licensee)" screen (online.peso.gov.in/PesoOnline), which creates the PESO User ID.
 // Step 2 mirrors the NSWS "User Registration Details" step (nsws.gov.in user guide), which asks for that ID.
@@ -140,12 +140,12 @@ export default function Registration({ formData, updateSection, isSubmitted, ...
               <Field label="Address Correspondence Line 1" required hint="This address will appear on the licence"><textarea rows={2} {...d('address1')} /></Field>
               <Field label="Address Correspondence Line 2"><textarea rows={2} {...d('address2')} /></Field>
               <div className="form-row">
-                <Field label="State" required><input {...d('state')} /></Field>
-                <Field label="District" required><input {...d('district')} /></Field>
+                <Field label="State" required><StateSelect {...d('state')} /></Field>
+                <Field label="District" required><PlaceInput kind="district" state={data.state} {...d('district')} /></Field>
               </div>
               <div className="form-row">
-                <Field label="Taluka / Tahsil"><input {...d('taluka')} /></Field>
-                <Field label="City"><input {...d('city')} /></Field>
+                <Field label="Taluka / Tahsil"><PlaceInput kind="taluka" state={data.state} district={data.district} {...d('taluka')} /></Field>
+                <Field label="City"><PlaceInput kind="city" state={data.state} {...d('city')} /></Field>
               </div>
               <div className="form-row">
                 <Field label="Village / Town"><input {...d('village')} /></Field>

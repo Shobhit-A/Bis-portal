@@ -1,4 +1,5 @@
 import { Field } from '../../../components/FormField';
+import { StateSelect, PlaceInput } from './PesoDoc';
 
 // Shared by every PESO category. "Party Details / Corresponding Details" on PESO's live flameproof application (checked 15 Dec 2026).
 // For a new flameproof approval, Rules, Purpose, Form No and Subject have a single valid value, so they are not asked.
@@ -71,12 +72,12 @@ export default function PartyDetails({ formData, updateSection, isSubmitted, sit
           <Field label="Address Line 1" required><input {...d('partyAddress')} /></Field>
         </div>
         <div className="form-row">
-          <Field label="State" required><input {...d('partyState')} /></Field>
-          <Field label="District" required><input {...d('partyDistrict')} /></Field>
+          <Field label="State" required><StateSelect {...d('partyState')} /></Field>
+          <Field label="District" required><PlaceInput kind="district" state={data.partyState} {...d('partyDistrict')} /></Field>
         </div>
         <div className="form-row">
-          <Field label="Taluka / Tahsil"><input {...d('partyTaluka')} /></Field>
-          <Field label="City"><input {...d('partyCity')} /></Field>
+          <Field label="Taluka / Tahsil"><PlaceInput kind="taluka" state={data.partyState} district={data.partyDistrict} {...d('partyTaluka')} /></Field>
+          <Field label="City"><PlaceInput kind="city" state={data.partyState} {...d('partyCity')} /></Field>
         </div>
         <div className="form-row">
           <Field label="Village / Town"><input {...d('partyVillage')} /></Field>

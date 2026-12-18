@@ -1,13 +1,39 @@
+import { useEffect, useId, useState } from 'react';
 import { Field, FileUpload, DOC_OR_SHEET } from '../../../components/FormField';
 import { COUNTRIES } from '../tabs/OrganizationProfile';
+import { INDIAN_STATES } from '../crs/AirSignatory';
 
-// Takes the {...d(key)} props of a text input. A value saved before this was a dropdown stays listed.
-export function CountrySelect(props) {
+// Take the {...d(key)} props of a text input. A value saved before these were dropdowns stays listed.
+function ListSelect({ list, placeholder, ...props }) {
   return (
     <select {...props}>
-      <option value="">Select country</option>
-      {[...new Set([props.value, ...COUNTRIES].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
+      <option value="">{placeholder}</option>
+      {[...new Set([props.value, ...list].filter(Boolean))].map(c => <option key={c}>{c}</option>)}
     </select>
+  );
+}
+export const CountrySelect = (props) => <ListSelect list={COUNTRIES} placeholder="Select country" {...props} />;
+export const StateSelect = (props) => <ListSelect list={INDIAN_STATES} placeholder="Select state" {...props} />;
+
+// District / tahsil / city suggestions from the Government's Local Government Directory (lgdirectory.gov.in,
+// via the daily copy at ramseraph.github.io/opendata/lgd, Dec 2026). A text box with a suggestion list, so a place
+// missing from the list can still be typed. Loaded once, only when an address block is shown.
+let placesPromise;
+const loadPlaces = () => (placesPromise ||= fetch('/data/india-places.json').then(r => r.json()).catch(() => ({})));
+
+export function PlaceInput({ kind, state, district, ...props }) {
+  const [places, setPlaces] = useState(null);
+  const id = useId();
+  useEffect(() => { loadPlaces().then(setPlaces); }, []);
+  const s = places?.[state];
+  const list = !s ? [] : kind === 'district' ? Object.keys(s.d)
+    : kind === 'city' ? s.c
+    : district ? (s.d[district] || []) : [...new Set(Object.values(s.d).flat())].sort();
+  return (
+    <>
+      <input {...props} list={id} autoComplete="off" placeholder={state ? 'Type or pick from the list' : 'Select the state first'} />
+      <datalist id={id}>{list.map(n => <option key={n} value={n} />)}</datalist>
+    </>
   );
 }
 
