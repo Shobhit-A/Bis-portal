@@ -1,7 +1,7 @@
 import { Field, FileUpload } from '../../../components/FormField';
 import { CategorySelect } from './ApplicationDetails';
 import { PROTECTIONS, ZONES } from './EquipmentDetails';
-import { SETS } from './Certificates';
+import { SETS, allowedSets } from './Certificates';
 import * as gas from './gas/gas';
 import * as imp from './gasimport/gasImport';
 import * as smpv from './smpv/smpv';
@@ -95,20 +95,27 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         row('Company profile, correspondence address, GST/PAN where applicable and authorized signatory details', 'M', up('agent_company_profile')),
         row('Technical service team list, qualifications, OEM training evidence and service infrastructure', 'M', up('agent_service_team')),
       ]],
-      // The Word checklist lists only the ATEX route; the certificate set chosen on the Test Certificates tab picks the route shown
-      ...(certSet === 'B' ? [['ATEX route – EU manufacturers only', [
-        row('EU Type Examination Certificate, including current schedules and supplements', 'M', up('certificates_eu_type_exam')),
-        row('ATEX test report covering the apparatus', 'M', up('certificates_eu_test_report')),
-        row('Certified drawings corresponding to the certificate and test report', 'M', up('certificates_eu_drawing')),
-        row('Valid Production Quality Assurance / Assessment Notification (QAN)', 'M', up('certificates_eu_pqan')),
-        row('EU Declaration of Conformity (DoC), signed by manufacturer official resident in an EU country', 'M', up('certificates_eu_doc')),
+      // The Word checklist lists only the ATEX route; the route picked here (same answer as on Test Certificates) decides the rows
+      ['Test certificates', SETS[certSet] ? [
+        ...(certSet === 'B' ? [
+          row('EU Type Examination Certificate, including current schedules and supplements', 'M', up('certificates_eu_type_exam')),
+          row('ATEX test report covering the apparatus', 'M', up('certificates_eu_test_report')),
+          row('Certified drawings corresponding to the certificate and test report', 'M', up('certificates_eu_drawing')),
+          row('Valid Production Quality Assurance / Assessment Notification (QAN)', 'M', up('certificates_eu_pqan')),
+          row('EU Declaration of Conformity (DoC), signed by manufacturer official resident in an EU country', 'M', up('certificates_eu_doc')),
+        ] : SETS[certSet].docs.map(([key, label]) => row(label, 'M', up(key)))),
         row('Relevant component certificates and supporting test evidence, where applicable', 'C', up('certificates_components')),
-      ]]] : SETS[certSet] ? [[`Test certificates – ${SETS[certSet].label.replace(/^Set . — /, '')}`, [
-        ...SETS[certSet].docs.map(([key, label]) => row(label, 'M', up(key))),
-        row('Relevant component certificates and supporting test evidence, where applicable', 'C', up('certificates_components')),
-      ]]] : [['Test certificates', [
-        { label: 'Depends on the certificate set: IECEx, EU Type Examination (ATEX) or an Indian lab recognised by CCE. Choose it on the Test Certificates tab.', code: 'M' },
-      ]]]),
+      ] : [{ label: 'Choose your certificate route above to see its documents', code: 'M' }],
+      !isSubmitted && (
+        <div className="flex items-center gap-2 mb-2 text-sm">
+          <span className="text-gray-700">Which certificate route? *</span>
+          <select className="input w-auto py-1 text-sm" value={allowedSets(formData).includes(certSet) ? certSet : ''}
+            onChange={ev => updateSection('certificates', { ...formData.certificates, set: ev.target.value })}>
+            <option value="">Select</option>
+            {allowedSets(formData).map(k => <option key={k} value={k}>{SETS[k].label.replace(/^Set . — /, '')}</option>)}
+          </select>
+        </div>
+      )],
       ['Product information and technical review', [
         field('Product description, intended use, list of models and variants with certificate mapping', 'M', filled(a.productDescription, models)),
         row('Datasheet / catalogue, electrical ratings and operating principle', 'M', up('technical_datasheet')),
@@ -169,9 +176,10 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
             {CODES.map(([c, meaning]) => <div key={c}><span className="font-semibold">{c}</span> = {meaning}</div>)}
             <div className="pt-1 text-gray-500">Remark: mark each document Yes (ready), No (not ready yet) or Not applicable.</div>
           </div>
-          {groups.map(([title, rows], g) => (
+          {groups.map(([title, rows, picker], g) => (
             <div key={title}>
               <div className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-2">{letter(g)}. {title}</div>
+              {picker}
               <table className="w-full text-xs border border-border">
                 <thead className="bg-gray-50 text-gray-600">
                   <tr>
