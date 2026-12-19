@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Field, FileUpload } from '../../../components/FormField';
+import { Field, MultiFileUpload } from '../../../components/FormField';
 import { CategorySelect } from './ApplicationDetails';
 import { PROTECTIONS, ZONES } from './EquipmentDetails';
 import { SETS, allowedSets } from './Certificates';
@@ -33,7 +33,7 @@ const REMARKS = ['Yes', 'No', 'Not applicable'];
 DocumentChecklist.isComplete = (formData) => (formData.application?.category ? [] : ['PESO Category']);
 
 // Rows come from the category and answers on the other tabs. The client marks each one in Remark (saved under formData.checklist, keyed by document).
-export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField, onDocUploaded, onDocRemoved }) {
+export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField, docsFor, onDocUploaded, onDocRemoved }) {
   const here = useLocation().pathname.replace(/\/$/, '');
   if (!formData.application?.category) {
     return (
@@ -250,8 +250,8 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
           ))}
           {/* Same box and fieldKey as the FMCS / CRS / ISI renewal checklists */}
           <Field label="Miscellaneous Document" hint="Any other supporting document not covered above — included with the rest when documents are downloaded.">
-            <FileUpload fieldKey="checklist_misc" fieldLabel="Miscellaneous Document"
-              existingDoc={getDocForField('checklist_misc')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+            <MultiFileUpload fieldKey="checklist_misc" fieldLabel="Miscellaneous Document"
+                files={docsFor('checklist_misc')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
           </Field>
           <p className="text-xs text-gray-400">The list follows your answers on the other tabs. "✓ uploaded" / "✓ filled in" appears as you complete each item there.</p>
         </div>

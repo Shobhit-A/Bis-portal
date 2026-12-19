@@ -1,4 +1,4 @@
-import { Field, FileUpload } from '../../../components/FormField';
+import { Field, MultiFileUpload } from '../../../components/FormField';
 
 const DOCUMENTS = [
   { no: 1, doc: "Authentication by Chartered Accountant / Affidavit-Undertaking by the manufacturer", requirement: 'Mandatory' },
@@ -17,7 +17,7 @@ const DOCUMENTS = [
   { no: 14, doc: 'Raw Material Details — if changed', requirement: 'Optional' },
 ];
 
-export default function DocumentChecklist({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted }) {
+export default function DocumentChecklist({ formData, updateSection, getDocForField, docsFor, onDocUploaded, onDocRemoved, isSubmitted }) {
   const statuses = formData.checklist || {};
   const setStatus = (docNo, status) => updateSection('checklist', { ...statuses, [String(docNo)]: status });
   const providedCount = DOCUMENTS.filter(d => statuses[String(d.no)] === 'Provided').length;
@@ -69,8 +69,8 @@ export default function DocumentChecklist({ formData, updateSection, getDocForFi
           <p className="text-xs text-gray-400 mt-3">Monthly production details uploaded must be on the CA's letterhead in the Renewal application.</p>
           <div className="mt-6">
             <Field label="Miscellaneous Document" hint="Any other supporting document not covered above — included with the rest when documents are downloaded.">
-              <FileUpload fieldKey="checklist_misc" fieldLabel="Miscellaneous Document"
-                existingDoc={getDocForField('checklist_misc')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+              <MultiFileUpload fieldKey="checklist_misc" fieldLabel="Miscellaneous Document"
+                files={docsFor('checklist_misc')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
             </Field>
           </div>
         </div>
