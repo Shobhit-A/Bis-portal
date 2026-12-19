@@ -10,10 +10,10 @@ export const SETS = {
   ] },
   B: { label: 'Set B — EU Type Examination (EU-based manufacturers only)', origins: ['imported'], docs: [
     ['certificates_eu_type_exam', 'EU Type Examination Certificate (incl. current schedules and supplements)'],
-    ['certificates_eu_test_report', 'Test Report'],
+    ['certificates_eu_test_report', 'ATEX test report'],
     ['certificates_eu_drawing', 'Certified Drawing'],
-    ['certificates_eu_pqan', 'Production Quality Assurance Notification'],
-    ['certificates_eu_doc', 'Declaration of Conformity'],
+    ['certificates_eu_pqan', 'Production Quality Assurance / Assessment Notification (QAN)'],
+    ['certificates_eu_doc', 'EU Declaration of Conformity (DoC)'],
   ] },
   C: { label: 'Set C — Indian test lab recognised by CCE', origins: ['indian'], docs: [
     ['certificates_lab_certificate', 'Test Certificate from CCE-recognised lab'],

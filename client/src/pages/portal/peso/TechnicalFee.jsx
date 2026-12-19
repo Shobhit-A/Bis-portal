@@ -5,9 +5,9 @@ import { PesoDoc, missingDocs } from './PesoDoc';
 const FEE_PER_CERTIFICATE = 2000;
 // PESO SOP lists these as one item; split so clients can upload their existing separate files
 export const TECH_DOCS = [
-  ['technical_manpower', 'Technical manpower deployed for manufacturing'],
-  ['technical_equipment_list', 'List of manufacturing equipment'],
-  ['technical_qc_instruments', 'Quality control instruments'],
+  ['technical_manpower', 'Manufacturing technical personnel list with functions and qualifications'],
+  ['technical_equipment_list', 'Manufacturing equipment / machinery list'],
+  ['technical_qc_instruments', 'Quality control and testing instrument list'],
 ];
 export const PRODUCT_DOCS = [
   ['technical_datasheet', 'Datasheet / catalogue with electrical ratings and operating principle'],

@@ -1546,7 +1546,7 @@ async function generateExcelISIRenewal(submission) {
 // Field keys and upload fieldKeys must match client/src/pages/portal/peso/*.jsx
 const PESO_CERT_SETS = {
   A: ['Set A — IECEx', [['certificates_iecex_coc', 'IECEx Certificate of Conformity'], ['certificates_iecex_test_report', 'IECEx Test Report'], ['certificates_iecex_drawing', 'Certified Drawing']]],
-  B: ['Set B — EU', [['certificates_eu_type_exam', 'EU Type Examination Certificate (incl. schedules & supplements)'], ['certificates_eu_test_report', 'Test Report'], ['certificates_eu_drawing', 'Certified Drawing'], ['certificates_eu_pqan', 'Production Quality Assurance Notification'], ['certificates_eu_doc', 'Declaration of Conformity']]],
+  B: ['Set B — EU', [['certificates_eu_type_exam', 'EU Type Examination Certificate (incl. schedules & supplements)'], ['certificates_eu_test_report', 'ATEX Test Report'], ['certificates_eu_drawing', 'Certified Drawing'], ['certificates_eu_pqan', 'Production Quality Assurance / Assessment Notification (QAN)'], ['certificates_eu_doc', 'EU Declaration of Conformity (DoC)']]],
   C: ['Set C — CCE-recognised Indian lab', [['certificates_lab_certificate', 'Test Certificate'], ['certificates_lab_test_report', 'Test Report'], ['certificates_lab_drawing', 'Certified Drawing']]],
 };
 
@@ -2005,7 +2005,7 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'Description & Intended Use *', app.productDescription || '', 4, 40);
   lv2(ws, r++, 'Authorised Signatory *', app.signatoryName || '', 'Designation *', app.signatoryDesignation || '');
   lv1(ws, r++, 'Signed Application Form', getDoc(docs, 'application_signed_form'));
-  lv1(ws, r++, 'Covering Letter to CCE', getDoc(docs, 'application_covering_letter'));
+  lv1(ws, r++, 'Covering Letter to CCE (inward no. & document index)', getDoc(docs, 'application_covering_letter'));
   spacer(ws, r++, 4, 6);
 
   const eq = fd.equipment || {};
@@ -2046,8 +2046,8 @@ async function generateExcelPESO(submission) {
     lv2(ws, r++, 'GST', agent.agentGst || '', 'PAN', agent.agentPan || '');
     lv2(ws, r++, 'Authorised Signatory *', agent.agentSignatoryName || '', 'Designation *', agent.agentSignatoryDesignation || '');
     lv1(ws, r++, 'Incorporation / Partnership / LLP / GST+PAN', getDoc(docs, 'agent_incorporation'));
-    lv1(ws, r++, 'Authorisation Letter to CCE', getDoc(docs, 'agent_authorisation_letter'));
-    lv1(ws, r++, 'Service Agreement', getDoc(docs, 'agent_service_agreement'));
+    lv1(ws, r++, 'OEM Authorisation Letter to CCE', getDoc(docs, 'agent_authorisation_letter'));
+    lv1(ws, r++, 'Service Agreement with Indian Distributor / Service Provider', getDoc(docs, 'agent_service_agreement'));
     lv1(ws, r++, 'Agent Company Profile', getDoc(docs, 'agent_company_profile'));
     lv1(ws, r++, 'Service Team, Training & Infrastructure', getDoc(docs, 'agent_service_team'));
   }
@@ -2055,9 +2055,9 @@ async function generateExcelPESO(submission) {
 
   secHeader(ws, r++, 4, 'Technical & Fee');
   const count = parseInt(tech.certificateCount) || 0;
-  lv1(ws, r++, 'Technical Manpower', getDoc(docs, 'technical_manpower'));
-  lv1(ws, r++, 'List of Manufacturing Equipment', getDoc(docs, 'technical_equipment_list'));
-  lv1(ws, r++, 'Quality Control Instruments', getDoc(docs, 'technical_qc_instruments'));
+  lv1(ws, r++, 'Manufacturing Technical Personnel List', getDoc(docs, 'technical_manpower'));
+  lv1(ws, r++, 'Manufacturing Equipment / Machinery List', getDoc(docs, 'technical_equipment_list'));
+  lv1(ws, r++, 'Quality Control & Testing Instrument List', getDoc(docs, 'technical_qc_instruments'));
   lv1(ws, r++, 'Datasheet / Catalogue', getDoc(docs, 'technical_datasheet'));
   lv1(ws, r++, 'Photos & Nameplate Artwork', getDoc(docs, 'technical_photos'));
   lv1(ws, r++, 'Installation / Operating / Maintenance Manual', getDoc(docs, 'technical_manual'));

@@ -74,17 +74,20 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   const exGroups = () => {
     const a = formData.application || {};
     const e = formData.equipment || {};
-    const up = (...keys) => keys.every(has);
     const filled = (...vals) => vals.every(Boolean);
     const models = (e.items || []).some(r => r.model);
     const certSet = formData.certificates?.set;
     const imported = isImported(formData);
-    const row = (label, code, done, doneText) => ({ label, code, uploaded: !!done, doneText });
-    const field = (label, code, done) => row(label, code, done, '✓ filled in');
+    const TAB = { application: 'Application Form', technical: 'Technical Documents & Fee', agent: 'Indian Agent / Service Provider', certificates: 'Test Certificates', registration: 'PESO Account Creation', equipment: 'Equipment Details' };
+    // up() remembers the tab of the upload it checks, so the next row can say where to upload
+    let lastTab;
+    const up = (...keys) => { lastTab = TAB[keys[0].split('_')[0]]; return keys.every(has); };
+    const row = (label, code, done, doneText, tab = lastTab) => { const r = { label, code, uploaded: !!done, doneText, tab }; lastTab = undefined; return r; };
+    const field = (label, code, done, tab) => row(label, code, done, '✓ filled in', tab);
     return [
       // Made in India: no Indian agent, so no OEM letter, service agreement or agent documents (PESO SOP, section A vs B)
       [imported ? 'Foreign manufacturer' : 'Manufacturer', [
-        field('Manufacturer name, registered address and complete factory address', 'M', filled(a.manufacturerName, a.manufacturerAddress, a.factoryAddress)),
+        field('Manufacturer name, registered address and complete factory address', 'M', filled(a.manufacturerName, a.manufacturerAddress, a.factoryAddress), 'Application Form'),
         row('Company profile and business registration / incorporation evidence', 'M', up('application_company_profile')),
         row('Manufacturing technical personnel list with functions and qualifications', 'M', up('technical_manpower')),
         row('Manufacturing equipment / machinery list', 'M', up('technical_equipment_list')),
@@ -122,22 +125,22 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         </div>
       )],
       ['Product information and technical review', [
-        field('Product description, intended use, list of models and variants with certificate mapping', 'M', filled(a.productDescription, models)),
+        field('Product description, intended use, list of models and variants with certificate mapping', 'M', filled(a.productDescription, models), 'Application Form and Equipment Details'),
         row('Datasheet / catalogue, electrical ratings and operating principle', 'M', up('technical_datasheet')),
         field('Complete Ex marking, protection concept, gas group, zone, EPL and temperature class', 'M',
-          filled(e.exMarking, e.gasGroup, e.epl, e.tempClass, PROTECTIONS.some(x => e.protections?.[x]), ZONES.some(z => e.zones?.[z]))),
-        field('Ambient temperature range, IP rating, special conditions of use (X) and restrictions, as applicable', 'M', filled(e.ambientRange, e.ipRating)),
+          filled(e.exMarking, e.gasGroup, e.epl, e.tempClass, PROTECTIONS.some(x => e.protections?.[x]), ZONES.some(z => e.zones?.[z])), 'Equipment Details'),
+        field('Ambient temperature range, IP rating, special conditions of use (X) and restrictions, as applicable', 'M', filled(e.ambientRange, e.ipRating), 'Equipment Details'),
         row('Product photographs, nameplate / marking artwork and installation, operating and maintenance instructions', 'M', up('technical_photos', 'technical_manual')),
-        field('List of applicable IEC / EN standards and editions, referenced drawings and revision numbers', 'M', filled(e.standards)),
+        field('List of applicable IEC / EN standards and editions, referenced drawings and revision numbers', 'M', filled(e.standards), 'Equipment Details'),
         row('For an assembly: component schedule plus assembly-level conformity evidence covering installed components; check special assembly requirements under SOP Section C', 'C', up('certificates_assembly')),
       ]],
       ['PESO application and submission', [
         row('Application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
         row('Covering letter, application reference / inward number and document index', 'S', up('application_covering_letter')),
-        field('Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method', 'M', filled(formData.technical?.certificateCount)),
+        field('Scrutiny fee at INR 2,000 per certificate, paid when the application is filed on the PESO portal (enter the number of certificates)', 'M', filled(formData.technical?.certificateCount), 'Technical Documents & Fee'),
         row('Non-installation declaration or other portal-specific declarations, if requested', 'C', up('technical_declarations')),
         row('Purchase order / enquiry or intended end-use evidence, if requested', 'S', up('technical_end_use')),
-        row('Previous PESO approval and change details, for amendment / revalidation cases', 'C', up('application_previous_approval')),
+        row('Previous PESO approval and change details, for amendment / revalidation cases', 'C', has('application_previous_approval') || has('registration_previous_certificate'), undefined, 'PESO Account Creation or Application Form'),
       ]],
     ];
   };
@@ -212,6 +215,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
                       <td className="px-3 py-2">
                         {r.label}
                         {r.uploaded && <span className="ml-2 text-green-700">{r.doneText || '✓ uploaded'}</span>}
+                        {r.tab && <div className="text-[11px] text-gray-400 mt-0.5">→ {r.tab} {/ and | or /.test(r.tab) ? 'tabs' : 'tab'}</div>}
                       </td>
                       <td className="px-3 py-2 text-center font-semibold">{r.code}</td>
                       <td className="px-3 py-2">

@@ -4,8 +4,8 @@ import { PesoDoc, missingDocs } from './PesoDoc';
 
 export const DOCS = [
   ['agent_incorporation', 'Certificate of Incorporation / Partnership Deed / LLP document / GST with PAN (proprietorship)'],
-  ['agent_authorisation_letter', 'Authorisation letter from the manufacturer to the Chief Controller of Explosives'],
-  ['agent_service_agreement', 'Service agreement (spares, repair, commissioning and after-sales service)'],
+  ['agent_authorisation_letter', 'OEM authorisation letter to the Chief Controller of Explosives, Nagpur (from the manufacturer)'],
+  ['agent_service_agreement', 'Executed service agreement with the Indian distributor / service provider (commissioning, repairs, spares and after-sales support)'],
   ['agent_company_profile', 'Company profile of the Indian agent / service provider'],
   ['agent_service_team', 'Technical service team list with qualifications, OEM training evidence and service infrastructure'],
 ];

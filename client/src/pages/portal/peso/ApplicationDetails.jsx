@@ -11,7 +11,7 @@ import { isSmpv } from './smpv/smpv';
 
 export const DOCS = [
   ['application_signed_form', 'Application form signed by authorised signatory'],
-  ['application_covering_letter', 'Covering letter to the Chief Controller of Explosives'],
+  ['application_covering_letter', 'Covering letter to the Chief Controller of Explosives (with inward number and document index)'],
 ];
 export const PROFILE = ['application_company_profile', 'Manufacturer company profile and business registration / incorporation'];
 export const PREVIOUS = ['application_previous_approval', 'Previous PESO approval'];

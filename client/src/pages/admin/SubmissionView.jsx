@@ -4,8 +4,14 @@ import api from '../../lib/axios';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Download, FileText, Unlock, File, Loader2 } from 'lucide-react';
 import { checkFees, FEE_CHECK_LABELS } from '../portal/isi-renewal/FeeDetails';
-import { certCountMismatch } from '../portal/peso/TechnicalFee';
+import { certCountMismatch, TECH_DOCS } from '../portal/peso/TechnicalFee';
+import { DOCS as AGENT_DOCS } from '../portal/peso/IndianAgent';
+import { DOCS as APP_DOCS } from '../portal/peso/ApplicationDetails';
+import { SETS } from '../portal/peso/Certificates';
 import { PESO_TABS } from '../portal/pesoTabs';
+
+// PESO Ex uploads are shown under the form's current wording, not the label saved at upload time
+const EX_LABELS = Object.fromEntries([...TECH_DOCS, ...AGENT_DOCS, ...APP_DOCS, ...Object.values(SETS).flatMap(s => s.docs)]);
 
 const SECTIONS_BY_TYPE = {
   FMCS: [
@@ -294,7 +300,7 @@ export default function SubmissionView() {
                           className="w-full flex items-center gap-3 p-3 bg-gray-50 hover:bg-blue-50 rounded border border-gray-100 hover:border-primary/30 text-left transition-colors disabled:opacity-60">
                           <File size={15} className="text-primary shrink-0" />
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-medium text-gray-700">{doc.fieldLabel}</div>
+                            <div className="text-xs font-medium text-gray-700">{(formData.application?.category === 'ex_electrical' && EX_LABELS[doc.fieldKey]) || doc.fieldLabel}</div>
                             <div className="text-xs text-gray-500 truncate">{doc.fileName}</div>
                           </div>
                           <div className="text-xs text-gray-400">{new Date(doc.uploadedAt).toLocaleDateString('en-IN')}</div>
