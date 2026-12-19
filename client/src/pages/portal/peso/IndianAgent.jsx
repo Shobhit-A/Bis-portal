@@ -28,6 +28,15 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
   const set = (key, val) => updateSection('agent', { ...data, [key]: val });
   const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
 
+  // The Indian agent is often the applicant company itself
+  const copyApplicant = () => {
+    const a = formData.application || {};
+    const address = [[a.partyPlotType, a.partyPlotNo].filter(Boolean).join(' '), a.partyAddress, a.partyVillage, a.partyCity, a.partyTaluka, a.partyDistrict, a.partyState, a.partyPincode].filter((v, i, all) => v && all.indexOf(v) === i).join(', ');
+    updateSection('agent', { ...data, agentName: a.applicantName || data.agentName, agentAddress: address || data.agentAddress,
+      agentPan: formData.registration?.pan || data.agentPan, agentSignatoryName: a.signatoryName || data.agentSignatoryName,
+      agentSignatoryDesignation: a.signatoryDesignation || data.agentSignatoryDesignation });
+  };
+
   if (!isImported(formData)) {
     return (
       <div className="card p-10 text-center text-sm text-gray-500">
@@ -41,6 +50,11 @@ export default function IndianAgent({ formData, updateSection, isSubmitted, ...d
       <div className="card">
         <div className="section-header">Indian Agent / Service Provider (imported equipment)</div>
         <div className="p-6 space-y-4">
+          {!isSubmitted && (
+            <button type="button" onClick={copyApplicant} className="btn-secondary text-xs">
+              Same as applicant: copy from Application Form
+            </button>
+          )}
           <Field label="Agent / Service Provider Name" required><input {...d('agentName')} /></Field>
           <Field label="Correspondence Address" required><textarea rows={2} {...d('agentAddress')} /></Field>
           <div className="form-row">

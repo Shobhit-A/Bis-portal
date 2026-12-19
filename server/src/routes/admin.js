@@ -203,10 +203,15 @@ router.get('/submissions/:id/docs', async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="${submission.user.username}_documents.zip"`);
     const archive = archiver('zip', { zlib: { level: 9 } });
     archive.pipe(res);
+    // Several files in one slot can share a name; number the repeats so none overwrites another on unzip
+    const used = new Set();
     for (const doc of submission.documents) {
       try {
         const stream = await getObjectStream(doc.filePath);
-        archive.append(stream, { name: `${zipSafe(doc.fieldLabel)}/${zipSafe(doc.fileName)}` });
+        let name = `${zipSafe(doc.fieldLabel)}/${zipSafe(doc.fileName)}`;
+        for (let i = 2; used.has(name); i++) name = `${zipSafe(doc.fieldLabel)}/(${i}) ${zipSafe(doc.fileName)}`;
+        used.add(name);
+        archive.append(stream, { name });
       } catch (err) {
         console.error(`Skipping missing document ${doc.filePath}:`, err.message);
       }

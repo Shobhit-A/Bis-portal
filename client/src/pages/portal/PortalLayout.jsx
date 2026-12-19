@@ -81,7 +81,9 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
   const isSubmitted = submission?.status === 'SUBMITTED';
   const docs = submission?.documents || [];
 
-  const getDocForField = (fieldKey) => docs.find(d => d.fieldKey === fieldKey);
+  // A slot can hold several files: fieldKey, then fieldKey__2, fieldKey__3 … (see MultiFileUpload)
+  const docsFor = (fieldKey) => docs.filter(d => d.fieldKey === fieldKey || d.fieldKey.startsWith(`${fieldKey}__`));
+  const getDocForField = (fieldKey) => docsFor(fieldKey)[0];
   const onDocUploaded = (doc) => setSubmission(prev => ({ ...prev, documents: [...(prev?.documents || []).filter(d => d.fieldKey !== doc.fieldKey), doc] }));
   const onDocRemoved = (docId) => setSubmission(prev => ({ ...prev, documents: (prev?.documents || []).filter(d => d.id !== docId) }));
 
@@ -92,7 +94,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
   });
 
   const currentIndex = Math.max(0, activeTab);
-  const sharedProps = { formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted };
+  const sharedProps = { formData, updateSection, getDocForField, docsFor, onDocUploaded, onDocRemoved, isSubmitted };
 
   // A tab component may export `isComplete(formData, getDocForField)` returning an
   // array of missing-field labels (empty = complete). Tabs without one (checklists,
@@ -185,6 +187,22 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
               </div>
             )}
 
+            {/* On the last tab, everything still missing on any tab, with a link to it, before the client presses Submit */}
+            {!isSubmitted && currentIndex === TABS.length - 1 && !location.pathname.includes('submitted') && (() => {
+              const left = TABS.map((t, i) => [t, i, missingOnTab(i)]).filter(([, , m]) => m.length);
+              return left.length > 0 && (
+                <div className="card mb-6 border-amber-300 bg-amber-50 p-4">
+                  <div className="text-sm font-semibold text-amber-900 mb-2">Still to do before you can submit</div>
+                  <ul className="space-y-1.5">
+                    {left.map(([t, i, m]) => (
+                      <li key={t.key} className="text-xs text-amber-900">
+                        <button onClick={() => navigate(`${formBasePath}/${TABS[i].path}`)} className="font-semibold text-primary hover:underline">{t.label}</button>: {m.join(', ')}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
             <Routes>
               {TABS.map((tab, idx) => {
                 const Component = tabComponents[tab.key];

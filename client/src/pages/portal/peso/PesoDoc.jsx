@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Field, FileUpload, DOC_OR_SHEET } from '../../../components/FormField';
+import { Field, FileUpload, MultiFileUpload, DOC_OR_SHEET } from '../../../components/FormField';
 import { COUNTRIES } from '../tabs/OrganizationProfile';
 import { INDIAN_STATES } from '../crs/AirSignatory';
 
@@ -57,8 +57,15 @@ export function missingDocs(docs, getDocForField) {
 // PESO's online gas modules take only small PDFs; pesoTabs.js passes pdfOnly as the size limit in MB (valves 5, Indian cylinders 1)
 const PDF_ONLY = { accept: { 'application/pdf': ['.pdf'] }, acceptLabel: 'PDF only, A4 size' };
 
-export function PesoDoc({ doc: [fieldKey, label], hint, required, pdfOnly, getDocForField, onDocUploaded, onDocRemoved }) {
+export function PesoDoc({ doc: [fieldKey, label], hint, required, pdfOnly, getDocForField, docsFor, onDocUploaded, onDocRemoved }) {
   const existing = getDocForField(fieldKey);
+  // PESO's gas modules (pdfOnly) take one PDF per item, so only the other slots take several files
+  if (!pdfOnly && docsFor) return (
+    <Field label={label} hint={hint} required={required}>
+      <MultiFileUpload {...DOC_OR_SHEET} maxSizeMB={20} fieldKey={fieldKey} fieldLabel={label} files={docsFor(fieldKey)}
+        onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
+    </Field>
+  );
   return (
     <Field label={label} hint={hint} required={required}>
       <FileUpload {...(pdfOnly ? { ...PDF_ONLY, maxSizeMB: pdfOnly } : { ...DOC_OR_SHEET, maxSizeMB: 20 })} fieldKey={fieldKey} fieldLabel={label}

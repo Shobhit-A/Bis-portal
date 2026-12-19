@@ -1,3 +1,4 @@
+import { Link, useLocation } from 'react-router-dom';
 import { Field, FileUpload } from '../../../components/FormField';
 import { CategorySelect } from './ApplicationDetails';
 import { PROTECTIONS, ZONES } from './EquipmentDetails';
@@ -18,6 +19,9 @@ const RENAMED = {
   'Scrutiny fee at INR 2,000 per certificate, paid when the application is filed on the PESO portal (enter the number of certificates)': 'Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method',
 };
 
+// Tab names used in the checklist's "→ … tab" hints, and their paths (as in pesoTabs.js)
+const TAB_PATHS = { 'Application Form': 'application', 'Technical Documents & Fee': 'technical-fee', 'Indian Agent / Service Provider': 'indian-agent', 'Test Certificates': 'certificates', 'PESO Account Creation': 'registration', 'Equipment Details': 'equipment' };
+
 // Same codes as Absolute Veritas's PESO documents checklist
 const CODES = [
   ['M', 'Mandatory — listed in the current PESO SOP'],
@@ -30,6 +34,7 @@ DocumentChecklist.isComplete = (formData) => (formData.application?.category ? [
 
 // Rows come from the category and answers on the other tabs. The client marks each one in Remark (saved under formData.checklist, keyed by document).
 export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField, onDocUploaded, onDocRemoved }) {
+  const here = useLocation().pathname.replace(/\/$/, '');
   if (!formData.application?.category) {
     return (
       <div className="card">
@@ -227,7 +232,8 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
                       <td className="px-3 py-2">
                         {r.label}
                         {r.uploaded && <span className="ml-2 text-green-700">{r.doneText || '✓ uploaded'}</span>}
-                        {r.tab && <div className="text-[11px] text-gray-400 mt-0.5">→ {r.tab} {/ and | or /.test(r.tab) ? 'tabs' : 'tab'}</div>}
+                        {r.tab && <div className="text-[11px] text-gray-400 mt-0.5">→ {r.tab.split(/( and | or )/).map((t, i) => TAB_PATHS[t]
+                          ? <Link key={i} to={`${here}/${TAB_PATHS[t]}`} className="text-primary hover:underline">{t}</Link> : t)} {/ and | or /.test(r.tab) ? 'tabs' : 'tab'}</div>}
                       </td>
                       <td className="px-3 py-2 text-center font-semibold">{r.code}</td>
                       <td className="px-3 py-2">

@@ -139,3 +139,60 @@ export function FileUpload({ fieldKey, fieldLabel, existingDoc, onUploaded, onRe
     </div>
   );
 }
+
+// Several files in one slot. Each file is its own document: the first under fieldKey, the rest under
+// fieldKey__2, fieldKey__3 … (the server keeps one file per fieldKey). PortalLayout's docsFor() finds them all.
+export function MultiFileUpload({ fieldKey, fieldLabel, files, onUploaded, onRemoved, accept = DEFAULT_ACCEPT, acceptLabel = DEFAULT_ACCEPT_LABEL, maxSizeMB = 5 }) {
+  const submissionId = useContext(SubmissionIdContext);
+  const isSubmitted = useContext(SubmittedContext);
+  const [uploading, setUploading] = useState(false);
+
+  const onDrop = async (dropped) => {
+    if (!dropped.length) return;
+    setUploading(true);
+    const taken = new Set(files.map(f => f.fieldKey));
+    let n = 1;
+    for (const file of dropped) {
+      while (taken.has(n === 1 ? fieldKey : `${fieldKey}__${n}`)) n++;
+      const key = n === 1 ? fieldKey : `${fieldKey}__${n}`;
+      taken.add(key);
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('fieldKey', key);
+      formData.append('fieldLabel', fieldLabel);
+      try {
+        const res = await api.post(`/submissions/${submissionId}/documents`, formData, { headers: { 'Content-Type': 'multipart/form-data' } });
+        onUploaded?.(res.data);
+        toast.success(`${file.name} uploaded`);
+      } catch (err) {
+        toast.error(`${file.name}: ${err.response?.data?.error || 'Upload failed'}`);
+      }
+    }
+    setUploading(false);
+  };
+
+  const { getRootProps, getInputProps, isDragActive } = useDropzone({
+    onDrop, accept, maxSize: maxSizeMB * 1024 * 1024, multiple: true, disabled: uploading,
+    onDropRejected: (rejections) => rejections.forEach(({ file, errors }) => toast.error(
+      errors[0]?.code === 'file-too-large' ? `${file.name} is larger than ${maxSizeMB}MB`
+        : errors[0]?.code === 'file-invalid-type' ? `${file.name}: allowed types are ${acceptLabel}` : errors[0]?.message || 'File not accepted')),
+  });
+
+  return (
+    <div className="space-y-2">
+      {files.map(f => <FileUpload key={f.id} fieldKey={f.fieldKey} fieldLabel={fieldLabel} existingDoc={f} onRemoved={onRemoved} />)}
+      {isSubmitted ? (!files.length && <div className="border border-border rounded p-3 text-xs text-gray-400">Not uploaded</div>) : (
+        <div {...getRootProps()} className={`border-2 border-dashed rounded p-4 cursor-pointer text-center transition-colors ${isDragActive ? 'border-primary bg-blue-50' : 'border-border hover:border-primary/50 hover:bg-gray-50'}`}>
+          <input {...getInputProps()} />
+          {uploading ? <div className="text-xs text-gray-500">Uploading...</div> : (
+            <>
+              <Upload size={18} className="text-gray-300 mx-auto mb-1" />
+              <div className="text-xs text-gray-500">{isDragActive ? 'Drop files here' : files.length ? '+ Add more files' : 'Click or drag to upload (you can pick several files)'}</div>
+              <div className="text-xs text-gray-400 mt-0.5">{acceptLabel} · Max {maxSizeMB}MB each</div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}

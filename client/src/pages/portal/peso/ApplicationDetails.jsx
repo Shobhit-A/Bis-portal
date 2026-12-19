@@ -181,7 +181,8 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
             <Field label="Complete Factory Address" required><textarea rows={2} {...d('factoryAddress')} /></Field>
           </div>
           <div className="form-row">
-            <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')} /></Field>
+            <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')}
+              onChange={e => updateSection('application', { ...data, manufacturerCountry: e.target.value, ...(e.target.value && { origin: e.target.value === 'India' ? 'indian' : 'imported' }) })} /></Field>
             <Field label="Where is the equipment made?" required>{radios('origin', [['imported', 'Outside India (imported)'], ['indian', 'Made in India']])}</Field>
           </div>
           {data.origin === 'imported' && (

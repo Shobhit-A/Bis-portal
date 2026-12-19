@@ -142,7 +142,8 @@ function drawTable(ws, startRow, headers, dataRows, colCount) {
 }
 
 function getDoc(documents, fieldKey) {
-  return documents?.find(d => d.fieldKey === fieldKey)?.fileName || '';
+  // A slot can hold several files: fieldKey, then fieldKey__2, fieldKey__3 … (client MultiFileUpload)
+  return (documents || []).filter(d => d.fieldKey === fieldKey || d.fieldKey.startsWith(`${fieldKey}__`)).map(d => d.fileName).join(', ');
 }
 
 // ============================================================
@@ -1901,7 +1902,7 @@ function pesoSmpvSections(ws, r, fd, docs) {
 
   secHeader(ws, r++, 4, 'Documents & Drawings');
   const prefix = 'smpvdocs_';
-  docs.filter(d => d.fieldKey.startsWith(prefix)).forEach(d => lv1(ws, r++, d.fieldLabel, getDoc(docs, d.fieldKey)));
+  docs.filter(d => d.fieldKey.startsWith(prefix) && !d.fieldKey.includes('__')).forEach(d => lv1(ws, r++, d.fieldLabel, getDoc(docs, d.fieldKey)));
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Fee');
