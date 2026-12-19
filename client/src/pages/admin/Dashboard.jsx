@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext';
 import api from '../../lib/axios';
 import toast from 'react-hot-toast';
-import { Users, FileText, LogOut, Plus, Eye, EyeOff, Download, Trash2, Key, X, Loader2, Check, UserCheck, SlidersHorizontal, ExternalLink, RefreshCw, Mail } from 'lucide-react';
+import { Users, FileText, LogOut, Plus, Eye, EyeOff, Download, Trash2, Key, X, Loader2, Check, UserCheck, SlidersHorizontal, ExternalLink, RefreshCw, Mail, Search } from 'lucide-react';
 import { FORM_TYPES } from '../../lib/constants';
 
 const FORM_TYPE_LABELS = { ISI_RENEWAL: 'ISI Renewal' };
@@ -218,6 +218,7 @@ export default function AdminDashboard() {
   };
 
   const [approvingId, setApprovingId] = useState(null);
+  const [search, setSearch] = useState('');
 
   const handleApprove = async (id, username) => {
     setApprovingId(id);
@@ -280,18 +281,23 @@ export default function AdminDashboard() {
 
   // One row per form; clients with zero forms still get one row so their
   // account remains visible/manageable (reset password, delete).
-  const rows = approvedUsers.flatMap(u =>
+  const allRows = approvedUsers.flatMap(u =>
     u.submissions && u.submissions.length > 0
       ? u.submissions.map((s, i) => ({ ...s, userId: u.id, username: u.username, accountCreatedAt: u.createdAt, allowedForms: u.allowedForms, isFirstRowForUser: i === 0 }))
       : [{ id: null, label: null, status: null, updatedAt: null, userId: u.id, username: u.username, accountCreatedAt: u.createdAt, allowedForms: u.allowedForms, isFirstRowForUser: true }]
   );
+  // Search by username, form name or form type
+  const q = search.trim().toLowerCase();
+  const rows = (q ? allRows.filter(r => [r.username, r.label, r.formType].some(v => (v || '').toLowerCase().includes(q))) : allRows)
+    // The account badges and actions sit on a client's first shown row
+    .map((r, i, shown) => ({ ...r, isFirstRowForUser: shown.findIndex(x => x.userId === r.userId) === i }));
 
   return (
     <div className="min-h-screen bg-surface flex">
       <aside className="w-56 bg-primary shrink-0 flex flex-col py-6 px-3 gap-1">
         <div className="px-3 mb-6">
-          <div className="bg-white rounded-lg px-2.5 py-2 inline-block">
-            <img src="/logo.png" alt="Absolute Veritas" className="h-6 w-auto object-contain" />
+          <div className="bg-white rounded-lg px-3 py-2.5">
+            <img src="/logo.png" alt="Absolute Veritas" className="w-full h-auto" />
           </div>
         </div>
         <div className="text-[10px] font-semibold text-white/40 uppercase tracking-wide px-3 mb-1">Platforms</div>
@@ -371,9 +377,16 @@ export default function AdminDashboard() {
           <h1 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
             <Users size={18} className="text-primary" /> Client Accounts
           </h1>
-          <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
-            <Plus size={15} /> New Account
-          </button>
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+              <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search client, form or type"
+                className="input pl-9 w-72" />
+            </div>
+            <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
+              <Plus size={15} /> New Account
+            </button>
+          </div>
         </div>
 
         <div className="card overflow-hidden">
@@ -392,6 +405,8 @@ export default function AdminDashboard() {
                 <tr><td colSpan={5} className="text-center py-12 text-gray-400 text-sm">Loading...</td></tr>
               ) : approvedUsers.length === 0 ? (
                 <tr><td colSpan={5} className="text-center py-12 text-gray-400 text-sm">No client accounts yet. Create one to get started.</td></tr>
+              ) : rows.length === 0 ? (
+                <tr><td colSpan={5} className="text-center py-12 text-gray-400 text-sm">No client or form matches "{search}".</td></tr>
               ) : rows.map((row, i) => (
                 <tr key={row.id || `${row.userId}-empty`} className={`border-b border-border last:border-0 ${i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}`}>
                   <td className="px-4 py-3 font-medium text-gray-900">
