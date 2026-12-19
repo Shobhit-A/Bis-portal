@@ -61,7 +61,7 @@ const REQUIRED = [
   ['manufacturerAddress', 'Manufacturer Registered Address'],
   ['factoryAddress', 'Factory Address'],
   ['manufacturerCountry', 'Manufacturer Country'],
-  ['origin', 'Equipment Origin'],
+  ['origin', 'Where is the equipment made?'],
   ['cameraSeries', 'Product Series'],
   ['productDescription', 'Product Description & Intended Use'],
   ['signatoryName', 'Authorised Signatory Name'],
@@ -182,7 +182,7 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
           </div>
           <div className="form-row">
             <Field label="Manufacturer Country" required><CountrySelect {...d('manufacturerCountry')} /></Field>
-            <Field label="Equipment Origin" required hint="Manufacturer Type on PESO: Foreign or Indian">{radios('origin', [['imported', 'Imported'], ['indian', 'Made in India']])}</Field>
+            <Field label="Where is the equipment made?" required>{radios('origin', [['imported', 'Outside India (imported)'], ['indian', 'Made in India']])}</Field>
           </div>
           {data.origin === 'imported' && (
             <>
@@ -218,7 +218,7 @@ export default function ApplicationDetails({ formData, updateSection, isSubmitte
             <Field label="Designation" required><input placeholder="e.g. Director" {...d('signatoryDesignation')} /></Field>
           </div>
           {/* Optional: NSWS creates this form only after we fill the application there (PESO's own portal now redirects new applications to NSWS), so a client can't have it yet */}
-          <PesoDoc doc={DOCS[0]} hint="We will send you this form after we fill your application on the National Single Window portal (nsws.gov.in). Sign it (name and designation below the signature) and upload it here then." {...docProps} />
+          <PesoDoc doc={DOCS[0]} hint="We will send you this form after we fill your application on the National Single Window portal (nsws.gov.in). Sign it, write your name and designation under the signature, and upload it here." {...docProps} />
           <a href="/templates/PESO_Ex_Online_Application_Sample.pdf" target="_blank" rel="noreferrer"
             className="inline-flex items-center gap-1.5 text-xs text-primary hover:underline -mt-2">
             <Download size={13} /> View Sample Application Form (PESO)

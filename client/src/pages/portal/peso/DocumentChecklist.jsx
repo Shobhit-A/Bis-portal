@@ -7,6 +7,17 @@ import * as gas from './gas/gas';
 import * as imp from './gasimport/gasImport';
 import * as smpv from './smpv/smpv';
 
+// Remarks are saved under the wording; old wording still finds a remark saved before a rename
+const RENAMED = {
+  'OEM authorisation letter addressed to the Chief Controller of Explosives, Nagpur, authorising the Indian entity to apply on its behalf': 'OEM authorization letter addressed to the Chief Controller of Explosives, Nagpur, authorizing the Indian entity to apply on its behalf',
+  'Company profile, correspondence address, GST/PAN where applicable and authorised signatory details': 'Company profile, correspondence address, GST/PAN where applicable and authorized signatory details',
+  'EU Declaration of Conformity (DoC), signed by a manufacturer official resident in an EU country': 'EU Declaration of Conformity (DoC), signed by manufacturer official resident in an EU country',
+  'Product description, intended use, list of models and variants, and which certificate covers each model': 'Product description, intended use, list of models and variants with certificate mapping',
+  'Application form, signed by authorised signatory with name and designation': 'Application form, signed by authorized signatory with name and designation',
+  'Previous PESO approval, if this is a change to an approved design or standard': 'Previous PESO approval and change details, for amendment / revalidation cases',
+  'Scrutiny fee at INR 2,000 per certificate, paid when the application is filed on the PESO portal (enter the number of certificates)': 'Scrutiny fee at INR 2,000 per certificate and payment evidence through prescribed portal method',
+};
+
 // Same codes as Absolute Veritas's PESO documents checklist
 const CODES = [
   ['M', 'Mandatory — listed in the current PESO SOP'],
@@ -94,13 +105,13 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         row('Quality control and testing instrument list', 'M', up('technical_qc_instruments')),
         row('ISO 9001 or applicable quality-system certificate; customer references, if available', 'S', up('technical_iso9001')),
         ...(imported ? [
-          row('OEM authorization letter addressed to the Chief Controller of Explosives, Nagpur, authorizing the Indian entity to apply on its behalf', 'M', up('agent_authorisation_letter')),
+          row('OEM authorisation letter addressed to the Chief Controller of Explosives, Nagpur, authorising the Indian entity to apply on its behalf', 'M', up('agent_authorisation_letter')),
           row('Executed service agreement with Indian distributor/service provider, covering commissioning, repairs, spares and after-sales support', 'M', up('agent_service_agreement')),
         ] : []),
       ]],
       ...(imported ? [['Indian distributor / service provider', [
         row('Certificate of Incorporation (company), registered partnership / LLP evidence, or GST certificate with PAN (proprietorship)', 'M', up('agent_incorporation')),
-        row('Company profile, correspondence address, GST/PAN where applicable and authorized signatory details', 'M', up('agent_company_profile')),
+        row('Company profile, correspondence address, GST/PAN where applicable and authorised signatory details', 'M', up('agent_company_profile')),
         row('Technical service team list, qualifications, OEM training evidence and service infrastructure', 'M', up('agent_service_team')),
       ]]] : []),
       // The Word checklist lists only the ATEX route; the route picked here (same answer as on Test Certificates) decides the rows
@@ -110,7 +121,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
           row('ATEX test report covering the apparatus', 'M', up('certificates_eu_test_report')),
           row('Certified drawings corresponding to the certificate and test report', 'M', up('certificates_eu_drawing')),
           row('Valid Production Quality Assurance / Assessment Notification (QAN)', 'M', up('certificates_eu_pqan')),
-          row('EU Declaration of Conformity (DoC), signed by manufacturer official resident in an EU country', 'M', up('certificates_eu_doc')),
+          row('EU Declaration of Conformity (DoC), signed by a manufacturer official resident in an EU country', 'M', up('certificates_eu_doc')),
         ] : SETS[certSet].docs.map(([key, label]) => row(label, 'M', up(key)))),
         row('Relevant component certificates and supporting test evidence, where applicable', 'C', up('certificates_components')),
       ] : [{ label: 'Choose your certificate route above to see its documents', code: 'M' }],
@@ -125,7 +136,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         </div>
       )],
       ['Product information and technical review', [
-        field('Product description, intended use, list of models and variants with certificate mapping', 'M', filled(a.productDescription, models), 'Application Form and Equipment Details'),
+        field('Product description, intended use, list of models and variants, and which certificate covers each model', 'M', filled(a.productDescription, models), 'Application Form and Equipment Details'),
         row('Datasheet / catalogue, electrical ratings and operating principle', 'M', up('technical_datasheet')),
         field('Complete Ex marking, protection concept, gas group, zone, EPL and temperature class', 'M',
           filled(e.exMarking, e.gasGroup, e.epl, e.tempClass, PROTECTIONS.some(x => e.protections?.[x]), ZONES.some(z => e.zones?.[z])), 'Equipment Details'),
@@ -135,19 +146,20 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
         row('For an assembly: component schedule plus assembly-level conformity evidence covering installed components; check special assembly requirements under SOP Section C', 'C', up('certificates_assembly')),
       ]],
       ['PESO application and submission', [
-        row('Application form, signed by authorized signatory with name and designation', 'M', up('application_signed_form')),
+        row('Application form, signed by authorised signatory with name and designation', 'M', up('application_signed_form')),
         row('Covering letter, application reference / inward number and document index', 'S', up('application_covering_letter')),
         field('Scrutiny fee at INR 2,000 per certificate, paid when the application is filed on the PESO portal (enter the number of certificates)', 'M', filled(formData.technical?.certificateCount), 'Technical Documents & Fee'),
         row('Non-installation declaration or other portal-specific declarations, if requested', 'C', up('technical_declarations')),
         row('Purchase order / enquiry or intended end-use evidence, if requested', 'S', up('technical_end_use')),
-        row('Previous PESO approval and change details, for amendment / revalidation cases', 'C', has('application_previous_approval') || has('registration_previous_certificate'), undefined, 'PESO Account Creation or Application Form'),
+        row('Previous PESO approval, if this is a change to an approved design or standard', 'C', has('application_previous_approval') || has('registration_previous_certificate'), undefined, 'PESO Account Creation or Application Form'),
       ]],
     ];
   };
   const isEx = !isGas && !isImport && !isSmpv;
   const groups = isGas ? gasGroups() : isImport ? importGroups() : isSmpv ? smpvGroups() : exGroups();
   const allRows = groups.flatMap(([, rows]) => rows);
-  const remarks = formData.checklist || {};
+  const remarks = { ...formData.checklist };
+  for (const [now, was] of Object.entries(RENAMED)) if (!remarks[now] && remarks[was]) remarks[now] = remarks[was];
   const marked = allRows.filter(r => remarks[r.label]).length;
   const setRemark = (label, value) => {
     updateSection('checklist', { ...remarks, [label]: value });
@@ -180,7 +192,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
               {/* The checklist is the first tab, so ask the origin here too; it is the same answer as on the Application Form */}
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-sm text-gray-700">
                 <span className="font-medium">Where is the equipment made? *</span>
-                {[['imported', 'Outside India (imported)'], ['indian', 'In India']].map(([v, l]) => (
+                {[['imported', 'Outside India (imported)'], ['indian', 'Made in India']].map(([v, l]) => (
                   <label key={v} className="flex items-center gap-2 cursor-pointer">
                     <input type="radio" checked={formData.application?.origin === v} disabled={isSubmitted}
                       onChange={() => updateSection('application', { ...formData.application, origin: v })} /> {l}

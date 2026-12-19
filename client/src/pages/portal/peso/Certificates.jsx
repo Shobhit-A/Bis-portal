@@ -55,9 +55,9 @@ export default function Certificates({ formData, updateSection, isSubmitted, ...
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Certificates (any one set)</div>
+        <div className="section-header">Test Certificates (any one route)</div>
         <div className="p-6 space-y-4">
-          <Field label="Which certificate set are you submitting?" required>
+          <Field label="Which certificate route?" required>
             <div className="space-y-2 pt-1">
               {!origin && <p className="text-xs text-yellow-700">Select the equipment origin on the Application Form tab first.</p>}
               {allowed.map(k => [k, SETS[k]]).map(([k, s]) => (

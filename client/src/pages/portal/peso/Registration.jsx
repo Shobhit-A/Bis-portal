@@ -193,7 +193,7 @@ export default function Registration({ formData, updateSection, isSubmitted, ...
       <div className="card">
         <div className="section-header">Step 2 — NSWS Application (nsws.gov.in)</div>
         <div className="p-6 space-y-4">
-          <Field label="Please select" required>
+          <Field label="Are you a new or existing licensee on NSWS?" required>
             {radios('nswsType', [['new', 'New Licensee (fresh application)'], ['existing', 'Existing Licensee (renewal / amendment / discrepancy reply)']])}
           </Field>
           {data.nswsType === 'existing' && (

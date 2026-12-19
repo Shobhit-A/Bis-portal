@@ -15,7 +15,7 @@ const PLOT_TYPES = ['Gut No', 'Khasra No', 'Khata No', 'Plot No', 'Survey No'];
 
 const REQUIRED = [
   ['applicantPerson', 'Applicant Name'],
-  ['applicantName', 'Name in which License is required'],
+  ['applicantName', 'Name in which Licence is required'],
   ['partyPlotType', 'Number type (Gut / Khasra / Khata / Plot / Survey No)'],
   ['partyPlotNo', 'Plot / Survey / Door No'],
   ['partyAddress', 'Address Line 1'],
@@ -56,7 +56,7 @@ export default function PartyDetails({ formData, updateSection, isSubmitted, sit
         )}
         <div className="form-row">
           <Field label="Applicant Name" required hint="Person applying on behalf of the company"><input {...d('applicantPerson')} /></Field>
-          <Field label="Name in which License is required" required hint="Company name, exactly as on the PESO account"><input {...d('applicantName')} /></Field>
+          <Field label="Name in which Licence is required" required hint="Company name, exactly as on the PESO account"><input {...d('applicantName')} /></Field>
         </div>
         <p className="text-xs text-gray-500">Address in India. The foreign manufacturer's address, if any, is asked separately.</p>
         <div className="form-row">

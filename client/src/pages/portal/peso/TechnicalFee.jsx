@@ -84,7 +84,7 @@ export default function TechnicalFee({ formData, updateSection, isSubmitted, onS
         <div className="section-header">Scrutiny Fee</div>
         <div className="p-6 space-y-4">
           <div className="form-row">
-            <Field label="Number of certificates applied for" required>
+            <Field label="Number of certificates applied for" required hint={`Count each test certificate once, e.g. 1 IECEx CoC = 1. Maximum ${MAX_CERTIFICATES} per application.`}>
               <input type="number" min="1" max={MAX_CERTIFICATES} className="input" value={data.certificateCount || ''}
                 onChange={e => set('certificateCount', e.target.value)} disabled={isSubmitted} />
             </Field>

@@ -92,7 +92,7 @@ export default function EquipmentDetails({ formData, updateSection, isSubmitted,
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Equipment Detail</div>
+        <div className="section-header">Ex Protection Details</div>
         <div className="p-6 space-y-4">
           <Field label="Approval Type" required hint="Assembled: several certified items built into one equipment">
             <div className="flex flex-wrap gap-6 pt-2">
@@ -126,7 +126,7 @@ export default function EquipmentDetails({ formData, updateSection, isSubmitted,
         <div className="section-header">Equipment Details</div>
         <div className="p-6">
           <TableSection rows={items} setRows={rows => set('items', rows)} cols={EQUIPMENT_COLS} isSubmitted={isSubmitted}
-            note="One row per model. For foreign manufacturers the certificate is the ATEX (EC type exam, DoC, PQAN) or IECEx (CoC, QAR) certificate." />
+            note="One row per model. Enter the main certificate for each model: IECEx CoC, EU Type Examination Certificate, or the Indian lab certificate." />
           {certNumbers(formData).size > MAX_CERTIFICATES && !isSubmitted && (
             <div className="bg-red-50 border border-red-300 rounded px-4 py-3 text-xs text-red-700 mt-3">{MAX_CERTIFICATES_NOTE}</div>
           )}
