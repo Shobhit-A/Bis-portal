@@ -103,7 +103,7 @@ export default function TestingInspection({ formData, updateSection, getDocForFi
       <div className="card">
         <div className="section-header">2. List of Testing Equipment</div>
         <div className="p-6">
-          <Field label="List of Testing Equipment (includes measuring instruments, chemicals, glassware etc.)" required hint="Excel file required — template provided by us">
+          <Field label="List of Testing Equipment (includes measuring instruments, chemicals, glassware etc.)" required hint="Excel file required">
             <FileUpload fieldKey="testing_equipment_list" fieldLabel="Testing Equipment List"
               accept={EXCEL_ACCEPT} acceptLabel="Excel (.xlsx, .xls)"
               existingDoc={getDocForField('testing_equipment_list')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />

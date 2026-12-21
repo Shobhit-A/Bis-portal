@@ -142,7 +142,7 @@ export default function ManufacturingProcess({ formData, updateSection, getDocFo
               <FileUpload fieldKey="manufacturing_machinery" fieldLabel="Manufacturing Machinery List"
                 existingDoc={getDocForField('manufacturing_machinery')} onUploaded={onDocUploaded} onRemoved={onDocRemoved} />
             </Field>
-            <p className="text-xs text-gray-400 mt-1">Upload document — template provided by us</p>
+            <p className="text-xs text-gray-400 mt-1">Upload document</p>
           </div>
         </div>
       </div>

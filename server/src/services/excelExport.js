@@ -347,7 +347,7 @@ function addManufacturingSheet(wb, mfg, docs, clientInfo) {
 
   const machineryDoc = getDoc(docs, 'manufacturing_machinery');
   ws.getRow(r).height = 28;
-  mergeSet(ws, r, 1, r, 3, 'Manufacturing Machinery List *\n(Upload document — template provided)',
+  mergeSet(ws, r, 1, r, 3, 'Manufacturing Machinery List *\n(Upload document)',
     { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
   mergeSet(ws, r, 4, r, NC, machineryDoc || '', { bg: 'FFFFFFFF', size: 10 });
   r++;
@@ -474,7 +474,7 @@ function addTestingSheet(wb, testing, docs, clientInfo) {
   spacer(ws, r++, NC, 5);
   const equipDoc = getDoc(docs, 'testing_equipment_list');
   ws.getRow(r).height = 28;
-  mergeSet(ws, r, 1, r, 4, 'List of Testing Equipment (includes measuring instruments, chemicals, glassware etc.) *  — Upload document (template provided)',
+  mergeSet(ws, r, 1, r, 4, 'List of Testing Equipment (includes measuring instruments, chemicals, glassware etc.) *  — Upload document',
     { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
   mergeSet(ws, r, 5, r, NC, equipDoc || '', { bg: 'FFFFFFFF', size: 10 });
   r++;
