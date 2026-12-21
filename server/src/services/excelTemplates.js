@@ -40,9 +40,12 @@ function addDropdowns(wb, key) {
   const ranges = new Map();
   const matched = new Set();
   for (const ws of sheets) ws.eachRow(row => row.eachCell((cell, col) => {
+    if (cell.isMerged && cell.master !== cell) return; // read a merged label once, from its first cell
     const d = byLabel.get(norm(cell.value));
     if (!d) return;
-    const target = ws.getCell(row.number, col + 1);
+    // The answer cell starts after the label's merged columns; a cell inside the merge is hidden and drops what is picked
+    const last = ws._merges?.[cell.address]?.model.right || col;
+    const target = ws.getCell(row.number, last + 1);
     if (target.value && !String(target.value).startsWith('[')) return;
     if (!ranges.has(d)) {
       const c = ranges.size + 1;
