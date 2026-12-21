@@ -976,20 +976,12 @@ async function generateExcelCRS(submission) {
   // SHEET 1 — REGISTRATION & ADDRESS
   // ============================================================
   {
-    const ws = wb.addWorksheet('Registration & Address');
+    let ws = wb.addWorksheet('Registration & Address');
     ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
     titleRow(ws, r++, 4, 'CRS APPLICATION — REGISTRATION & ADDRESS');
     noteRow(ws, r++, 4, '* Mandatory Fields');
-    spacer(ws, r++, 4, 6);
-
-    secHeader(ws, r++, 4, 'Document Checklist');
-    spacer(ws, r++, 4, 4);
-    CHECKLIST_DOCS.forEach(d => {
-      const status = checklist[String(d.no)] || '';
-      lv2(ws, r++, `${d.no}. ${d.doc}`, status, '', '', 32);
-    });
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Basic Details');
@@ -1026,7 +1018,15 @@ async function generateExcelCRS(submission) {
     lv1(ws, r++, 'Type of Document *', address.addrProofDocType || '');
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Product Details');
+    ({ ws, r } = pesoTab(ws, 'Document Checklist', 'Document Checklist', 4, 'CRS APPLICATION — DOCUMENT CHECKLIST'));
+    spacer(ws, r++, 4, 4);
+    CHECKLIST_DOCS.forEach(d => {
+      const status = checklist[String(d.no)] || '';
+      lv2(ws, r++, `${d.no}. ${d.doc}`, status, '', '', 32);
+    });
+    spacer(ws, r++, 4, 6);
+
+    ({ ws, r } = pesoTab(ws, 'Product & Testing', 'Product Details', 4, 'CRS APPLICATION — PRODUCT & TESTING'));
     spacer(ws, r++, 4, 4);
     lv2(ws, r++, 'Selection Mode *', product.mode === 'standard' ? 'Indian Standard Wise' : 'Product Category Wise', 'Product Category', product.productCategory || '');
     lv2(ws, r++, 'Product Name *', product.productName || '', 'Indian Standard *', product.indianStandard || '');
@@ -1040,11 +1040,12 @@ async function generateExcelCRS(submission) {
   // SHEET 2 — BRAND & MANAGEMENT
   // ============================================================
   {
-    const ws = wb.addWorksheet('Brand & Management');
+    let ws = wb.addWorksheet('Brand Details');
     ws.columns = [{ width: 6 }, { width: 30 }, { width: 30 }, { width: 20 }, { width: 20 }, { width: 18 }];
     let r = 1;
     spacer(ws, r++, 6, 8);
-    titleRow(ws, r++, 6, 'CRS APPLICATION — BRAND & MANAGEMENT DETAILS');
+    titleRow(ws, r++, 6, 'CRS APPLICATION — BRAND DETAILS');
+    noteRow(ws, r++, 6, '* Mandatory Fields');
     spacer(ws, r++, 6, 6);
 
     secHeader(ws, r++, 6, 'Brand Details');
@@ -1063,7 +1064,7 @@ async function generateExcelCRS(submission) {
     ], brandRows, 6);
     spacer(ws, r++, 6, 6);
 
-    secHeader(ws, r++, 6, 'Top Management Details');
+    ({ ws, r } = pesoTab(ws, 'Management Details', 'Top Management Details', 6, 'CRS APPLICATION — MANAGEMENT DETAILS'));
     spacer(ws, r++, 6, 4);
     const topRows = (mgmt.topRows || []).map((row, i) => ({ sno: i + 1, name: row.name || '', designation: row.designation || '' }));
     r = drawTable(ws, r, [
@@ -1090,11 +1091,12 @@ async function generateExcelCRS(submission) {
   // SHEET 3 — CONTACT & AIR
   // ============================================================
   {
-    const ws = wb.addWorksheet('Contact & AIR');
+    let ws = wb.addWorksheet('Contact Person');
     ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'CRS APPLICATION — CONTACT PERSON & AIR');
+    titleRow(ws, r++, 4, 'CRS APPLICATION — CONTACT PERSON');
+    noteRow(ws, r++, 4, '* Mandatory Fields');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Contact Person');
@@ -1104,7 +1106,7 @@ async function generateExcelCRS(submission) {
     lv1(ws, r++, 'Fax', contact.fax);
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Manufacturer Details');
+    ({ ws, r } = pesoTab(ws, 'AIR & Authorized Signatory', 'Manufacturer Details', 4, 'CRS APPLICATION — AIR / AUTHORIZED SIGNATORY'));
     spacer(ws, r++, 4, 4);
     lv1(ws, r++, 'Firm Name', account.unitName);
     lv1(ws, r++, 'Firm Address', address.mfgAddress, 4, 40);
@@ -1133,6 +1135,7 @@ async function generateExcelCRS(submission) {
     let r = 1;
     spacer(ws, r++, 4, 8);
     titleRow(ws, r++, 4, 'CRS APPLICATION — UPLOAD DOCUMENTS');
+    noteRow(ws, r++, 4, '* Mandatory Fields');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Upload Documents');
@@ -1176,11 +1179,11 @@ async function generateExcelWPC(submission) {
   // SHEET 1 — SERVICE REQUEST FORM
   // ============================================================
   {
-    const ws = wb.addWorksheet('Service Request Form');
+    let ws = wb.addWorksheet('Document Checklist');
     ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'WPC — SERVICE REQUEST FORM');
+    titleRow(ws, r++, 4, 'WPC — DOCUMENT CHECKLIST');
     noteRow(ws, r++, 4, '* Mandatory Fields');
     spacer(ws, r++, 4, 6);
 
@@ -1192,7 +1195,7 @@ async function generateExcelWPC(submission) {
     });
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Request Details');
+    ({ ws, r } = pesoTab(ws, 'Service Request Form', 'Request Details', 4, 'WPC — SERVICE REQUEST FORM'));
     spacer(ws, r++, 4, 4);
     lv1(ws, r++, 'Manufacturer/Factory Name *', sr.manufacturerName, 4, 24);
     lv1(ws, r++, 'Report to be Issued in the Name & Address *', sr.reportIssuedTo, 4, 32);
@@ -1338,8 +1341,10 @@ async function generateExcelISIRenewal(submission) {
   const c = numOf(renewal.advanceMinMarkingFee);
   const e = numOf(renewal.advanceFeePaidAmount);
 
+  // Ticked boxes; a blank template leaves them empty
+  const yesNo = v => (docs?.template ? '' : v ? 'Yes' : 'No');
   const NC = 9;
-  const ws = wb.addWorksheet('ISI Renewal Application');
+  let ws = wb.addWorksheet('Document Checklist');
   ws.columns = [
     { width: 30 }, { width: 18 }, { width: 16 }, { width: 16 }, { width: 18 }, { width: 16 }, { width: 18 }, { width: 18 }, { width: 16 },
     { width: 16 }, { width: 22 }, { width: 12 }, { width: 10 }, { width: 14 }, { width: 14 }, { width: 14 },
@@ -1358,7 +1363,7 @@ async function generateExcelISIRenewal(submission) {
   lv2(ws, r++, '4. Subcontracted Lab Test Reports (Self Compliance Report)', checklist['4'] || '', '', '', 28);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Certificate Details');
+  ({ ws, r } = pesoTab(ws, 'Certificate Details', 'Certificate Details', NC));
   spacer(ws, r++, NC, 4);
   lv2(ws, r++, 'CM/L Number *', cert.cmlNumber || '', 'Firm Name *', cert.firmName || '');
   lv2(ws, r++, 'Product *', cert.product || '', 'Brand', cert.brand || '');
@@ -1368,7 +1373,7 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, 'Status', cert.status || '');
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Production Return Details');
+  ({ ws, r } = pesoTab(ws, 'Production Return Details', 'Production Return Details', NC));
   spacer(ws, r++, NC, 4);
   lv2(ws, r++, 'Advance Marking Fee Period — From', production.advanceFeePeriodFrom || '', 'To', production.advanceFeePeriodTo || '');
   spacer(ws, r++, NC, 4);
@@ -1403,7 +1408,7 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, 'Brief information regarding difficulties if any, experienced in operating of BIS Licence *', production.difficulties, NC, 32);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Details of the Advance Marking Fee Paid During the Period');
+  ({ ws, r } = pesoTab(ws, 'Advance Marking Fee Paid', 'Details of the Advance Marking Fee Paid During the Period', NC));
   spacer(ws, r++, NC, 4);
   const feePaidRows = (advanceFeePaid.rows || []).map(row => ({
     transactionNumber: row.transactionNumber || '', receipt: row.receipt || '', transactionDate: row.transactionDate || '',
@@ -1420,33 +1425,33 @@ async function generateExcelISIRenewal(submission) {
   ], feePaidRows, 7);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Renewal Details');
+  ({ ws, r } = pesoTab(ws, 'Renewal Details', 'Renewal Details', NC));
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, 'Select Renewal Period * (up to 5 years)', renewal.renewalPeriod || '', NC);
   lv1(ws, r++, '(A) Actual Marking Fee of the previous period *', renewal.actualMarkingFee, NC);
   lv1(ws, r++, '(B) Remaining Dues *', renewal.remainingDues, NC);
   lv1(ws, r++, '(C) Advance Minimum Marking Fee for the next period *', renewal.advanceMinMarkingFee, NC);
-  lv1(ws, r++, '(D) Marking Fee applicable (A + B)', a + b, NC);
+  lv1(ws, r++, '(D) Marking Fee applicable (A + B)', docs?.template ? '' : a + b, NC);
   spacer(ws, r++, NC, 6);
 
   secHeader2(ws, r++, NC, 'Calculation of Applicable Marking Fees');
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, '(E) Advance Marking Fee paid', renewal.advanceFeePaidAmount, NC);
-  lv1(ws, r++, 'Total Marking Fee payable (A + B + C - E)', a + b + c - e, NC);
+  lv1(ws, r++, 'Total Marking Fee payable (A + B + C - E)', docs?.template ? '' : a + b + c - e, NC);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Disclaimer');
+  ({ ws, r } = pesoTab(ws, 'Authentication & Declaration', 'Disclaimer', NC));
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, 'Authentication by CA or Affidavit/Undertaking *', getDoc(docs, 'authentication_ca_affidavit'), NC);
   spacer(ws, r++, NC, 6);
 
   secHeader2(ws, r++, NC, 'Declaration & Notice');
   spacer(ws, r++, NC, 4);
-  lv1(ws, r++, 'I Agree', authentication.agreed ? 'Yes' : 'No', NC);
+  lv1(ws, r++, 'I Agree', yesNo(authentication.agreed), NC);
   lv2(ws, r++, 'Authorised Signatory', authentication.signatoryName || '', 'Designation', authentication.signatoryDesignation || '');
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Self Compliance Report — Section A: Changes in Organization Profile');
+  ({ ws, r } = pesoTab(ws, 'Self Compliance Report', 'Self Compliance Report — Section A: Changes in Organization Profile', NC));
   spacer(ws, r++, NC, 4);
   lv2(ws, r++, 'Organization Details *', selfCompliance.orgChange === 'yes' ? 'Yes' : selfCompliance.orgChange === 'no' ? 'No' : '', 'Contact Details *', selfCompliance.contactChange === 'yes' ? 'Yes' : selfCompliance.contactChange === 'no' ? 'No' : '');
   lv1(ws, r++, 'Brand Detail *', selfCompliance.brandChange === 'yes' ? 'Yes' : selfCompliance.brandChange === 'no' ? 'No' : '', NC);
@@ -1474,7 +1479,7 @@ async function generateExcelISIRenewal(submission) {
   secHeader(ws, r++, NC, 'Section C: Compliance Information');
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, '1. Standard Implementation', selfCompliance.standardImplementation === 'implemented' ? 'Implemented current version' : selfCompliance.standardImplementation === 'inProcess' ? 'In process of implementation' : '', NC);
-  lv1(ws, r++, '2. Completed action & reported compliance on BIS instructions', selfCompliance.instructionsCompliance ? 'Yes' : 'No', NC);
+  lv1(ws, r++, '2. Completed action & reported compliance on BIS instructions', yesNo(selfCompliance.instructionsCompliance), NC);
   lv1(ws, r++, '3. Hygienic Conditions', selfCompliance.hygienicConditions === 'maintained' ? 'Maintained' : selfCompliance.hygienicConditions === 'notApplicable' ? 'Not Applicable' : '', NC);
   lv1(ws, r++, 'Hygienic Conditions Checklist', getDoc(docs, 'selfCompliance_hygienic_checklist'), NC);
   lv1(ws, r++, '4. Change in Raw Material Details *', selfCompliance.rawMaterialChange === 'yes' ? 'Yes' : selfCompliance.rawMaterialChange === 'no' ? 'No' : '', NC);
@@ -1482,11 +1487,11 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, 'SIT Documents (Test Reports / Records)', getDoc(docs, 'selfCompliance_sit_records'), NC);
   lv1(ws, r++, '5. Change in Scheme of Inspection and Testing *', selfCompliance.sitChange === 'yes' ? 'Yes' : selfCompliance.sitChange === 'no' ? 'No' : '', NC);
   lv1(ws, r++, 'Subcontracted Lab Test Reports', getDoc(docs, 'selfCompliance_sit_reports'), NC);
-  lv1(ws, r++, '6. Storage/Packing/Marking as per SIT & Indian Standard', selfCompliance.storagePackingCompliance ? 'Yes' : 'No', NC);
+  lv1(ws, r++, '6. Storage/Packing/Marking as per SIT & Indian Standard', yesNo(selfCompliance.storagePackingCompliance), NC);
   lv1(ws, r++, '7. Change in Test Equipment Calibration Status *', selfCompliance.testEquipmentCalibrationChange === 'yes' ? 'Yes' : selfCompliance.testEquipmentCalibrationChange === 'no' ? 'No' : '', NC);
   lv1(ws, r++, 'Calibration Plan', getDoc(docs, 'selfCompliance_calibration_plan'), NC);
-  lv2(ws, r++, '8. Consignee Details Regularly Updated', selfCompliance.consigneeUpdates ? 'Yes' : 'No', 'Last Production Update', selfCompliance.lastProductionUpdateDate || '');
-  lv1(ws, r++, '9. Production Details Regularly Updated', selfCompliance.productionUpdates ? 'Yes' : 'No', NC);
+  lv2(ws, r++, '8. Consignee Details Regularly Updated', yesNo(selfCompliance.consigneeUpdates), 'Last Production Update', selfCompliance.lastProductionUpdateDate || '');
+  lv1(ws, r++, '9. Production Details Regularly Updated', yesNo(selfCompliance.productionUpdates), NC);
   lv1(ws, r++, 'Production Details Note', selfCompliance.productionDetailsNote, NC, 28);
   spacer(ws, r++, NC, 6);
 
@@ -1496,7 +1501,7 @@ async function generateExcelISIRenewal(submission) {
   lv1(ws, r++, 'Any other information / declaration', selfCompliance.otherDeclaration, NC, 28);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, 16, 'Consignee Details');
+  ({ ws, r } = pesoTab(ws, 'Consignee Details', 'Consignee Details', 16));
   spacer(ws, r++, 16, 4);
   const consigneeRows = (consignee.rows || []).map(row => ({
     brandName: row.brandName || '', consigneeName: row.consigneeName || '', address: row.address || '',
@@ -1524,7 +1529,7 @@ async function generateExcelISIRenewal(submission) {
   ], consigneeRows, 16);
   spacer(ws, r++, NC, 6);
 
-  secHeader(ws, r++, NC, 'Application Fee and Contact BIS');
+  ({ ws, r } = pesoTab(ws, 'Fee Details & Payment', 'Application Fee and Contact BIS', NC));
   spacer(ws, r++, NC, 4);
   lv1(ws, r++, 'Address', contact.address, NC);
   lv2(ws, r++, 'Branch Contact No', contact.phone || '', 'E-mail', contact.email || '');
@@ -1593,17 +1598,17 @@ const PESO_CYLINDER_ROWS = [
 ];
 const PESO_CYLINDER_RANGES = [['Yield Strength (MPa) *', 'yield', 'Tensile Strength (MPa) *', 'tensile'], ['Quenching (°C)', 'quench', 'Tempering (°C)', 'temper']];
 
-// PESO: each form tab gets its own sheet, headed like the first one (title bar and client line)
-function pesoTab(ws, name, section) {
+// Each form tab gets its own sheet, headed like the first one (title bar and client line); nc = columns the bars span
+function pesoTab(ws, name, section, nc = 4, title) {
   const first = ws.workbook.worksheets[0];
   const next = ws.workbook.addWorksheet(name);
-  next.columns = first.columns.map(c => ({ width: c.width }));
+  next.columns = ws.columns.map(c => ({ width: c.width }));
   let r = 1;
-  spacer(next, r++, 4, 8);
-  titleRow(next, r++, 4, first.getCell(2, 1).value);
-  noteRow(next, r++, 4, String(first.getCell(3, 1).value).trim());
-  spacer(next, r++, 4, 6);
-  secHeader(next, r++, 4, section);
+  spacer(next, r++, nc, 8);
+  titleRow(next, r++, nc, title || first.getCell(2, 1).value);
+  noteRow(next, r++, nc, String(first.getCell(3, 1).value).trim());
+  spacer(next, r++, nc, 6);
+  secHeader(next, r++, nc, section);
   return { ws: next, r };
 }
 
@@ -2158,4 +2163,43 @@ async function generateExcelPESO(submission) {
   return pesoChecklist(wb, fd);
 }
 
-module.exports = { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO };
+// Last pass on every workbook: Excel does not grow rows to fit wrapped text (least of all merged cells),
+// so make each row tall enough for its longest wrapped cell. Only grows rows, never shrinks them.
+// ponytail: estimates text width from character counts, so very wide characters can still need a manual tweak
+function fitRows(wb) {
+  wb.worksheets.forEach(ws => {
+    const spanTo = {}; // single-row merges: "row:col" of the first cell -> last column
+    Object.values(ws._merges || {}).forEach(m => { const { top, left, bottom, right } = m.model; if (top === bottom) spanTo[`${top}:${left}`] = right; });
+    ws.eachRow(row => {
+      let need = 0;
+      row.eachCell((cell, col) => {
+        if ((cell.isMerged && cell.master !== cell) || !cell.alignment?.wrapText) return;
+        const v = cell.value;
+        const text = v && typeof v === 'object' ? (v.richText ? v.richText.map(t => t.text).join('') : v.text || '') : String(v ?? '');
+        if (!text) return;
+        let width = 0;
+        for (let c = col; c <= (spanTo[`${row.number}:${col}`] || col); c++) width += ws.getColumn(c).width || 9;
+        const size = cell.font?.size || 11;
+        const perLine = Math.max(4, Math.floor((width - 1.5) * (10 / size) * (cell.font?.bold ? 0.9 : 1)));
+        const lines = text.split('\n').reduce((n, para) => {
+          let count = 1, len = 0;
+          para.split(' ').forEach(word => {
+            const w = word.length;
+            if (len && len + 1 + w > perLine) { count++; len = 0; }
+            if (w > perLine) { count += Math.floor(w / perLine); len = w % perLine; } else len += (len ? 1 : 0) + w;
+          });
+          return n + count;
+        }, 0);
+        need = Math.max(need, Math.ceil(lines * size * 1.35 + 5));
+      });
+      if (need > (row.height || 15)) row.height = need;
+    });
+  });
+  return wb;
+}
+
+const fitted = (gen) => async (submission) => fitRows(await gen(submission));
+module.exports = {
+  generateExcel: fitted(generateExcel), generateExcelCRS: fitted(generateExcelCRS), generateExcelISI: fitted(generateExcelISI),
+  generateExcelWPC: fitted(generateExcelWPC), generateExcelISIRenewal: fitted(generateExcelISIRenewal), generateExcelPESO: fitted(generateExcelPESO),
+};
