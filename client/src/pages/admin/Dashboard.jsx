@@ -318,10 +318,8 @@ export default function AdminDashboard() {
   return (
     <div className="min-h-screen bg-surface flex">
       <aside className="w-56 bg-primary shrink-0 flex flex-col py-6 px-3 gap-1">
-        <div className="px-3 mb-6">
-          <div className="bg-white rounded-lg px-3 py-2.5">
-            <img src="/logo.png" alt="Absolute Veritas" className="w-full h-auto" />
-          </div>
+        <div className="px-3 mb-8 mt-1">
+          <img src="/logo-light.png" alt="Absolute Veritas" className="w-full h-auto" />
         </div>
         <div className="text-[10px] font-semibold text-white/40 uppercase tracking-wide px-3 mb-1">Platforms</div>
         {EXTERNAL_PLATFORMS.map(p => (
