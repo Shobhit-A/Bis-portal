@@ -7,6 +7,10 @@ import { Users, FileText, LogOut, Plus, Eye, EyeOff, Download, Trash2, Key, X, L
 import { FORM_TYPES } from '../../lib/constants';
 
 const FORM_TYPE_LABELS = { ISI_RENEWAL: 'ISI Renewal' };
+// Blank copies of each form's Excel export; keys and file names as in server/src/services/excelTemplates.js
+const EXCEL_TEMPLATES = [['FMCS', 'FMCS'], ['ISI', 'ISI'], ['ISI_RENEWAL', 'ISI Renewal'], ['CRS', 'CRS'], ['WPC', 'WPC'],
+  ['PESO_EX', 'PESO Ex Electrical'], ['PESO_GAS', 'PESO Gas Valves & Regulators'], ['PESO_CYLINDERS', 'PESO Gas Cylinder Manufacture'],
+  ['PESO_IMPORT', 'PESO Gas Cylinder Import'], ['PESO_SMPV', 'PESO SMPV Storage Licence']];
 
 // Other Absolute Veritas platforms admin can jump to in one click. Add more entries
 // here as new platforms come online — the sidebar renders this list automatically.
@@ -257,6 +261,21 @@ export default function AdminDashboard() {
     finally { setDownloadingId(null); }
   };
 
+  const [downloadingTemplate, setDownloadingTemplate] = useState(null);
+  const handleDownloadTemplate = async (key, title) => {
+    setDownloadingTemplate(key);
+    try {
+      const res = await api.get(`/admin/excel-templates/${key}`, { responseType: 'blob' });
+      const url = URL.createObjectURL(res.data);
+      const a = document.createElement('a'); a.href = url; a.download = `${title.replace(/[^A-Za-z0-9]+/g, '_')}_Blank_Template.xlsx`; a.click();
+      URL.revokeObjectURL(url);
+    } catch {
+      toast.error('Template download failed');
+    } finally {
+      setDownloadingTemplate(null);
+    }
+  };
+
   const handleDownloadDocs = async (submissionId, username) => {
     setDownloadingDocsId(submissionId);
     try {
@@ -383,6 +402,20 @@ export default function AdminDashboard() {
               <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search client, form or type"
                 className="input pl-9 w-72" />
             </div>
+            <details className="relative">
+              <summary className="btn-secondary flex items-center gap-2 cursor-pointer list-none">
+                <FileText size={15} /> Excel Templates
+              </summary>
+              <div className="absolute right-0 mt-1 w-72 bg-white border border-border rounded-lg shadow-lg z-20 py-1">
+                <div className="px-3 py-1.5 text-[11px] text-gray-400">Blank copy of each form's Excel download</div>
+                {EXCEL_TEMPLATES.map(([key, title]) => (
+                  <button key={key} onClick={() => handleDownloadTemplate(key, title)} disabled={downloadingTemplate === key}
+                    className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left text-gray-700 hover:bg-blue-50 disabled:opacity-60">
+                    {title} {downloadingTemplate === key ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} className="text-gray-400" />}
+                  </button>
+                ))}
+              </div>
+            </details>
             <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2">
               <Plus size={15} /> New Account
             </button>

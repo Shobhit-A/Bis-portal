@@ -1,0 +1,548 @@
+{
+ "PESO_EX": [
+  [
+   "Foreign manufacturer",
+   [
+    [
+     "Manufacturer name, registered address and complete factory address",
+     "M"
+    ],
+    [
+     "Company profile and business registration / incorporation evidence",
+     "M"
+    ],
+    [
+     "Manufacturing technical personnel list with functions and qualifications",
+     "M"
+    ],
+    [
+     "Manufacturing equipment / machinery list",
+     "M"
+    ],
+    [
+     "Quality control and testing instrument list",
+     "M"
+    ],
+    [
+     "ISO 9001 or applicable quality-system certificate; customer references, if available",
+     "S"
+    ],
+    [
+     "OEM authorisation letter addressed to the Chief Controller of Explosives, Nagpur, authorising the Indian entity to apply on its behalf",
+     "M"
+    ],
+    [
+     "Executed service agreement with Indian distributor/service provider, covering commissioning, repairs, spares and after-sales support",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Indian distributor / service provider",
+   [
+    [
+     "Certificate of Incorporation (company), registered partnership / LLP evidence, or GST certificate with PAN (proprietorship)",
+     "M"
+    ],
+    [
+     "Company profile, correspondence address, GST/PAN where applicable and authorised signatory details",
+     "M"
+    ],
+    [
+     "Technical service team list, qualifications, OEM training evidence and service infrastructure",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Test certificates",
+   [
+    [
+     "IECEx route: IECEx Certificate of Conformity",
+     "M"
+    ],
+    [
+     "IECEx route: IECEx Test Report",
+     "M"
+    ],
+    [
+     "IECEx route: Certified Drawing",
+     "M"
+    ],
+    [
+     "EU route: EU Type Examination Certificate, including current schedules and supplements",
+     "M"
+    ],
+    [
+     "EU route: ATEX test report covering the apparatus",
+     "M"
+    ],
+    [
+     "EU route: Certified drawings corresponding to the certificate and test report",
+     "M"
+    ],
+    [
+     "EU route: Valid Production Quality Assurance / Assessment Notification (QAN)",
+     "M"
+    ],
+    [
+     "EU route: EU Declaration of Conformity (DoC), signed by a manufacturer official resident in an EU country",
+     "M"
+    ],
+    [
+     "Indian lab route: Test Certificate from CCE-recognised lab",
+     "M"
+    ],
+    [
+     "Indian lab route: Test Report from CCE-recognised lab",
+     "M"
+    ],
+    [
+     "Indian lab route: Certified Drawing",
+     "M"
+    ],
+    [
+     "Relevant component certificates and supporting test evidence, where applicable",
+     "C"
+    ]
+   ]
+  ],
+  [
+   "Product information and technical review",
+   [
+    [
+     "Product description, intended use, list of models and variants, and which certificate covers each model",
+     "M"
+    ],
+    [
+     "Datasheet / catalogue, electrical ratings and operating principle",
+     "M"
+    ],
+    [
+     "Complete Ex marking, protection concept, gas group, zone, EPL and temperature class",
+     "M"
+    ],
+    [
+     "Ambient temperature range, IP rating, special conditions of use (X) and restrictions, as applicable",
+     "M"
+    ],
+    [
+     "Product photographs, nameplate / marking artwork and installation, operating and maintenance instructions",
+     "M"
+    ],
+    [
+     "List of applicable IEC / EN standards and editions, referenced drawings and revision numbers",
+     "M"
+    ],
+    [
+     "For an assembly: component schedule plus assembly-level conformity evidence covering installed components; check special assembly requirements under SOP Section C",
+     "C"
+    ]
+   ]
+  ],
+  [
+   "PESO application and submission",
+   [
+    [
+     "Application form, signed by authorised signatory with name and designation",
+     "M"
+    ],
+    [
+     "Covering letter, application reference / inward number and document index",
+     "S"
+    ],
+    [
+     "Scrutiny fee at INR 2,000 per certificate, paid when the application is filed on the PESO portal (enter the number of certificates)",
+     "M"
+    ],
+    [
+     "Non-installation declaration or other portal-specific declarations, if requested",
+     "C"
+    ],
+    [
+     "Purchase order / enquiry or intended end-use evidence, if requested",
+     "S"
+    ],
+    [
+     "Previous PESO approval, if this is a change to an approved design or standard",
+     "C"
+    ]
+   ]
+  ]
+ ],
+ "PESO_GAS": [
+  [
+   "Application",
+   [
+    [
+     "Covering letter to the Chief Controller of Explosives",
+     "M"
+    ],
+    [
+     "Schedule III particulars, signed by the authorised person",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Manufacturing",
+   [
+    [
+     "Proforma of records for the tests carried out",
+     "M"
+    ],
+    [
+     "Proforma of the test and inspection certificate issued by the inspecting authority",
+     "M"
+    ],
+    [
+     "ISO or equivalent certificate",
+     "C"
+    ],
+    [
+     "Manufacturing details as a separate file",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Design",
+   [
+    [
+     "Design drawings, signed and stamped by BIS / third-party inspection agency",
+     "M"
+    ],
+    [
+     "Design calculations, endorsed by BIS / third-party inspection agency",
+     "M"
+    ],
+    [
+     "Test and inspection certificate from the inspecting authority (Schedule II)",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Site and company documents",
+   [
+    [
+     "Site plan (structures within 100 m, full address, approach road, landmark)",
+     "M"
+    ],
+    [
+     "Layout plan to scale (plot area, boundaries, manufacturing and testing facilities)",
+     "M"
+    ],
+    [
+     "Land documents: registered sale deed or lease deed in the company name",
+     "M"
+    ],
+    [
+     "Undertaking of legal possession of the land",
+     "M"
+    ],
+    [
+     "Nomination of occupier",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Foreign manufacturer",
+   [
+    [
+     "Agreement between the manufacturer and the Indian importer / distributor",
+     "M"
+    ],
+    [
+     "Proof of track record, 10 years of manufacturing experience and market share",
+     "M"
+    ],
+    [
+     "Product liability insurance certificate",
+     "M"
+    ],
+    [
+     "Photographs of the manufacturing and testing facilities",
+     "M"
+    ],
+    [
+     "Export and domestic supplies made in the last 10 years",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Fee",
+   [
+    [
+     "Fee payment receipt (Bharatkosh / PESO online)",
+     "S"
+    ]
+   ]
+  ]
+ ],
+ "PESO_CYLINDERS": [
+  [
+   "Application",
+   [
+    [
+     "Covering letter to the Chief Controller of Explosives",
+     "M"
+    ],
+    [
+     "Schedule III particulars, signed by the authorised person",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Manufacturing",
+   [
+    [
+     "Proforma of records for the tests carried out",
+     "M"
+    ],
+    [
+     "Proforma of the test and inspection certificate issued by the inspecting authority",
+     "M"
+    ],
+    [
+     "ISO or equivalent certificate",
+     "C"
+    ],
+    [
+     "Manufacturing details as a separate file",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Design",
+   [
+    [
+     "Design drawings, signed and stamped by BIS / third-party inspection agency",
+     "M"
+    ],
+    [
+     "Design calculations, endorsed by BIS / third-party inspection agency",
+     "M"
+    ],
+    [
+     "Test and inspection certificate from the inspecting authority (Schedule II)",
+     "S"
+    ],
+    [
+     "Logo of the user industry",
+     "S"
+    ],
+    [
+     "Cylinder logo",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Site and company documents",
+   [
+    [
+     "Site plan (structures within 100 m, full address, approach road, landmark)",
+     "M"
+    ],
+    [
+     "Layout plan to scale (plot area, boundaries, manufacturing and testing facilities)",
+     "M"
+    ],
+    [
+     "Land documents: registered sale deed or lease deed in the company name",
+     "M"
+    ],
+    [
+     "Undertaking of legal possession of the land",
+     "M"
+    ],
+    [
+     "Nomination of occupier",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Foreign manufacturer",
+   [
+    [
+     "Agreement between the manufacturer and the Indian importer / distributor",
+     "M"
+    ],
+    [
+     "Proof of track record, 10 years of manufacturing experience and market share",
+     "M"
+    ],
+    [
+     "Product liability insurance certificate",
+     "M"
+    ],
+    [
+     "Photographs of the manufacturing and testing facilities",
+     "M"
+    ],
+    [
+     "Export and domestic supplies made in the last 10 years",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Fee",
+   [
+    [
+     "Fee payment receipt (Bharatkosh / PESO online)",
+     "S"
+    ]
+   ]
+  ]
+ ],
+ "PESO_IMPORT": [
+  [
+   "Application",
+   [
+    [
+     "Covering letter explaining the reason for import",
+     "M"
+    ],
+    [
+     "Application in Form B, signed by the applicant",
+     "M"
+    ]
+   ]
+  ],
+  [
+   "Goods to import",
+   [
+    [
+     "PESO approval letter of the foreign manufacturer",
+     "S"
+    ],
+    [
+     "Agreement or MOU with the foreign manufacturer",
+     "S"
+    ],
+    [
+     "DGFT import licence (if your goods need one)",
+     "S"
+    ],
+    [
+     "Environment Ministry NOC (only for ozone-depleting gases)",
+     "S"
+    ],
+    [
+     "Returns of goods imported under earlier licences",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Storage and safety",
+   [
+    [
+     "Storage infrastructure and handling equipment details",
+     "C"
+    ],
+    [
+     "Emergency action plan",
+     "C"
+    ],
+    [
+     "Qualified and trained technical manpower details",
+     "C"
+    ]
+   ]
+  ],
+  [
+   "Fee",
+   [
+    [
+     "Fee payment receipt (Bharatkosh / PESO online)",
+     "S"
+    ]
+   ]
+  ]
+ ],
+ "PESO_SMPV": [
+  [
+   "Application",
+   [
+    [
+     "Covering letter to the Chief Controller of Explosives",
+     "M"
+    ],
+    [
+     "Application in Form AS-1, signed, with name and designation below the signature",
+     "M"
+    ],
+    [
+     "PESO prior approval letter with the approved plans",
+     "C"
+    ]
+   ]
+  ],
+  [
+   "Documents and drawings",
+   [
+    [
+     "Registered lease deed / land allotment letter from a state industrial board or corporation, in the applicant's name",
+     "M"
+    ],
+    [
+     "Layout drawing to scale: licensed area marked, vessel positions, capacities, materials, ground and elevation views, valves, pumps and fire-fighting, with safety distances (rule 22)",
+     "M"
+    ],
+    [
+     "Site plan of the surrounding area within 100 m of all facilities",
+     "M"
+    ],
+    [
+     "Piping and instrumentation diagram of the vessels and systems",
+     "M"
+    ],
+    [
+     "Safety relief valve test certificate (rule 18)",
+     "M"
+    ],
+    [
+     "Certificate of Control (rule 13) or hydro test certificate (rule 19) of every vessel",
+     "M"
+    ],
+    [
+     "Certificate of safety of the premises (rule 33)",
+     "M"
+    ],
+    [
+     "PESO fabrication drawing approval letter of every vessel",
+     "M"
+    ],
+    [
+     "Fabrication drawing, signed by the applicant, fabricator and competent person",
+     "M"
+    ],
+    [
+     "Undertaking signed by the applicant that the premises meet all provisions of the SMPV(U) Rules",
+     "M"
+    ],
+    [
+     "Any other document PESO has asked for",
+     "S"
+    ]
+   ]
+  ],
+  [
+   "Fee",
+   [
+    [
+     "Fee payment receipt (PESO online / NSWS)",
+     "S"
+    ]
+   ]
+  ]
+ ]
+}

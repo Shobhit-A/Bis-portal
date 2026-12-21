@@ -4,6 +4,7 @@ const archiver = require('archiver');
 const { body, validationResult } = require('express-validator');
 const { adminMiddleware } = require('../middleware/authMiddleware');
 const { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO } = require('../services/excelExport');
+const { TEMPLATES, generateTemplate } = require('../services/excelTemplates');
 const { getObjectStream } = require('../services/storage');
 const { sendActivationEmail } = require('../services/emailService');
 const { FORM_TYPES } = require('../constants');
@@ -161,6 +162,21 @@ router.get('/submissions/:id/documents/:docId', async (req, res) => {
   } catch (err) {
     console.error(err);
     res.status(404).json({ error: 'File missing on storage' });
+  }
+});
+
+// GET /api/admin/excel-templates/:key — a blank copy of a form's Excel export (keys in services/excelTemplates.js)
+router.get('/excel-templates/:key', async (req, res) => {
+  try {
+    const wb = await generateTemplate(req.params.key);
+    if (!wb) return res.status(404).json({ error: 'Unknown template' });
+    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+    res.setHeader('Content-Disposition', `attachment; filename="${TEMPLATES[req.params.key].title.replace(/[^A-Za-z0-9]+/g, '_')}_Blank_Template.xlsx"`);
+    await wb.xlsx.write(res);
+    res.end();
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ error: 'Export failed' });
   }
 });
 

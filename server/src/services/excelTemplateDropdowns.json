@@ -1,0 +1,1714 @@
+{
+ "PESO_EX": {
+  "Do you already have a PESO User ID?": {
+   "options": [
+    "Yes",
+    "No, register me as a New Licensee"
+   ]
+  },
+  "Applicant Type": {
+   "options": [
+    "Company",
+    "Partnership Firm",
+    "Individual",
+    "Society",
+    "Government"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Are you a new or existing licensee on NSWS?": {
+   "options": [
+    "New Licensee (fresh application)",
+    "Existing Licensee (renewal / amendment / discrepancy reply)"
+   ]
+  },
+  "Transaction Type": {
+   "options": [
+    "Renewal",
+    "Amendment",
+    "Duplicate"
+   ]
+  },
+  "Which PESO approval is this?": {
+   "options": [
+    "Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas",
+    "Petroleum Rules, 2002 — Storage / transport licences (coming soon)",
+    "Gas Cylinders Rules, 2016 — Valves and regulators",
+    "Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators",
+    "Gas Cylinders Rules, 2016 — Manufacture of cylinders",
+    "SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)",
+    "Explosives Rules, 2008 — Explosives (coming soon)",
+    "Ammonium Nitrate Rules, 2012 (coming soon)",
+    "Calcium Carbide Rules, 1987 (coming soon)"
+   ]
+  },
+  "Product Type": {
+   "options": [
+    "Camera / CCTV",
+    "Motor",
+    "Light fitting",
+    "Junction box",
+    "Control station / panel",
+    "Sensor / transmitter",
+    "Other"
+   ]
+  },
+  "This application is for": {
+   "options": [
+    "New approval",
+    "Change in approved design or standard"
+   ]
+  },
+  "Plot / Survey / Door No": {
+   "options": [
+    "Gut No",
+    "Khasra No",
+    "Khata No",
+    "Plot No",
+    "Survey No"
+   ]
+  },
+  "Manufacturer Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Where is the equipment made?": {
+   "options": [
+    "Outside India (imported)",
+    "Made in India"
+   ]
+  },
+  "Approval Type": {
+   "options": [
+    "Individual Item Approval",
+    "Assembled Equipment Approval"
+   ]
+  },
+  "Types of Safety Protection": {
+   "options": [
+    "Flame Proof",
+    "Increased Safety",
+    "Others (heat tracers)",
+    "Intrinsically Safe",
+    "Encapsulated",
+    "Non Sparking",
+    "Oil Immersed",
+    "Optical Radiation",
+    "Pressurised",
+    "Sand Filled",
+    "Special Protection",
+    "Others"
+   ],
+   "multi": true
+  },
+  "Zones": {
+   "options": [
+    "Zone 0",
+    "Zone 1",
+    "Zone 2"
+   ],
+   "multi": true
+  },
+  "Gas Group": {
+   "options": [
+    "General",
+    "IIA",
+    "IIB",
+    "IIC",
+    "IIA/IIB",
+    "IIB + H2",
+    "I (Mining)"
+   ]
+  },
+  "Temperature Class": {
+   "options": [
+    "T1",
+    "T2",
+    "T3",
+    "T4",
+    "T5",
+    "T6"
+   ]
+  },
+  "Which certificate route?": {
+   "options": [
+    "Set A — IECEx",
+    "Set B — EU Type Examination (EU-based manufacturers only)",
+    "Set C — Indian test lab recognised by CCE"
+   ]
+  }
+ },
+ "PESO_GAS": {
+  "Do you already have a PESO User ID?": {
+   "options": [
+    "Yes",
+    "No, register me as a New Licensee"
+   ]
+  },
+  "Applicant Type": {
+   "options": [
+    "Company",
+    "Partnership Firm",
+    "Individual",
+    "Society",
+    "Government"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Are you a new or existing licensee on NSWS?": {
+   "options": [
+    "New Licensee (fresh application)",
+    "Existing Licensee (renewal / amendment / discrepancy reply)"
+   ]
+  },
+  "Transaction Type": {
+   "options": [
+    "Renewal",
+    "Amendment",
+    "Duplicate"
+   ]
+  },
+  "Which PESO approval is this?": {
+   "options": [
+    "Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas",
+    "Petroleum Rules, 2002 — Storage / transport licences (coming soon)",
+    "Gas Cylinders Rules, 2016 — Valves and regulators",
+    "Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators",
+    "Gas Cylinders Rules, 2016 — Manufacture of cylinders",
+    "SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)",
+    "Explosives Rules, 2008 — Explosives (coming soon)",
+    "Ammonium Nitrate Rules, 2012 (coming soon)",
+    "Calcium Carbide Rules, 1987 (coming soon)"
+   ]
+  },
+  "Product": {
+   "options": [
+    "Valve",
+    "Regulator"
+   ]
+  },
+  "Does the valve connect directly to a gas cylinder?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "This application is for": {
+   "options": [
+    "New manufacturing unit",
+    "New design",
+    "Change in approved design",
+    "Revalidation"
+   ]
+  },
+  "Manufacturer Type": {
+   "options": [
+    "Indian",
+    "Foreign"
+   ]
+  },
+  "Plot / Survey / Door No": {
+   "options": [
+    "Gut No",
+    "Khasra No",
+    "Khata No",
+    "Plot No",
+    "Survey No"
+   ]
+  },
+  "Manufacturer Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Have you manufactured any pressure vessel, cylinder, container or valve before?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Is the manufacturing unit ISO (or equivalent) certified?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Business Type": {
+   "options": [
+    "Company",
+    "Partnership firm",
+    "Other"
+   ]
+  },
+  "How was the existing approval issued?": {
+   "options": [
+    "Online, through PESO's system",
+    "Manually, on paper"
+   ]
+  }
+ },
+ "PESO_CYLINDERS": {
+  "Do you already have a PESO User ID?": {
+   "options": [
+    "Yes",
+    "No, register me as a New Licensee"
+   ]
+  },
+  "Applicant Type": {
+   "options": [
+    "Company",
+    "Partnership Firm",
+    "Individual",
+    "Society",
+    "Government"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Are you a new or existing licensee on NSWS?": {
+   "options": [
+    "New Licensee (fresh application)",
+    "Existing Licensee (renewal / amendment / discrepancy reply)"
+   ]
+  },
+  "Transaction Type": {
+   "options": [
+    "Renewal",
+    "Amendment",
+    "Duplicate"
+   ]
+  },
+  "Which PESO approval is this?": {
+   "options": [
+    "Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas",
+    "Petroleum Rules, 2002 — Storage / transport licences (coming soon)",
+    "Gas Cylinders Rules, 2016 — Valves and regulators",
+    "Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators",
+    "Gas Cylinders Rules, 2016 — Manufacture of cylinders",
+    "SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)",
+    "Explosives Rules, 2008 — Explosives (coming soon)",
+    "Ammonium Nitrate Rules, 2012 (coming soon)",
+    "Calcium Carbide Rules, 1987 (coming soon)"
+   ]
+  },
+  "This application is for": {
+   "options": [
+    "New manufacturing unit",
+    "New design",
+    "Change in approved design",
+    "Revalidation"
+   ]
+  },
+  "Manufacturer Type": {
+   "options": [
+    "Indian",
+    "Foreign"
+   ]
+  },
+  "Plot / Survey / Door No": {
+   "options": [
+    "Gut No",
+    "Khasra No",
+    "Khata No",
+    "Plot No",
+    "Survey No"
+   ]
+  },
+  "Manufacturer Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Have you manufactured any pressure vessel, cylinder, container or valve before?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Is the manufacturing unit ISO (or equivalent) certified?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Cylinder Type": {
+   "options": [
+    "Seamless",
+    "Welded (other than LPG)",
+    "LPG",
+    "Composite",
+    "Cryogenic",
+    "Dissolved acetylene",
+    "Other"
+   ]
+  },
+  "Who inspects the cylinders?": {
+   "options": [
+    "BIS marking scheme",
+    "Third-party inspection agency"
+   ]
+  },
+  "Business Type": {
+   "options": [
+    "Company",
+    "Partnership firm",
+    "Other"
+   ]
+  }
+ },
+ "PESO_IMPORT": {
+  "Do you already have a PESO User ID?": {
+   "options": [
+    "Yes",
+    "No, register me as a New Licensee"
+   ]
+  },
+  "Applicant Type": {
+   "options": [
+    "Company",
+    "Partnership Firm",
+    "Individual",
+    "Society",
+    "Government"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Are you a new or existing licensee on NSWS?": {
+   "options": [
+    "New Licensee (fresh application)",
+    "Existing Licensee (renewal / amendment / discrepancy reply)"
+   ]
+  },
+  "Transaction Type": {
+   "options": [
+    "Renewal",
+    "Amendment",
+    "Duplicate"
+   ]
+  },
+  "Which PESO approval is this?": {
+   "options": [
+    "Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas",
+    "Petroleum Rules, 2002 — Storage / transport licences (coming soon)",
+    "Gas Cylinders Rules, 2016 — Valves and regulators",
+    "Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators",
+    "Gas Cylinders Rules, 2016 — Manufacture of cylinders",
+    "SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)",
+    "Explosives Rules, 2008 — Explosives (coming soon)",
+    "Ammonium Nitrate Rules, 2012 (coming soon)",
+    "Calcium Carbide Rules, 1987 (coming soon)"
+   ]
+  },
+  "What will you import?": {
+   "options": [
+    "Filled gas cylinders",
+    "Empty gas cylinders",
+    "Valves",
+    "LPG regulators"
+   ]
+  },
+  "This application is for": {
+   "options": [
+    "New licence",
+    "Amendment of an existing licence"
+   ]
+  },
+  "Import By": {
+   "options": [
+    "Sea",
+    "Air",
+    "Land"
+   ]
+  },
+  "Country of Origin": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Plot / Survey / Door No": {
+   "options": [
+    "Gut No",
+    "Khasra No",
+    "Khata No",
+    "Plot No",
+    "Survey No"
+   ]
+  },
+  "Manufacturer Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Are you the manufacturer's Indian distributor on PESO's record?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Do you have a PESO storage licence?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  }
+ },
+ "PESO_SMPV": {
+  "Do you already have a PESO User ID?": {
+   "options": [
+    "Yes",
+    "No, register me as a New Licensee"
+   ]
+  },
+  "Applicant Type": {
+   "options": [
+    "Company",
+    "Partnership Firm",
+    "Individual",
+    "Society",
+    "Government"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Are you a new or existing licensee on NSWS?": {
+   "options": [
+    "New Licensee (fresh application)",
+    "Existing Licensee (renewal / amendment / discrepancy reply)"
+   ]
+  },
+  "Transaction Type": {
+   "options": [
+    "Renewal",
+    "Amendment",
+    "Duplicate"
+   ]
+  },
+  "Which PESO approval is this?": {
+   "options": [
+    "Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas",
+    "Petroleum Rules, 2002 — Storage / transport licences (coming soon)",
+    "Gas Cylinders Rules, 2016 — Valves and regulators",
+    "Gas Cylinders Rules, 2016 — Licence to import cylinders, valves and LPG regulators",
+    "Gas Cylinders Rules, 2016 — Manufacture of cylinders",
+    "SMPV(U) Rules, 2016 — Licence to store gas in pressure vessels (LS-1A / LS-1B)",
+    "Explosives Rules, 2008 — Explosives (coming soon)",
+    "Ammonium Nitrate Rules, 2012 (coming soon)",
+    "Calcium Carbide Rules, 1987 (coming soon)"
+   ]
+  },
+  "What will the gas be stored for?": {
+   "options": [
+    "Storage of compressed gas for own use (LS-1A)",
+    "Storage of compressed gas for filling gas cylinders (LS-1A)",
+    "Generation of compressed gas and filling in tankers, cylinders or own use (LS-1A)",
+    "Storage of LPG for filling cylinders (LPG bottling plant) (LS-1A)",
+    "Storage and dispensing of Auto LPG (Auto LPG station) (LS-1B)",
+    "Storage of LNG for dispensing as LNG / LCNG automotive fuel (LS-1C)"
+   ]
+  },
+  "This application is for": {
+   "options": [
+    "Prior approval of plans (new premises, before construction)",
+    "Grant of licence (after prior approval and construction)",
+    "Renewal of licence",
+    "Prior approval for changes to licensed premises",
+    "Amendment of licence (after approved changes are made)",
+    "Transfer of licence to a new owner"
+   ]
+  },
+  "Status of Applicant": {
+   "options": [
+    "Company",
+    "Partnership firm",
+    "Proprietorship / Individual",
+    "Society"
+   ]
+  },
+  "Plot / Survey / Door No": {
+   "options": [
+    "Gut No",
+    "Khasra No",
+    "Khata No",
+    "Plot No",
+    "Survey No"
+   ]
+  }
+ },
+ "FMCS": {
+  "Name": {
+   "options": [
+    "Mr",
+    "Mrs",
+    "Ms",
+    "Dr",
+    "Prof"
+   ]
+  },
+  "Nationality": {
+   "options": [
+    "Indian",
+    "Others"
+   ]
+  },
+  "ID Card Type": {
+   "options": [
+    "Passport",
+    "PAN Card",
+    "Driving Licence"
+   ]
+  },
+  "Hint Question": {
+   "options": [
+    "In what city were your father born?",
+    "In what city were your mother born?",
+    "What is the name of the hospital you born?",
+    "What is your pet's name?",
+    "What was your childhood nickname?",
+    "Who is your favorite author?",
+    "Who was your childhood hero?"
+   ]
+  },
+  "Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Address Proof Document Type": {
+   "options": [
+    "Business Licence",
+    "Any Other"
+   ]
+  },
+  "Sector": {
+   "options": [
+    "Private",
+    "Public"
+   ]
+  },
+  "Scale": {
+   "options": [
+    "Large",
+    "Medium",
+    "Small",
+    "Micro"
+   ]
+  },
+  "Proof of Establishment of Firm Document Type": {
+   "options": [
+    "Certificate of Incorporation",
+    "Business Licence",
+    "Partnership Deed",
+    "Proprietorship Declaration",
+    "GST Registration Certificate",
+    "Udyam Registration Certificate",
+    "Trade Licence"
+   ]
+  },
+  "Correspondence Address Communication": {
+   "options": [
+    "Office Address",
+    "Factory Address"
+   ]
+  },
+  "Do you outsource any part of manufacturing process?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Maintenance of Hygienic Conditions?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Do you have in house facility for complete testing of product as per Indian Standard": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "B) For Raw Material (Used in Finished Product Sample Lot) — If Indian Standard requires raw material conformity": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Any Statutory Permissions required for the product category?": {
+   "options": [
+    "Yes",
+    "No",
+    "NA"
+   ]
+  },
+  "Does the firm intend to provide any other information?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Does the firm intend to submit any other request for consideration?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Weekly Off?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  }
+ },
+ "ISI": {
+  "Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "Address Proof Document Type": {
+   "options": [
+    "GST Registration Certificate",
+    "Business Licence",
+    "Any Other"
+   ]
+  },
+  "Nature of Firm": {
+   "options": [
+    "Proprietorship",
+    "Partnership",
+    "Pvt Ltd",
+    "Public Ltd",
+    "LLP",
+    "Others"
+   ]
+  },
+  "Scale": {
+   "options": [
+    "Micro",
+    "Small",
+    "Medium",
+    "Large"
+   ]
+  },
+  "Sector": {
+   "options": [
+    "Private",
+    "Public"
+   ]
+  },
+  "Women Entrepreneur": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Startup": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Proof of Establishment of Firm": {
+   "options": [
+    "Certificate of Incorporation",
+    "Business Licence",
+    "Partnership Deed",
+    "Proprietorship Declaration",
+    "GST Registration Certificate",
+    "Udyam Registration Certificate",
+    "Trade Licence",
+    "Others"
+   ]
+  },
+  "Is Factory Address same as Office Address?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "SEZ (Special Economic Zone)?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Do you know the Indian Standard applicable to your product?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Do you accept the Scheme of Inspection & Testing (SIT) specified by BIS w.r.t. frequency of testing and inspection?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Correspondence Address Communication": {
+   "options": [
+    "Office Address",
+    "Factory Address"
+   ]
+  },
+  "Do you outsource any part of manufacturing process?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Maintenance of Hygienic Conditions?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Do you have in house facility for complete testing of product as per Indian Standard": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "B) For Raw Material (Used in Finished Product Sample Lot) — If Indian Standard requires raw material conformity": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Any Statutory Permissions required for the product category?": {
+   "options": [
+    "Yes",
+    "No",
+    "NA"
+   ]
+  },
+  "Does the firm intend to provide any other information?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Does the firm intend to submit any other request for consideration?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Weekly Off?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  }
+ },
+ "ISI_RENEWAL": {
+  "Status": {
+   "options": [
+    "Active",
+    "Due for Renewal",
+    "Expired",
+    "Suspended"
+   ]
+  },
+  "Select Renewal Period": {
+   "options": [
+    "1 Year",
+    "2 Years",
+    "3 Years",
+    "4 Years",
+    "5 Years"
+   ]
+  },
+  "Payment Mode": {
+   "options": [
+    "Individual / Retail Banking",
+    "Corporate Netbanking"
+   ]
+  }
+ },
+ "CRS": {
+  "Country": {
+   "options": [
+    "India",
+    "Afghanistan",
+    "Argentina",
+    "Australia",
+    "Austria",
+    "Bahrain",
+    "Bangladesh",
+    "Belgium",
+    "Brazil",
+    "Canada",
+    "Chile",
+    "China",
+    "Czech Republic",
+    "Denmark",
+    "Egypt",
+    "Finland",
+    "France",
+    "Germany",
+    "Greece",
+    "Hong Kong",
+    "Hungary",
+    "Indonesia",
+    "Iran",
+    "Iraq",
+    "Ireland",
+    "Israel",
+    "Italy",
+    "Japan",
+    "Kenya",
+    "Kuwait",
+    "Malaysia",
+    "Mexico",
+    "Myanmar",
+    "Nepal",
+    "Netherlands",
+    "New Zealand",
+    "Nigeria",
+    "Norway",
+    "Oman",
+    "Pakistan",
+    "Philippines",
+    "Poland",
+    "Portugal",
+    "Qatar",
+    "Romania",
+    "Russia",
+    "Saudi Arabia",
+    "Singapore",
+    "Slovakia",
+    "Slovenia",
+    "South Africa",
+    "South Korea",
+    "Spain",
+    "Sri Lanka",
+    "Sweden",
+    "Switzerland",
+    "Taiwan",
+    "Thailand",
+    "Turkey",
+    "UAE",
+    "Ukraine",
+    "United Kingdom",
+    "USA",
+    "Vietnam"
+   ]
+  },
+  "State/Province": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  },
+  "Correspondence Address": {
+   "options": [
+    "Office",
+    "Manufacturing Unit"
+   ]
+  },
+  "Enter Product Details": {
+   "options": [
+    "Product Category Wise",
+    "Indian Standard Wise"
+   ]
+  },
+  "Product Category": {
+   "options": [
+    "AMPLIFIERS WITH INPUT POWER 2000W AND ABOVE",
+    "AUTOMATIC DATA PROCESSING MACHINE",
+    "ELECTRONIC CLOCKS WITH MAINS POWER",
+    "ELECTRONIC GAMES (VIDEO)",
+    "ELECTRONIC MUSICAL SYSTEMS WITH INPUT POWER 200W AND ABOVE",
+    "LAPTOP/NOTEBOOK/TABLET",
+    "MICROWAVE OVENS",
+    "OPTICAL DISC PLAYERS WITH BUILT IN AMPLIFIERS OF INPUT POWER 200W AND ABOVE",
+    "PLASMA/LCD/LED TELEVISIONS OF SCREEN SIZE 32\" AND ABOVE",
+    "PRINTERS, PLOTTERS",
+    "SCANNERS",
+    "SET TOP BOX",
+    "TELEPHONE ANSWERING MACHINES",
+    "VISUAL DISPLAY UNITS, VIDEOS MONITORS OF SCREEN SIZE 32\" AND ABOVE",
+    "WIRELESS KEYBOARDS",
+    "CASH REGISTERS",
+    "COPYING MACHINES/DUPLICATORS",
+    "PASSPORT READER",
+    "POINT OF SALE TERMINALS",
+    "MAIL PROCESSING MACHINES/POSTAGE MACHINES/FRANKING MACHINES",
+    "POWER BANKS FOR USE IN PORTABLE APPLICATIONS",
+    "SMART CARD READER",
+    "MOBILE PHONES",
+    "SELF-BALLASTED LED LAMPS FOR GENERAL LIGHTING SERVICES",
+    "DC OR AC SUPPLIED ELECTRONIC CONTROLGEAR FOR LED MODULES",
+    "POWER ADAPTORS FOR AUDIO, VIDEO & SIMILAR ELECTRONIC APPARATUS",
+    "POWER ADAPTORS FOR IT EQUIPMENTS",
+    "FIXED GENERAL PURPOSE LED LUMINAIRES",
+    "UPS/INVERTORS OF RATING <= 5KVA",
+    "SEALED SECONDARY CELLS/BATTERIES (NICKEL SYSTEMS) FOR PORTABLE APPLICATIONS",
+    "SEALED SECONDARY CELLS/BATTERIES (LITHIUM SYSTEMS) FOR PORTABLE APPLICATIONS",
+    "INDIAN LANGUAGE SUPPORT FOR MOBILE PHONE HANDSETS",
+    "Recessed LED Luminaries",
+    "LED Luminaires for Road and Street lighting",
+    "LED Flood Lights",
+    "LED Hand lamps",
+    "LED Lighting Chains",
+    "LED Luminaires for Emergency Lighting",
+    "UPS/Inverters of rating <= 10kVA",
+    "Plasma/LCD/LED Television of screen size up-to 32\"",
+    "Visual Display Units",
+    "CCTV Cameras/CCTV Recorders",
+    "Adapters for household and similar electrical appliances",
+    "USB driven Barcode readers, barcode scanners, Iris scanners, Optical fingerprint scanners",
+    "Smart watches",
+    "Crystalline Silicon Terrestrial Photovoltaic (PV) modules (Si wafer based)",
+    "Thin-Film Terrestrial Photovoltaic (PV) Modules (a-Si, CiGs and CdTe)",
+    "Power converters for use in photovoltaic power system",
+    "Utility-Interconnected Photovoltaic inverters",
+    "Storage battery",
+    "Independent LED Modules for General Lighting",
+    "Lighting Chain (Rope Lights)",
+    "Keyboard",
+    "Induction Stove",
+    "Automatic Teller Cash dispensing machines",
+    "Standalone Hard Disk Drives",
+    "Wireless Headphone and Earphone",
+    "USB Type External Solid-State Storage Devices (above 256 GB capacity)",
+    "Electronic Musical System with input power below 200 Watts",
+    "Standalone Switch Mode Power Supplies (SMPS) with output voltage 48V (max)",
+    "Television other than Plasma/LCD/LED TVs",
+    "Rice Cooker",
+    "Wireless Microphone",
+    "Digital Camera",
+    "Video Camera",
+    "Webcam (Finished Product)",
+    "Smart Speakers (with and without Display)",
+    "Dimmers for LED products",
+    "Bluetooth Speakers",
+    "Ortho Phosphoric Acid",
+    "Polyphosphoric Acid",
+    "Trimethyl Phosphite Technical Grade",
+    "Television Sets",
+    "Extended Reality Products (Augmented Reality, Virtual Reality, Mixed Reality etc.)"
+   ]
+  },
+  "Govt. Issued Documents": {
+   "options": [
+    "PAN Card",
+    "Aadhaar Card",
+    "Passport",
+    "Voter ID",
+    "Driving License"
+   ]
+  },
+  "State": {
+   "options": [
+    "Andhra Pradesh",
+    "Arunachal Pradesh",
+    "Assam",
+    "Bihar",
+    "Chhattisgarh",
+    "Goa",
+    "Gujarat",
+    "Haryana",
+    "Himachal Pradesh",
+    "Jharkhand",
+    "Karnataka",
+    "Kerala",
+    "Madhya Pradesh",
+    "Maharashtra",
+    "Manipur",
+    "Meghalaya",
+    "Mizoram",
+    "Nagaland",
+    "Odisha",
+    "Punjab",
+    "Rajasthan",
+    "Sikkim",
+    "Tamil Nadu",
+    "Telangana",
+    "Tripura",
+    "Uttar Pradesh",
+    "Uttarakhand",
+    "West Bengal",
+    "Andaman and Nicobar Islands",
+    "Chandigarh",
+    "Dadra and Nagar Haveli and Daman and Diu",
+    "Delhi",
+    "Jammu and Kashmir",
+    "Ladakh",
+    "Lakshadweep",
+    "Puducherry"
+   ]
+  }
+ },
+ "WPC": {}
+}

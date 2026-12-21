@@ -78,8 +78,11 @@ function infoRow(ws, row, ncol, text, h = 18) {
 }
 
 // label (right-aligned, DCE9F5) + value (white) — 4-col sheet
+// A wrapped label needs a taller row: Excel does not resize these rows when the file opens
+const fitLabel = (ws, col, text, h) => Math.max(h, 15 * Math.ceil(String(text ?? '').length / Math.max(8, (ws.getColumn(col).width || 30) - 4)) + 4);
+
 function lv2(ws, row, lbl1, val1, lbl2, val2, h = 20) {
-  ws.getRow(row).height = h;
+  ws.getRow(row).height = Math.max(fitLabel(ws, 1, lbl1, h), lbl2 ? fitLabel(ws, 3, lbl2, h) : h);
   setCell(ws, row, 1, lbl1, { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', align: 'right', size: 10, wrap: true });
   setCell(ws, row, 2, val1, { bold: false, fg: 'FF000000', bg: 'FFFFFFFF', align: 'left', size: 10 });
   if (lbl2) {
@@ -93,7 +96,7 @@ function lv2(ws, row, lbl1, val1, lbl2, val2, h = 20) {
 
 // label full width, value B-D merged — 4-col sheet
 function lv1(ws, row, label, value, ncol = 4, h = 20) {
-  ws.getRow(row).height = h;
+  ws.getRow(row).height = fitLabel(ws, 1, label, h);
   setCell(ws, row, 1, label, { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', align: 'right', size: 10, wrap: true });
   mergeSet(ws, row, 2, row, ncol, value ?? '', { bold: false, fg: 'FF000000', bg: 'FFFFFFFF', align: 'left', size: 10 });
 }
@@ -141,7 +144,11 @@ function drawTable(ws, startRow, headers, dataRows, colCount) {
   return startRow + 1 + rows.length;
 }
 
+// Documents we send the client a format for (covering letter, application form, OEM authorisation)
+const FORMAT_PROVIDED = ['application_covering_letter', 'application_signed_form', 'agent_authorisation_letter'];
 function getDoc(documents, fieldKey) {
+  // Blank templates (services/excelTemplates.js) mark every upload row
+  if (documents?.template) return FORMAT_PROVIDED.includes(fieldKey) ? '⬆ Upload document (format will be provided to you)' : '⬆ Upload document';
   // A slot can hold several files: fieldKey, then fieldKey__2, fieldKey__3 … (client MultiFileUpload)
   return (documents || []).filter(d => d.fieldKey === fieldKey || d.fieldKey.startsWith(`${fieldKey}__`)).map(d => d.fileName).join(', ');
 }
@@ -300,7 +307,7 @@ function addManufacturingSheet(wb, mfg, docs, clientInfo) {
     { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
   mergeSet(ws, r, 4, r, NC, mfg.outsourcing || '', { bg: 'FFFFFFFF', size: 10 });
   r++;
-  if (mfg.outsourcing === 'Yes') {
+  if (docs?.template || mfg.outsourcing === 'Yes') {
     const outsourceDoc = getDoc(docs, 'manufacturing_outsource_doc');
     ws.getRow(r).height = 20;
     mergeSet(ws, r, 1, r, 3, 'Outsourcing Agreement Document', { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
@@ -312,7 +319,7 @@ function addManufacturingSheet(wb, mfg, docs, clientInfo) {
     { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
   mergeSet(ws, r, 4, r, NC, mfg.hygiene || '', { bg: 'FFFFFFFF', size: 10 });
   r++;
-  if (mfg.hygiene === 'Yes') {
+  if (docs?.template || mfg.hygiene === 'Yes') {
     const hygieneDoc = getDoc(docs, 'manufacturing_hygiene_doc');
     ws.getRow(r).height = 20;
     mergeSet(ws, r, 1, r, 3, 'Hygiene Supporting Document', { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
@@ -435,7 +442,7 @@ function addTestingSheet(wb, testing, docs, clientInfo) {
     { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
   mergeSet(ws, r, 4, r, NC, testing.inHouseTesting || '', { bg: 'FFFFFFFF', size: 10 });
   r++;
-  if (testing.inHouseTesting === 'No') {
+  if (docs?.template || testing.inHouseTesting === 'No') {
     const consentDoc = getDoc(docs, 'testing_consent_letter');
     ws.getRow(r).height = 20;
     mergeSet(ws, r, 1, r, 3, 'Upload Consent Letter', { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', size: 10, wrap: true });
@@ -904,7 +911,7 @@ async function generateExcelISI(submission) {
     secHeader(ws, r++, 4, '4.  Indian Standard & Scheme of Inspection');
     spacer(ws, r++, 4, 6);
     lv1(ws, r++, 'Knows Applicable Indian Standard? *', standard.knowsStandard || '');
-    if (standard.knowsStandard === 'Yes') {
+    if (docs?.template || standard.knowsStandard === 'Yes') {
       lv1(ws, r++, 'Indian Standard *', standard.indianStandard || '');
     }
     lv1(ws, r++, 'Accepts Scheme of Inspection & Testing (SIT)? *', standard.acceptsSIT || '');
@@ -1459,8 +1466,8 @@ async function generateExcelISIRenewal(submission) {
     lv1(ws, r++, label, v === 'yes' ? 'Yes' : v === 'no' ? 'No' : '', NC);
     const doc = SC_CHANGE_DOCS[key];
     if (doc) lv1(ws, r++, `  ↳ ${doc[1]}`, getDoc(docs, doc[0]), NC);
-    if (key === 'weeklyOffChange' && v === 'yes') lv1(ws, r++, '  ↳ Updated Weekly Off Day(s)', selfCompliance.weeklyOffDays, NC);
-    if (key === 'installedCapacityChange' && v === 'yes') lv1(ws, r++, '  ↳ New Installed Capacity', selfCompliance.newInstalledCapacity, NC);
+    if (key === 'weeklyOffChange' && (docs?.template || v === 'yes')) lv1(ws, r++, '  ↳ Updated Weekly Off Day(s)', selfCompliance.weeklyOffDays, NC);
+    if (key === 'installedCapacityChange' && (docs?.template || v === 'yes')) lv1(ws, r++, '  ↳ New Installed Capacity', selfCompliance.newInstalledCapacity, NC);
   });
   spacer(ws, r++, NC, 6);
 
@@ -1586,6 +1593,56 @@ const PESO_CYLINDER_ROWS = [
 ];
 const PESO_CYLINDER_RANGES = [['Yield Strength (MPa) *', 'yield', 'Tensile Strength (MPa) *', 'tensile'], ['Quenching (°C)', 'quench', 'Tempering (°C)', 'temper']];
 
+// PESO: each form tab gets its own sheet, headed like the first one (title bar and client line)
+function pesoTab(ws, name, section) {
+  const first = ws.workbook.worksheets[0];
+  const next = ws.workbook.addWorksheet(name);
+  next.columns = first.columns.map(c => ({ width: c.width }));
+  let r = 1;
+  spacer(next, r++, 4, 8);
+  titleRow(next, r++, 4, first.getCell(2, 1).value);
+  noteRow(next, r++, 4, String(first.getCell(3, 1).value).trim());
+  spacer(next, r++, 4, 6);
+  secHeader(next, r++, 4, section);
+  return { ws: next, r };
+}
+
+// PESO "Document Checklist" sheet, first like the form's first tab. Rows are the ones the client's checklist tab showed
+// (saved as formData.checklistRows); Remark has the same Yes / No / Not applicable dropdown, filled with the client's answers.
+function pesoChecklist(wb, fd) {
+  const groups = fd.checklistRows;
+  if (!Array.isArray(groups) || !groups.length) return wb;
+  const first = wb.worksheets[0];
+  const ws = wb.addWorksheet('Document Checklist');
+  ws.orderNo = -1;
+  ws.columns = [{ width: 7 }, { width: 80 }, { width: 8 }, { width: 18 }];
+  let r = 1;
+  spacer(ws, r++, 4, 8);
+  titleRow(ws, r++, 4, first.getCell(2, 1).value);
+  noteRow(ws, r++, 4, String(first.getCell(3, 1).value).trim());
+  noteRow(ws, r++, 4, 'M = Mandatory   |   C = Conditional   |   S = Supporting.   Remark: pick Yes (ready), No (not ready yet) or Not applicable.');
+  spacer(ws, r++, 4, 6);
+  const remarks = fd.checklist || {};
+  groups.forEach(([title, rows], g) => {
+    const letter = String.fromCharCode(65 + g);
+    secHeader(ws, r++, 4, `${letter}. ${String(title).toUpperCase()}`);
+    ['No.', 'Document', 'Type', 'Remark'].forEach((h, c) => setCell(ws, r, c + 1, h, { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', align: 'center', size: 10 }));
+    ws.getRow(r++).height = 18;
+    rows.forEach(([label, code], i) => {
+      ws.getRow(r).height = Math.max(20, 15 * Math.ceil(String(label).length / 85) + 4);
+      setCell(ws, r, 1, `${letter}${i + 1}`, { align: 'center', size: 10 });
+      setCell(ws, r, 2, label, { align: 'left', size: 10, wrap: true });
+      setCell(ws, r, 3, code || '', { align: 'center', size: 10, bold: true });
+      setCell(ws, r, 4, remarks[label] || '', { align: 'center', size: 10 });
+      ws.getCell(r, 4).dataValidation = { type: 'list', allowBlank: true, formulae: ['"Yes,No,Not applicable"'],
+        showErrorMessage: true, errorTitle: 'Remark', error: 'Pick Yes, No or Not applicable' };
+      r++;
+    });
+    spacer(ws, r++, 4, 6);
+  });
+  return wb;
+}
+
 // Everything after Step 2 for the Gas Cylinders categories (valves, regulators and cylinders)
 function pesoGasSections(ws, r, fd, docs) {
   const app = fd.application || {};
@@ -1599,20 +1656,27 @@ function pesoGasSections(ws, r, fd, docs) {
   const isCylinder = app.category === 'gas_cylinder_units';
   const product = isCylinder ? 'Cylinder' : app.gasProduct;
   const fullDetails = !isReval || ((product === 'Regulator' || (isCylinder && !isForeign)) && app.approvalIssued === 'Manually, on paper');
+  // Blank template: show the rows of every answer
+  const T = !!docs?.template;
   const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
   // Excel does not grow merged rows to fit, so size long answers here
   const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
 
-  secHeader(ws, r++, 4, 'Application & Product');
+  ({ ws, r } = pesoTab(ws, 'Application Form', 'Application & Product'));
   lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', { Valve: 'Approval for Fabrication of Valve', Regulator: 'Application for Approval of Regulator', Cylinder: 'Manufacture of Cylinders' }[product] || '');
-  if (isCylinder || product === 'Regulator') lv2(ws, r++, 'PESO Form No', isCylinder ? 'FORM FPS' : 'FORM REG', 'Existing approval issued', isReval ? app.approvalIssued || '' : '');
-  if (product === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
+  if (T && !isCylinder) {
+    lv2(ws, r++, 'PESO Form No', 'FORM FV (valve) / FORM REG (regulator)', 'Existing approval issued', '');
+    lv1(ws, r++, 'Connects directly to cylinder *', '');
+  } else {
+    if (isCylinder || product === 'Regulator') lv2(ws, r++, 'PESO Form No', isCylinder ? 'FORM FPS' : 'FORM REG', 'Existing approval issued', isReval ? app.approvalIssued || '' : '');
+    if (product === 'Valve') lv2(ws, r++, 'PESO Form No', 'FORM FV', 'Connects directly to cylinder *', app.directValve || '');
+  }
   lv2(ws, r++, 'Product *', product || '', 'Application Type *', app.gasType || '');
-  if (app.gasType && app.gasType !== 'New manufacturing unit') {
+  if (T || (app.gasType && app.gasType !== 'New manufacturing unit')) {
     lv2(ws, r++, 'Previous Approval No *', app.previousApprovalNo || '', 'Previous Approval Date', app.previousApprovalDate || '');
     doc('Previous Approval *', 'application_previous_approval');
   }
-  if (app.gasType === 'Change in approved design') long('Change Details *', app.changeDetails);
+  if (T || app.gasType === 'Change in approved design') long('Change Details *', app.changeDetails);
   r = pesoPartyRows(ws, r, app);
   lv2(ws, r++, 'Nearest Police Station *', app.nearestPolice || '', 'Nearest Railway Station *', app.nearestRailway || '');
   lv1(ws, r++, 'Nearest Port', app.nearestPort || '');
@@ -1626,8 +1690,8 @@ function pesoGasSections(ws, r, fd, docs) {
   }
   spacer(ws, r++, 4, 6);
 
-  if (isReval) {
-    secHeader(ws, r++, 4, 'Revalidation (Rule 55)');
+  if (T || isReval) {
+    ({ ws, r } = pesoTab(ws, 'Renewal of Approval', 'Revalidation (Rule 55)'));
     lv2(ws, r++, 'Approval Expiry Date *', reval.expiry || '', 'Extension Required (years) *', reval.years || '');
     doc('Revalidation Request *', 'revalidation_request');
     doc('Manufacturing Report / Testing Records *', 'revalidation_production');
@@ -1636,9 +1700,9 @@ function pesoGasSections(ws, r, fd, docs) {
     spacer(ws, r++, 4, 6);
   }
   if (fullDetails) {
-    secHeader(ws, r++, 4, 'Manufacturing (Schedule III)');
+    ({ ws, r } = pesoTab(ws, 'Factory & Staff', 'Manufacturing (Schedule III)'));
     lv2(ws, r++, 'Manufactured before? *', mfg.madeBefore || '', 'Manufacturing since', mfg.madeBefore === 'Yes' ? mfg.madeSince || '' : '');
-    if (mfg.madeBefore === 'Yes') {
+    if (T || mfg.madeBefore === 'Yes') {
       long('Made for whom, approx. numbers *', mfg.madeFor);
       long('Products manufactured *', mfg.madeDetails);
     }
@@ -1652,11 +1716,11 @@ function pesoGasSections(ws, r, fd, docs) {
     doc('Manufacturing Details (separate file)', 'manufacturing_details');
     doc('Proforma of Test Records *', 'manufacturing_test_proforma');
     doc('Proforma of Inspection Certificate *', 'manufacturing_certificate_proforma');
-    const iso = isCylinder && !isForeign ? 'Yes' : mfg.isoCertified;
-    lv2(ws, r++, 'ISO Certified *', iso || '', 'ISO Certificate', iso === 'Yes' ? getDoc(docs, 'manufacturing_iso') : '');
+    const iso = !T && isCylinder && !isForeign ? 'Yes' : mfg.isoCertified;
+    lv2(ws, r++, 'ISO Certified *', iso || '', 'ISO Certificate', T || iso === 'Yes' ? getDoc(docs, 'manufacturing_iso') : '');
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Design');
+    ({ ws, r } = pesoTab(ws, 'Product Design & Drawings', 'Design'));
     if (isCylinder) {
       const range = (c, key) => [c[`${key}Min`], c[`${key}Max`]].filter(Boolean).join(' to ');
       (design.cylinders || []).filter(c => Object.values(c).some(Boolean)).forEach((c, n) => {
@@ -1668,8 +1732,8 @@ function pesoGasSections(ws, r, fd, docs) {
       });
       const bis = design.inspection === 'BIS marking scheme';
       lv1(ws, r++, 'Inspection *', design.inspection || '');
-      if (bis) lv2(ws, r++, 'BIS License No *', design.bisLicenceNo || '', 'BIS Name *', design.bisName || '');
-      else lv1(ws, r++, 'Third-Party Agency *', design.agency || '');
+      if (T || bis) lv2(ws, r++, 'BIS License No *', design.bisLicenceNo || '', 'BIS Name *', design.bisName || '');
+      if (T || !bis) lv1(ws, r++, 'Third-Party Agency *', design.agency || '');
       doc('Logo of User Industry (optional)', 'design_user_logo');
       doc('Cylinder Logo (optional)', 'design_cylinder_logo');
     } else (design.items || []).filter(i => i.model).forEach((i, n) => long(`Design ${n + 1}: ${i.model}`,
@@ -1685,7 +1749,7 @@ function pesoGasSections(ws, r, fd, docs) {
     doc('Test & Inspection Certificate (if issued)', 'design_test_certificate');
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Site & Company Documents');
+    ({ ws, r } = pesoTab(ws, 'Site & Company Documents', 'Site & Company Documents'));
     lv2(ws, r++, 'Business Type *', site.firmType || '', 'Occupier Name *', site.occupierName || '');
     doc('Site Plan *', 'sitedocs_site_plan');
     doc('Layout Plan *', 'sitedocs_layout_plan');
@@ -1693,14 +1757,14 @@ function pesoGasSections(ws, r, fd, docs) {
     doc('Undertaking of Possession *', 'sitedocs_possession');
     doc('Nomination of Occupier *', 'sitedocs_occupier');
     doc('Incorporation / Partnership Deed / Other *', 'sitedocs_constitution');
-    if (product === 'Regulator' && !isForeign) {
+    if ((T && !isCylinder) || (product === 'Regulator' && !isForeign)) {
       doc('PAN Card *', 'sitedocs_pan');
       doc('GST Registration *', 'sitedocs_gst');
     }
     spacer(ws, r++, 4, 6);
 
-    if (isForeign) {
-      secHeader(ws, r++, 4, 'Foreign Manufacturer');
+    if (T || isForeign) {
+      ({ ws, r } = pesoTab(ws, 'Foreign Manufacturer', 'Foreign Manufacturer'));
       lv1(ws, r++, 'Indian Importer *', foreign.importerName || '');
       long('Importer Address *', foreign.importerAddress);
       lv2(ws, r++, 'Importer Email *', foreign.importerEmail || '', 'Importer Phone *', foreign.importerPhone || '');
@@ -1714,7 +1778,7 @@ function pesoGasSections(ws, r, fd, docs) {
     }
   }
 
-  secHeader(ws, r++, 4, 'Fee');
+  ({ ws, r } = pesoTab(ws, 'Fee & Final Submission', 'Fee'));
   const rate = app.origin ? (PESO_GAS_FEES[app.gasType] || [])[isForeign ? 1 : 0] : 0;
   // Regulators: new unit fee plus the new-design fee per drawing; keep in step with gasFee in gas.js
   const drawings = product === 'Regulator' && !isForeign && app.gasType === 'New manufacturing unit' ? Math.max(1, (design.items || []).filter(i => Object.values(i).some(Boolean)).length) : 0;
@@ -1742,14 +1806,15 @@ function pesoImportSections(ws, r, fd, docs) {
   const store = fd.importstore || {};
   const filled = app.importProduct === 'Filled gas cylinders';
   const cylinder = /cylinders$/.test(app.importProduct || '');
+  const T = !!docs?.template; // blank template: show the rows of every answer
   const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
   // Excel does not grow merged rows to fit, so size long answers here
   const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
 
-  secHeader(ws, r++, 4, 'Application (Form B)');
+  ({ ws, r } = pesoTab(ws, 'Application Form', 'Application (Form B)'));
   lv2(ws, r++, 'PESO Rules', 'Gas Cylinders Rules 2016', 'PESO Purpose', 'Licence to Import Gas Cylinders, Valves and LPG regulators by Sea');
   lv2(ws, r++, 'Goods *', app.importProduct || '', 'Application Type *', { new: 'New licence', amendment: 'Amendment' }[app.importType] || '');
-  if (app.importType === 'amendment') {
+  if (T || app.importType === 'amendment') {
     lv2(ws, r++, 'Existing Licence No *', app.existingLicenceNo || '', 'Fee Paid for Existing Licence *', app.feePaid ? `₹${app.feePaid}` : '');
     long('Change Details *', app.changeDetails);
     doc('Existing Form D Licence *', 'application_existing_licence');
@@ -1763,10 +1828,10 @@ function pesoImportSections(ws, r, fd, docs) {
   lv2(ws, r++, "Applicant's Age *", app.applicantAge || '', "Applicant's Calling *", app.applicantCalling || '');
   doc('Covering Letter *', 'application_covering_letter');
   doc('Signed Form B *', 'application_signed_form');
-  if (['Air', 'Land'].includes(app.transport)) doc('Air / Land Import Permission', 'application_transport_permission');
+  if (T || ['Air', 'Land'].includes(app.transport)) doc('Air / Land Import Permission', 'application_transport_permission');
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Goods to Import');
+  ({ ws, r } = pesoTab(ws, 'Goods to Import', 'Goods to Import'));
   lv2(ws, r++, 'Manufactured By *', goods.manufacturerName || '', 'Manufacturer Country *', goods.manufacturerCountry || '');
   long('Manufacturer Address *', goods.manufacturerAddress);
   lv2(ws, r++, filled ? 'PESO Approval No' : 'PESO Approval No *', goods.approvalNo || '', 'Approval Valid Until', goods.approvalExpiry || '');
@@ -1780,11 +1845,12 @@ function pesoImportSections(ws, r, fd, docs) {
   const qty = items.reduce((n, i) => n + wholeNumber(i.quantity), 0);
   lv1(ws, r++, 'Total Quantity', qty || '');
   doc('Test & Inspection Certificates *', 'importgoods_test_certificates');
-  if (filled) {
+  if (T || filled) {
     doc("Filler's Certificate *", 'importgoods_filler_certificate');
     doc('MSDS *', 'importgoods_msds');
     doc('Agreement to Return Cylinders *', 'importgoods_return_agreement');
-  } else doc('Product Liability Insurance *', 'importgoods_pli');
+  }
+  if (T || !filled) doc('Product Liability Insurance *', 'importgoods_pli');
   doc('Manufacturer PESO Approval Letter', 'importgoods_manufacturer_approval');
   doc('Agreement / MOU with Manufacturer', 'importgoods_distributor_agreement');
   doc('DGFT Import Licence', 'importgoods_dgft');
@@ -1792,11 +1858,11 @@ function pesoImportSections(ws, r, fd, docs) {
   doc('Returns under Earlier Licences', 'importgoods_past_returns');
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Storage & Safety');
+  ({ ws, r } = pesoTab(ws, 'Storage & Safety', 'Storage & Safety'));
   long('Proposed to be Stored At *', store.storageAddress);
-  if (filled) {
+  if (T || filled) {
     lv1(ws, r++, 'Has Storage Licence? *', store.hasLicence || '');
-    if (store.hasLicence === 'Yes') {
+    if (T || store.hasLicence === 'Yes') {
       lv2(ws, r++, 'Storage Licence No *', store.licenceNo || '', 'Licence Date *', store.licenceDate || '');
       lv2(ws, r++, 'Valid Until *', store.licenceExpiry || '', 'Capacity *', store.licenceCapacity || '');
       doc('Storage Licence *', 'importstore_licence');
@@ -1808,7 +1874,7 @@ function pesoImportSections(ws, r, fd, docs) {
   doc(`Technical Manpower${star}`, 'importstore_manpower');
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Fee');
+  ({ ws, r } = pesoTab(ws, 'Fee & Final Submission', 'Fee'));
   const fee = pesoImportFee(app, qty);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
   doc('Fee Payment Receipt', 'importfee_receipt');
@@ -1852,32 +1918,46 @@ function smpvFee(fd, now = new Date()) {
   return quarters === 1 ? yearFee * (years + 1) : yearFee * years + yearFee * quarters;
 }
 
+// Every SMPV document for the blank template (which ones apply depends on answers); keys as DOC_RULES/COMPANY in client smpv.js
+const SMPV_TEMPLATE_DOCS = [
+  ['Certificate of Incorporation (company)', 'smpvdocs_incorporation'], ['Registered Partnership Deed (partnership firm)', 'smpvdocs_partnership'],
+  ['GST Certificate (partnership / proprietorship)', 'smpvdocs_gst'], ['PAN Card (proprietorship / individual)', 'smpvdocs_pan'],
+  ['Society Registration Certificate (society)', 'smpvdocs_society'], ['Lease Deed / Land Allotment Letter', 'smpvdocs_land'],
+  ['Layout Drawing to Scale', 'smpvdocs_layout'], ['Site Plan (100 m; 500 m for a major installation)', 'smpvdocs_site_plan'],
+  ['Piping & Instrumentation Diagram', 'smpvdocs_pid'], ['HAZOP Study & Risk Analysis (major installation)', 'smpvdocs_hazop'],
+  ['District Authority NOC (flammable / toxic / corrosive gases)', 'smpvdocs_noc'], ['Safety Relief Valve Test Certificate', 'smpvdocs_srv'],
+  ['Certificate of Control / Hydro Test Certificate of Every Vessel', 'smpvdocs_coc'], ['Certificate of Safety of the Premises', 'smpvdocs_safety'],
+  ['PESO Fabrication Drawing Approval of Every Vessel', 'smpvdocs_fab_approval'], ['Signed Fabrication Drawing', 'smpvdocs_fab_drawing'],
+  ['Undertaking: Premises Meet the SMPV(U) Rules', 'smpvdocs_undertaking'], ['Auto LPG / LNG Supplier Agreement (dispensing station)', 'smpvdocs_supply'],
+  ['Marketing Rights (dispensing station)', 'smpvdocs_marketing'], ['Credit Rating Certificate (Auto LPG)', 'smpvdocs_rating'],
+];
 function pesoSmpvSections(ws, r, fd, docs) {
   const app = fd.application || {};
   const store = fd.smpvstore || {};
   const fee = fd.smpvfee || {};
   const t = app.smpvType;
   const [purpose, form] = SMPV_PURPOSES[app.smpvPurpose] || ['', ''];
+  const T = !!docs?.template; // blank template: show the rows of every answer
   const doc = (label, key) => lv1(ws, r++, label, getDoc(docs, key));
   const long = (label, value) => lv1(ws, r++, label, value || '', 4, Math.min(400, Math.max(28, 14 * String(value || '').split('\n').reduce((n, line) => n + Math.ceil(line.length / 95 || 1), 0))));
 
-  secHeader(ws, r++, 4, 'Application (Form AS-1)');
+  ({ ws, r } = pesoTab(ws, 'Application Form', 'Application (Form AS-1)'));
   lv2(ws, r++, 'PESO Rules', 'SMPV (U) Rules 2016', 'Licence Form', form);
   lv1(ws, r++, 'Purpose *', purpose);
   lv2(ws, r++, 'Application Type *', SMPV_TYPES[t] || '', 'Status of Applicant *', app.smpvStatus || '');
-  if (t === 'grant') {
+  if (T || t === 'grant') {
     lv2(ws, r++, 'Prior Approval No *', app.priorApprovalNo || '', 'Prior Approval Date *', app.priorApprovalDate || '');
     doc('Prior Approval Letter & Approved Plans *', 'application_prior_approval');
   }
-  if (t && !['prior', 'grant'].includes(t)) {
+  if (T || (t && !['prior', 'grant'].includes(t))) {
     lv2(ws, r++, 'Licence No *', app.licenceNo || '', 'Licence Valid Until *', app.licenceExpiry || '');
     doc('Original Licence & Approved Plans *', 'application_licence');
   }
-  if (t === 'transfer') {
+  if (T || t === 'transfer') {
     lv1(ws, r++, 'Present Licensee *', app.transferFrom || '');
     doc('Consent Letter of Present Licensee *', 'application_consent');
   }
-  if (t === 'prior_amendment' || t === 'amendment') long('Changes to the Premises *', app.changeDetails);
+  if (T || t === 'prior_amendment' || t === 'amendment') long('Changes to the Premises *', app.changeDetails);
   r = pesoPartyRows(ws, r, app);
   lv2(ws, r++, 'Premises: Plot / Survey / Khasra / Gat *', app.premisesPlot || '', 'Premises: Town / Village *', app.premisesVillage || '');
   lv2(ws, r++, 'Premises: Tahsil / Taluka *', app.premisesTaluka || '', 'Premises: Police Station *', app.premisesPolice || '');
@@ -1889,7 +1969,7 @@ function pesoSmpvSections(ws, r, fd, docs) {
   doc('Signed Form AS-1 *', 'application_signed_form');
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Gases & Vessels');
+  ({ ws, r } = pesoTab(ws, 'Gases & Storage Tanks', 'Gases & Vessels'));
   const filled = (list) => (list || []).filter(i => Object.values(i).some(Boolean));
   filled(store.gases).forEach((g, n) => lv1(ws, r++, `Gas ${n + 1}: ${g.gas || ''}`,
     [g.nature, g.quantity && `${g.quantity} MT${t === 'prior' || t === 'grant' ? ' to be stored' : ' after this application'}`, g.existing && `${g.existing} MT stored now`].filter(Boolean).join(' | ')));
@@ -1900,13 +1980,14 @@ function pesoSmpvSections(ws, r, fd, docs) {
   lv1(ws, r++, 'Total Water Capacity', litres ? `${litres.toLocaleString('en-IN')} litres` : '');
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Documents & Drawings');
+  ({ ws, r } = pesoTab(ws, 'Documents & Drawings', 'Documents & Drawings'));
   const prefix = 'smpvdocs_';
-  docs.filter(d => d.fieldKey.startsWith(prefix) && !d.fieldKey.includes('__')).forEach(d => lv1(ws, r++, d.fieldLabel, getDoc(docs, d.fieldKey)));
+  if (T) SMPV_TEMPLATE_DOCS.forEach(([label, key]) => doc(label, key));
+  else docs.filter(d => d.fieldKey.startsWith(prefix) && !d.fieldKey.includes('__')).forEach(d => lv1(ws, r++, d.fieldLabel, getDoc(docs, d.fieldKey)));
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Fee');
-  if (t === 'grant' || t === 'renewal') lv1(ws, r++, 'Licence Period (years) *', fee.years || '');
+  ({ ws, r } = pesoTab(ws, 'Fee & Final Submission', 'Fee'));
+  if (T || t === 'grant' || t === 'renewal') lv1(ws, r++, 'Licence Period (years) *', fee.years || '');
   const amount = smpvFee(fd);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', amount ? `₹${amount.toLocaleString('en-IN')}` : '');
   doc('Fee Payment Receipt', 'smpvfee_receipt');
@@ -1924,9 +2005,11 @@ async function generateExcelPESO(submission) {
   const agent = fd.agent || {};
   const tech = fd.technical || {};
   const imported = app.origin !== 'indian';
+  // Blank template (admin "Excel Templates"): also show the rows that normally depend on an answer
+  const T = !!submission.template;
 
-  const ws = wb.addWorksheet('PESO Application');
-  ws.columns = [{ width: 34 }, { width: 40 }, { width: 28 }, { width: 40 }];
+  let ws = wb.addWorksheet('PESO Account Creation');
+  ws.columns = [{ width: 40 }, { width: 40 }, { width: 32 }, { width: 40 }];
   let r = 1;
   spacer(ws, r++, 4, 8);
   const isCylinder = app.category === 'gas_cylinder_units';
@@ -1940,11 +2023,11 @@ async function generateExcelPESO(submission) {
   const reg = fd.registration || {};
   const REG_RULES = { petroleum: 'Petroleum Rules 2002', gas_cylinders: 'Gas Cylinders Rules 2016', smpv: 'SMPV (U) Rules 2016', petroleum_gc_smpv: 'Petroleum / Gas Cylinders / SMPV (U)', calcium_carbide: 'Calcium Carbide Rule 1987' };
   secHeader(ws, r++, 4, 'Step 1 — PESO User ID');
-  if (reg.hasPesoId === 'yes') {
+  if (T || reg.hasPesoId === 'yes') {
     lv1(ws, r++, 'Existing PESO User ID *', reg.pesoUserId || '');
     lv1(ws, r++, 'Previous PESO Certificate *', getDoc(docs, 'registration_previous_certificate'));
   }
-  else if (reg.hasPesoId === 'no') {
+  if (T || reg.hasPesoId === 'no') {
     lv2(ws, r++, 'Select', 'New Licensee', 'Applicant Type *', [reg.applicantType, reg.companyCategory].filter(Boolean).join(' — '));
     lv1(ws, r++, 'Name of Licensee (as printed / required on Licence) *', `${reg.namePrefix || 'M/s'} ${reg.licenseeName || ''}`);
     lv2(ws, r++, 'Address Correspondence Line 1 *', reg.address1 || '', 'Address Correspondence Line 2', reg.address2 || '');
@@ -1959,39 +2042,40 @@ async function generateExcelPESO(submission) {
     const rules = reg.rules || (RULE_FOR_CATEGORY[app.category] ? { [RULE_FOR_CATEGORY[app.category]]: true } : {});
     lv1(ws, r++, 'Application Under Rule *', Object.keys(REG_RULES).filter(k => rules[k]).map(k => REG_RULES[k]).join(', '));
     lv1(ws, r++, 'New User ID *', reg.userId || '');
-  } else lv1(ws, r++, 'Status', 'Not filled');
+  }
+  if (!T && !['yes', 'no'].includes(reg.hasPesoId)) lv1(ws, r++, 'Status', 'Not filled');
   spacer(ws, r++, 4, 6);
 
   secHeader(ws, r++, 4, 'Step 2 — NSWS Application');
   lv2(ws, r++, 'Please select *', reg.nswsType === 'existing' ? 'Existing Licensee' : reg.nswsType === 'new' ? 'New Licensee' : '', 'PAN of the Licensee', reg.pan || '');
-  if (reg.nswsType === 'existing') lv2(ws, r++, 'PESO DOCKEY *', reg.pesoDockey || '', 'Transaction Type *', reg.transactionType || '');
+  if (T || reg.nswsType === 'existing') lv2(ws, r++, 'PESO DOCKEY *', reg.pesoDockey || '', 'Transaction Type *', reg.transactionType || '');
   spacer(ws, r++, 4, 6);
 
   if (isGas) {
     pesoGasSections(ws, r, fd, docs);
-    return wb;
+    return pesoChecklist(wb, fd);
   }
   if (isImport) {
     pesoImportSections(ws, r, fd, docs);
-    return wb;
+    return pesoChecklist(wb, fd);
   }
   if (isSmpv) {
     pesoSmpvSections(ws, r, fd, docs);
-    return wb;
+    return pesoChecklist(wb, fd);
   }
 
   const TYPES = { new: 'New approval', amendment: 'Change in approved design or standard', revalidation: 'Revalidation' };
   const renewal = ['amendment', 'revalidation'].includes(app.applicationType);
-  secHeader(ws, r++, 4, 'Application & Product');
+  ({ ws, r } = pesoTab(ws, 'Application Form', 'Application & Product'));
   const CATS = { ex_electrical: 'Petroleum Rules, 2002 — Ex electrical equipment for hazardous areas' };
   lv1(ws, r++, 'PESO Category *', CATS[app.category] || '');
   lv1(ws, r++, 'Product Type *', app.productType === 'Other' ? app.productTypeOther || 'Other' : app.productType || '');
   lv1(ws, r++, 'Application Type *', TYPES[app.applicationType] || '');
-  if (renewal) {
+  if (T || renewal) {
     lv1(ws, r++, 'Previous PESO Approval *', getDoc(docs, 'application_previous_approval'));
     lv1(ws, r++, 'Change Details *', app.changeDetails || '', 4, 40);
   }
-  if (app.category === 'ex_electrical' && app.applicationType === 'new') {
+  if (app.category === 'ex_electrical' && (T || app.applicationType === 'new')) {
     lv2(ws, r++, 'PESO Rules', 'Petroleum Rules 2002', 'PESO Purpose', 'Approval for Flame Proof Equipment');
     lv2(ws, r++, 'PESO Form No', 'Flame Proof Equipment', 'PESO Subject', 'Prior Approval');
   }
@@ -2011,7 +2095,7 @@ async function generateExcelPESO(submission) {
 
   const eq = fd.equipment || {};
   const ticked = (o) => Object.keys(o || {}).filter(k => o[k]).join(', ');
-  secHeader(ws, r++, 4, 'Equipment Details');
+  ({ ws, r } = pesoTab(ws, 'Equipment Details', 'Equipment Details'));
   lv1(ws, r++, 'Approval Type *', { individual: 'Individual Item Approval', assembled: 'Assembled Equipment Approval' }[eq.approvalType] || '');
   lv1(ws, r++, 'Types of Safety Protection *', ticked(eq.protections));
   lv2(ws, r++, 'Zones *', ticked(eq.zones), 'Gas Group *', eq.gasGroup || '');
@@ -2030,16 +2114,19 @@ async function generateExcelPESO(submission) {
   });
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Certificates');
+  ({ ws, r } = pesoTab(ws, 'Test Certificates', 'Certificates'));
   const set = PESO_CERT_SETS[cert.set];
   lv1(ws, r++, 'Certificate Set *', set ? set[0] : '');
-  (set ? set[1] : []).forEach(([key, label]) => lv1(ws, r++, `  ↳ ${label}`, getDoc(docs, key)));
-  lv1(ws, r++, 'Covers complete equipment & all electrical components', cert.coversWholeCamera ? 'Yes' : 'No');
+  (T ? Object.values(PESO_CERT_SETS) : set ? [set] : []).forEach(([setLabel, items]) => {
+    if (T) lv1(ws, r++, setLabel, '');
+    items.forEach(([key, label]) => lv1(ws, r++, `  ↳ ${label}`, getDoc(docs, key)));
+  });
+  lv1(ws, r++, 'Covers complete equipment & all electrical components', cert.coversWholeCamera ? 'Yes' : T ? '' : 'No');
   lv1(ws, r++, 'Component Certificates (if applicable)', getDoc(docs, 'certificates_components'));
   lv1(ws, r++, 'Assembly Evidence (if applicable)', getDoc(docs, 'certificates_assembly'));
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Indian Agent / Service Provider');
+  ({ ws, r } = pesoTab(ws, 'Indian Agent & Service Provider', 'Indian Agent / Service Provider'));
   if (!imported) lv1(ws, r++, 'Not applicable', 'Made in India');
   else {
     lv1(ws, r++, 'Agent Name *', agent.agentName || '');
@@ -2054,7 +2141,7 @@ async function generateExcelPESO(submission) {
   }
   spacer(ws, r++, 4, 6);
 
-  secHeader(ws, r++, 4, 'Technical & Fee');
+  ({ ws, r } = pesoTab(ws, 'Technical Documents & Fee', 'Technical & Fee'));
   const count = parseInt(tech.certificateCount) || 0;
   lv1(ws, r++, 'Manufacturing Technical Personnel List', getDoc(docs, 'technical_manpower'));
   lv1(ws, r++, 'Manufacturing Equipment / Machinery List', getDoc(docs, 'technical_equipment_list'));
@@ -2068,7 +2155,7 @@ async function generateExcelPESO(submission) {
   lv1(ws, r++, 'PO / End-Use Evidence (if requested)', getDoc(docs, 'technical_end_use'));
   lv1(ws, r++, 'Portal Declarations (if requested)', getDoc(docs, 'technical_declarations'));
 
-  return wb;
+  return pesoChecklist(wb, fd);
 }
 
 module.exports = { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO };

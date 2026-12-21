@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Field, MultiFileUpload } from '../../../components/FormField';
 import { CategorySelect } from './ApplicationDetails';
@@ -35,6 +36,12 @@ DocumentChecklist.isComplete = (formData) => (formData.application?.category ? [
 // Rows come from the category and answers on the other tabs. The client marks each one in Remark (saved under formData.checklist, keyed by document).
 export default function DocumentChecklist({ formData, updateSection, isSubmitted, getDocForField, docsFor, onDocUploaded, onDocRemoved }) {
   const here = useLocation().pathname.replace(/\/$/, '');
+  // The rows shown here are saved as formData.checklistRows ([group, [[label, code], …]]) so the admin Excel can list them
+  const shown = useRef(null);
+  shown.current = null;
+  useEffect(() => {
+    if (!isSubmitted && shown.current && JSON.stringify(shown.current) !== JSON.stringify(formData.checklistRows)) updateSection('checklistRows', shown.current);
+  });
   if (!formData.application?.category) {
     return (
       <div className="card">
@@ -163,6 +170,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   const isEx = !isGas && !isImport && !isSmpv;
   const groups = isGas ? gasGroups() : isImport ? importGroups() : isSmpv ? smpvGroups() : exGroups();
   const allRows = groups.flatMap(([, rows]) => rows);
+  shown.current = groups.map(([title, rows]) => [title, rows.map(r => [r.label, r.code])]);
   const remarks = { ...formData.checklist };
   for (const [now, was] of Object.entries(RENAMED)) if (!remarks[now] && remarks[was]) remarks[now] = remarks[was];
   const marked = allRows.filter(r => remarks[r.label]).length;
