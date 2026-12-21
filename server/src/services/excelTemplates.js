@@ -81,6 +81,67 @@ const TEMPLATES = {
     application: { category: 'smpv' }, smpvstore: { gases: [{ gas: '[Gas]' }], vessels: [{ vesselNo: '[Vessel No]' }] } } },
 };
 
+// "Which category?" guide, first sheet of the PESO and CRS templates. Copied from the forms (Dec 2026):
+// PESO's "Not sure which one? See examples" box and CRS's QCO product list. ponytail: a static copy, like the lists above.
+const GUIDES = require('./excelTemplateGuides.json');
+const PESO_CATEGORY = { PESO_EX: 'ex_electrical', PESO_GAS: 'gas_cylinders', PESO_CYLINDERS: 'gas_cylinder_units', PESO_IMPORT: 'gas_import', PESO_SMPV: 'smpv' };
+const BORDER = { style: 'thin', color: { argb: 'FFD0D7E2' } };
+function addGuide(wb, key) {
+  const peso = PESO_CATEGORY[key];
+  if (!peso && key !== 'CRS') return;
+  const ws = wb.addWorksheet('Which Category', { views: [{ showGridLines: false }] });
+  ws.orderNo = -2; // first sheet: read before filling in
+  const cols = peso ? [34, 52, 46, 26] : [6, 60, 44, 18];
+  ws.columns = cols.map(width => ({ width }));
+  const n = cols.length;
+  const put = (r, c, value, style = {}) => {
+    const cell = ws.getCell(r, c);
+    cell.value = value;
+    cell.font = { name: 'Calibri', size: style.size || 10, bold: !!style.bold, color: { argb: style.fg || 'FF000000' } };
+    cell.alignment = { vertical: 'middle', horizontal: style.align || 'left', wrapText: true };
+    if (style.bg) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: style.bg } };
+    cell.border = { top: BORDER, left: BORDER, bottom: BORDER, right: BORDER };
+  };
+  const band = (r, text, style, height) => { ws.mergeCells(r, 1, r, n); put(r, 1, text, style); ws.getRow(r).height = height; };
+  // rough row height for wrapped text: lines of the longest cell x 14pt
+  const fit = (r, texts) => { ws.getRow(r).height = Math.max(20, 14 * Math.max(...texts.map((t, i) => Math.ceil(String(t).length / (cols[i] - 3)))) + 6); };
+  let r = 1;
+  if (peso) {
+    const mine = GUIDES.peso.find(g => g.key === peso);
+    band(r++, 'WHICH PESO CATEGORY IS YOUR PRODUCT?', { bold: true, size: 14, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }, 32);
+    band(r++, `This template is for: ${mine.name}. Check your product is in the "Products" column of that row. If it fits another row, ask us for that template instead.`,
+      { fg: 'FF8B0000', bg: 'FFFFF3CD' }, 34);
+    r++;
+    ['Category (PESO rules)', 'Products it covers', 'What the approval is for', 'Blank template to use'].forEach((h, i) => put(r, i + 1, h, { bold: true, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }));
+    ws.getRow(r++).height = 22;
+    GUIDES.peso.forEach(g => {
+      const tpl = Object.keys(PESO_CATEGORY).find(k => PESO_CATEGORY[k] === g.key);
+      const here = g.key === peso;
+      const row = [g.name, g.products, g.usedFor, TEMPLATES[tpl].title + (here ? '  ✔ this template' : '')];
+      row.forEach((v, i) => put(r, i + 1, v, { bold: i === 0 || (here && i === 3), fg: i === 0 ? 'FF1A3C5E' : 'FF000000', bg: here ? 'FFE2F0D9' : 'FFFFFFFF' }));
+      fit(r++, row);
+    });
+    r++;
+    band(r++, 'How to decide: 1) Ex equipment works in hazardous areas with flammable gas (motors, lights, cameras, panels). 2) A valve or regulator that fits on a gas cylinder → Valves and regulators. '
+      + '3) Making the cylinders themselves → Manufacture of cylinders. 4) Bringing cylinders, valves or LPG regulators made abroad into India → Licence to import. '
+      + '5) Storing gas at your site in a fixed tank → SMPV storage licence.', { bg: 'FFEEF2F7' }, 62);
+  } else {
+    band(r++, 'CRS — WHICH PRODUCT CATEGORY AND INDIAN STANDARD?', { bold: true, size: 14, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }, 32);
+    band(r++, 'Find your product in this list (BIS Quality Control Order list). The "Product Category" you pick in the form is the product name here, and the Indian Standard must be one of '
+      + 'the standards on the same row. Where two standards are listed, use the one your test report is made to. Not in the list? Your product may not need CRS — ask us before filling in.',
+      { fg: 'FF8B0000', bg: 'FFFFF3CD' }, 48);
+    r++;
+    ['No.', 'Product (Product Category in the form)', 'Indian Standard(s) — pick one', 'Covered since (QCO)'].forEach((h, i) => put(r, i + 1, h, { bold: true, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }));
+    ws.getRow(r++).height = 22;
+    GUIDES.crs.forEach((p, i) => {
+      const row = [i + 1, p.product, p.standards.join('\n'), p.qcoDate];
+      row.forEach((v, c) => put(r, c + 1, v, { align: c === 0 ? 'center' : 'left', bg: i % 2 ? 'FFF5F7FA' : 'FFFFFFFF' }));
+      ws.getRow(r).height = Math.max(20, 14 * Math.max(p.standards.reduce((n, st) => n + Math.ceil(st.length / 40), 0), Math.ceil(p.product.length / 56)) + 6);
+      r++;
+    });
+  }
+}
+
 async function generateTemplate(key) {
   const t = TEMPLATES[key];
   if (!t) return null;
@@ -88,6 +149,7 @@ async function generateTemplate(key) {
     createdAt: new Date(), updatedAt: new Date(), user: { username: '—', name: '', email: '' },
     formData: { ...t.formData, checklistRows: CHECKLISTS[key] }, documents: Object.assign([], { template: true }) });
   wb.unmatchedDropdowns = addDropdowns(wb, key);
+  addGuide(wb, key);
   return wb;
 }
 

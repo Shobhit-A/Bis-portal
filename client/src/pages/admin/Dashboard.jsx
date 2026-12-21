@@ -8,9 +8,13 @@ import { FORM_TYPES } from '../../lib/constants';
 
 const FORM_TYPE_LABELS = { ISI_RENEWAL: 'ISI Renewal' };
 // Blank copies of each form's Excel export; keys and file names as in server/src/services/excelTemplates.js
+// [key, title, example products] — the PESO examples follow CATEGORY_HELP in portal/peso/ApplicationDetails.jsx
 const EXCEL_TEMPLATES = [['FMCS', 'FMCS'], ['ISI', 'ISI'], ['ISI_RENEWAL', 'ISI Renewal'], ['CRS', 'CRS'], ['WPC', 'WPC'],
-  ['PESO_EX', 'PESO Ex Electrical'], ['PESO_GAS', 'PESO Gas Valves & Regulators'], ['PESO_CYLINDERS', 'PESO Gas Cylinder Manufacture'],
-  ['PESO_IMPORT', 'PESO Gas Cylinder Import'], ['PESO_SMPV', 'PESO SMPV Storage Licence']];
+  ['PESO_EX', 'PESO Ex Electrical', 'Flameproof cameras / CCTV, motors, lights, junction boxes, panels, sensors'],
+  ['PESO_GAS', 'PESO Gas Valves & Regulators', 'Cylinder valves, gas and LPG regulators'],
+  ['PESO_CYLINDERS', 'PESO Gas Cylinder Manufacture', 'Making LPG, CNG, oxygen, CO₂ and other gas cylinders'],
+  ['PESO_IMPORT', 'PESO Gas Cylinder Import', 'Importing cylinders, valves or LPG regulators made abroad'],
+  ['PESO_SMPV', 'PESO SMPV Storage Licence', 'Storing gas at your site in fixed tanks']];
 
 // Other Absolute Veritas platforms admin can jump to in one click. Add more entries
 // here as new platforms come online — the sidebar renders this list automatically.
@@ -406,12 +410,13 @@ export default function AdminDashboard() {
               <summary className="btn-secondary flex items-center gap-2 cursor-pointer list-none">
                 <FileText size={15} /> Excel Templates
               </summary>
-              <div className="absolute right-0 mt-1 w-72 bg-white border border-border rounded-lg shadow-lg z-20 py-1">
+              <div className="absolute right-0 mt-1 w-80 bg-white border border-border rounded-lg shadow-lg z-20 py-1">
                 <div className="px-3 py-1.5 text-[11px] text-gray-400">Blank copy of each form's Excel download</div>
-                {EXCEL_TEMPLATES.map(([key, title]) => (
+                {EXCEL_TEMPLATES.map(([key, title, examples]) => (
                   <button key={key} onClick={() => handleDownloadTemplate(key, title)} disabled={downloadingTemplate === key}
                     className="w-full flex items-center justify-between gap-2 px-3 py-2 text-sm text-left text-gray-700 hover:bg-blue-50 disabled:opacity-60">
-                    {title} {downloadingTemplate === key ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} className="text-gray-400" />}
+                    <span>{title}{examples && <span className="block text-[11px] text-gray-400 leading-snug">{examples}</span>}</span>
+                    {downloadingTemplate === key ? <Loader2 size={14} className="animate-spin shrink-0" /> : <Download size={14} className="text-gray-400 shrink-0" />}
                   </button>
                 ))}
               </div>
