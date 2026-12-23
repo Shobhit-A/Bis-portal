@@ -19,6 +19,14 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
   const [lastSaved, setLastSaved] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const saveTimer = useRef(null);
+  const unsaved = useRef(false); // typed but not yet stored on the server
+
+  // Warn before closing the tab while answers are still unsaved
+  useEffect(() => {
+    const warn = (e) => { if (unsaved.current) e.preventDefault(); };
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, []);
 
   useEffect(() => {
     api.get(`/submissions/${submissionId}`)
@@ -34,9 +42,12 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
     setSaving(true);
     try {
       await api.put(`/submissions/${submissionId}`, { formData: data });
+      unsaved.current = false;
       setLastSaved(new Date());
-    } catch {
-      // Silent fail for auto-save
+      return true;
+    } catch (err) {
+      if (err.response?.status !== 403) toast.error('Not saved — check your connection. Your answers are still on this page.', { id: 'autosave' });
+      return false;
     } finally {
       setSaving(false);
     }
@@ -45,6 +56,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
   const updateSection = useCallback((sectionKey, sectionData) => {
     setFormData(prev => {
       const updated = { ...prev, [sectionKey]: sectionData };
+      unsaved.current = true;
       if (saveTimer.current) clearTimeout(saveTimer.current);
       saveTimer.current = setTimeout(() => saveData(updated), 2000);
       return updated;
@@ -53,8 +65,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
 
   const handleManualSave = async () => {
     if (saveTimer.current) clearTimeout(saveTimer.current);
-    await saveData(formData);
-    toast.success('Progress saved');
+    if (await saveData(formData)) toast.success('Progress saved');
   };
 
   const handleSubmit = async () => {
@@ -69,6 +80,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
     setSubmitting(true);
     try {
       await api.post(`/submissions/${submissionId}/submit`, { formData });
+      unsaved.current = false;
       setSubmission(prev => ({ ...prev, status: 'SUBMITTED' }));
       toast.success('Form submitted successfully!');
       navigate(`${basePath}/${submissionId}/submitted`);

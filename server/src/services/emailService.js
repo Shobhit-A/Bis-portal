@@ -3,6 +3,9 @@ const SibApiV3Sdk = require('@getbrevo/brevo');
 const apiInstance = new SibApiV3Sdk.TransactionalEmailsApi();
 apiInstance.setApiKey(SibApiV3Sdk.TransactionalEmailsApiApiKeys.apiKey, process.env.BREVO_API_KEY);
 
+// Usernames come from public sign-up; insert them as text, never as HTML
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+
 const FROM = { name: 'Absolute Veritas Portal', email: process.env.ADMIN_EMAIL };
 
 async function sendAdminAlert({ clientUsername, companyName, submittedAt }) {
@@ -18,7 +21,7 @@ async function sendAdminAlert({ clientUsername, companyName, submittedAt }) {
       <div style="padding: 32px; background: #f8f9fa;">
         <h2 style="color: #1A1A2E; margin-top: 0;">New Form Submission Received</h2>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr><td style="padding: 8px 0; color: #666; width: 140px;">Client Username</td><td style="padding: 8px 0; font-weight: bold;">${clientUsername}</td></tr>
+          <tr><td style="padding: 8px 0; color: #666; width: 140px;">Client Username</td><td style="padding: 8px 0; font-weight: bold;">${esc(clientUsername)}</td></tr>
           <tr><td style="padding: 8px 0; color: #666;">Submitted At</td><td style="padding: 8px 0;">${new Date(submittedAt).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</td></tr>
         </table>
         <div style="margin-top: 24px;">
@@ -62,8 +65,8 @@ async function sendRegistrationAlert({ username, email, approveLinks }) {
       <div style="padding: 32px; background: #f8f9fa;">
         <h2 style="color: #1A1A2E; margin-top: 0;">New Client Registration</h2>
         <table style="width: 100%; border-collapse: collapse;">
-          <tr><td style="padding: 8px 0; color: #666; width: 140px;">Username</td><td style="padding: 8px 0; font-weight: bold;">${username}</td></tr>
-          <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;">${email}</td></tr>
+          <tr><td style="padding: 8px 0; color: #666; width: 140px;">Username</td><td style="padding: 8px 0; font-weight: bold;">${esc(username)}</td></tr>
+          <tr><td style="padding: 8px 0; color: #666;">Email</td><td style="padding: 8px 0;">${esc(email)}</td></tr>
         </table>
         <p style="color: #666; margin-top: 16px;">Choose which form(s) this client should have access to. Clicking a button approves the account immediately with that access — no login needed.</p>
         <div style="margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px;">
@@ -101,7 +104,7 @@ async function sendActivationEmail({ username, email, formsLabel }) {
       </div>
       <div style="padding: 32px; background: #f8f9fa;">
         <h2 style="color: #1A1A2E; margin-top: 0;">Account Activated</h2>
-        <p style="color: #333;">Hi ${username}, your account has been approved. You can now log in with the username and password you registered with.</p>
+        <p style="color: #333;">Hi ${esc(username)}, your account has been approved. You can now log in with the username and password you registered with.</p>
         <p style="color: #333;">${accessNote}</p>
         <div style="margin-top: 24px;">
           <a href="${process.env.CLIENT_URL}/login" style="background: #1F5C99; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Log In →</a>
@@ -132,7 +135,7 @@ async function sendPasswordResetEmail({ username, email, resetUrl }) {
       </div>
       <div style="padding: 32px; background: #f8f9fa;">
         <h2 style="color: #1A1A2E; margin-top: 0;">Password Reset Requested</h2>
-        <p style="color: #333;">Hi ${username}, we received a request to reset your portal password. This link expires in 1 hour.</p>
+        <p style="color: #333;">Hi ${esc(username)}, we received a request to reset your portal password. This link expires in 1 hour.</p>
         <div style="margin-top: 24px;">
           <a href="${resetUrl}" style="background: #1F5C99; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Reset Password →</a>
         </div>
@@ -151,4 +154,4 @@ async function sendPasswordResetEmail({ username, email, resetUrl }) {
   }
 }
 
-module.exports = { sendAdminAlert, sendRegistrationAlert, sendActivationEmail, sendPasswordResetEmail };
+module.exports = { esc, sendAdminAlert, sendRegistrationAlert, sendActivationEmail, sendPasswordResetEmail };

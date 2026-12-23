@@ -5,7 +5,7 @@ const { body, validationResult } = require('express-validator');
 const { adminMiddleware } = require('../middleware/authMiddleware');
 const { generateExcel, generateExcelCRS, generateExcelISI, generateExcelWPC, generateExcelISIRenewal, generateExcelPESO } = require('../services/excelExport');
 const { TEMPLATES, generateTemplate } = require('../services/excelTemplates');
-const { getObjectStream } = require('../services/storage');
+const { getObjectStream, deleteObject } = require('../services/storage');
 const { sendActivationEmail } = require('../services/emailService');
 const { FORM_TYPES } = require('../constants');
 
@@ -110,9 +110,13 @@ router.patch('/users/:id/password', [
 // DELETE /api/admin/users/:id
 router.delete('/users/:id', async (req, res) => {
   try {
+    const docs = await prisma.document.findMany({ where: { submission: { userId: req.params.id } }, select: { filePath: true } });
     await prisma.user.delete({ where: { id: req.params.id } });
+    // Files live in R2, outside the database cascade; remove them only after the rows are gone
+    for (const d of docs) await deleteObject(d.filePath);
     res.json({ message: 'User deleted' });
   } catch (err) {
+    console.error(err);
     res.status(500).json({ error: 'Server error' });
   }
 });
@@ -156,8 +160,9 @@ router.get('/submissions/:id/documents/:docId', async (req, res) => {
     const doc = await prisma.document.findUnique({ where: { id: req.params.docId } });
     if (!doc || doc.submissionId !== req.params.id) return res.status(404).json({ error: 'Document not found' });
     const stream = await getObjectStream(doc.filePath);
+    res.attachment(doc.fileName); // encodes any language and quotes safely
     res.setHeader('Content-Type', doc.mimeType);
-    res.setHeader('Content-Disposition', `attachment; filename="${doc.fileName}"`);
+    stream.on('error', (err) => { console.error('Download stream failed:', err.message); res.destroy(); });
     stream.pipe(res);
   } catch (err) {
     console.error(err);
@@ -170,8 +175,7 @@ router.get('/excel-templates/:key', async (req, res) => {
   try {
     const wb = await generateTemplate(req.params.key);
     if (!wb) return res.status(404).json({ error: 'Unknown template' });
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="${TEMPLATES[req.params.key].title.replace(/[^A-Za-z0-9]+/g, '_')}_Blank_Template.xlsx"`);
+    res.attachment(`${TEMPLATES[req.params.key].title.replace(/[^A-Za-z0-9]+/g, '_')}_Blank_Template.xlsx`);
     await wb.xlsx.write(res);
     res.end();
   } catch (err) {
@@ -194,8 +198,7 @@ router.get('/submissions/:id/excel', async (req, res) => {
       : submission.formType === 'ISI_RENEWAL' ? await generateExcelISIRenewal(submission)
       : submission.formType === 'PESO' ? await generateExcelPESO(submission)
       : await generateExcel(submission);
-    res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-    res.setHeader('Content-Disposition', `attachment; filename="${submission.user.username}_BIS_Form.xlsx"`);
+    res.attachment(`${submission.user.username}_BIS_Form.xlsx`);
     await wb.xlsx.write(res);
     res.end();
   } catch (err) {
@@ -215,9 +218,9 @@ router.get('/submissions/:id/docs', async (req, res) => {
       include: { user: true, documents: true }
     });
     if (!submission) return res.status(404).json({ error: 'Not found' });
-    res.setHeader('Content-Type', 'application/zip');
-    res.setHeader('Content-Disposition', `attachment; filename="${submission.user.username}_documents.zip"`);
+    res.attachment(`${submission.user.username}_documents.zip`);
     const archive = archiver('zip', { zlib: { level: 9 } });
+    archive.on('error', (err) => { console.error('ZIP failed:', err.message); res.destroy(); });
     archive.pipe(res);
     // Several files in one slot can share a name; number the repeats so none overwrites another on unzip
     const used = new Set();
@@ -227,6 +230,8 @@ router.get('/submissions/:id/docs', async (req, res) => {
         let name = `${zipSafe(doc.fieldLabel)}/${zipSafe(doc.fileName)}`;
         for (let i = 2; used.has(name); i++) name = `${zipSafe(doc.fieldLabel)}/(${i}) ${zipSafe(doc.fileName)}`;
         used.add(name);
+        // A file breaking mid-transfer would otherwise leave the ZIP waiting forever
+        stream.on('error', (err) => { console.error(`ZIP source ${doc.filePath} failed:`, err.message); archive.abort(); res.destroy(); });
         archive.append(stream, { name });
       } catch (err) {
         console.error(`Skipping missing document ${doc.filePath}:`, err.message);
@@ -235,6 +240,7 @@ router.get('/submissions/:id/docs', async (req, res) => {
     await archive.finalize();
   } catch (err) {
     console.error(err);
+    if (res.headersSent) return res.destroy(); // mid-stream: an error reply is impossible, just cut the download
     res.status(500).json({ error: 'ZIP export failed' });
   }
 });

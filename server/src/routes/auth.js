@@ -3,8 +3,8 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
 const { body, validationResult } = require('express-validator');
-const { authMiddleware } = require('../middleware/authMiddleware');
-const { sendRegistrationAlert, sendActivationEmail, sendPasswordResetEmail } = require('../services/emailService');
+const { authMiddleware, passwordFingerprint } = require('../middleware/authMiddleware');
+const { esc, sendRegistrationAlert, sendActivationEmail, sendPasswordResetEmail } = require('../services/emailService');
 const { FORM_TYPES } = require('../constants');
 
 const router = express.Router();
@@ -103,14 +103,14 @@ router.get('/approve/:token', async (req, res) => {
   try {
     const user = await prisma.user.findUnique({ where: { id: payload.userId } });
     if (!user) return sendPage('Account Not Found', 'This account no longer exists.', '#c62828');
-    if (user.approved) return sendPage('Already Approved', `${user.username} was already approved.`, '#2e7d32');
+    if (user.approved) return sendPage('Already Approved', `${esc(user.username)} was already approved.`, '#2e7d32');
 
     const forms = Array.isArray(payload.forms) && payload.forms.every(f => FORM_TYPES.includes(f)) ? payload.forms : [];
     const formsLabel = forms.length === FORM_TYPES.length ? 'all forms' : forms.join(', ');
     const updated = await prisma.user.update({ where: { id: user.id }, data: { approved: true, allowedForms: forms } });
     if (updated.email) sendActivationEmail({ username: updated.username, email: updated.email, formsLabel });
 
-    sendPage('Account Approved ✓', `${updated.username} can now log in and access: ${formsLabel || 'no forms yet — grant access from the admin dashboard'}.`, '#2e7d32');
+    sendPage('Account Approved ✓', `${esc(updated.username)} can now log in and access: ${formsLabel || 'no forms yet — grant access from the admin dashboard'}.`, '#2e7d32');
   } catch (err) {
     console.error(err);
     sendPage('Error', 'Something went wrong approving this account. Please try from the admin dashboard.', '#c62828');
@@ -150,7 +150,7 @@ router.post('/login', loginLimiter, [
       return res.status(403).json({ error: 'Your account is pending admin approval. You will receive an email once approved.' });
     }
     const token = jwt.sign(
-      { userId: user.id, role: user.role },
+      { userId: user.id, role: user.role, pv: passwordFingerprint(user.passwordHash) },
       process.env.JWT_SECRET,
       { expiresIn: process.env.JWT_EXPIRES_IN || '7d' }
     );
