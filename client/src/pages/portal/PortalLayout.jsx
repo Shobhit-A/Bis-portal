@@ -65,6 +65,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
       return;
     }
     if (!window.confirm('Submit the form? You will not be able to edit after submission unless admin unlocks it.')) return;
+    if (saveTimer.current) clearTimeout(saveTimer.current); // submit carries the latest answers; a late autosave would race it
     setSubmitting(true);
     try {
       await api.post(`/submissions/${submissionId}/submit`, { formData });
@@ -72,6 +73,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
       toast.success('Form submitted successfully!');
       navigate(`${basePath}/${submissionId}/submitted`);
     } catch (err) {
+      saveData(formData); // the cancelled autosave still needs to happen if submit didn't go through
       toast.error(err.response?.data?.error || 'Submit failed');
     } finally {
       setSubmitting(false);

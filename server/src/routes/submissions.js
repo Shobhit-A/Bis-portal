@@ -93,13 +93,13 @@ router.put('/:id', async (req, res) => {
   try {
     const submission = await ownSubmission(req.user.id, req.params.id);
     if (!submission) return res.status(404).json({ error: 'Form not found' });
-    if (submission.status === 'SUBMITTED') return res.status(403).json({ error: 'Form already submitted. Contact admin to unlock.' });
-
-    const updated = await prisma.submission.update({
-      where: { id: submission.id },
+    // Check and save in one step: an autosave landing just after Submit must not flip the form back to In Progress
+    const { count } = await prisma.submission.updateMany({
+      where: { id: submission.id, status: { not: 'SUBMITTED' } },
       data: { formData: req.body.formData, status: 'IN_PROGRESS' }
     });
-    res.json(updated);
+    if (!count) return res.status(403).json({ error: 'Form already submitted. Contact admin to unlock.' });
+    res.json({ message: 'Saved' });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: 'Save failed' });
