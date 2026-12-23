@@ -140,10 +140,6 @@ router.post('/:id/documents', upload.single('file'), async (req, res) => {
     if (submission.status === 'SUBMITTED') return res.status(403).json({ error: 'Form already submitted. Contact admin to unlock.' });
 
     const existing = await prisma.document.findFirst({ where: { submissionId: submission.id, fieldKey } });
-    if (existing) {
-      await deleteObject(existing.filePath);
-      await prisma.document.delete({ where: { id: existing.id } });
-    }
 
     const unique = `${Date.now()}-${Math.round(Math.random() * 1e9)}`;
     const objectKey = `${req.user.id}/${unique}-${req.file.originalname.replace(/\s+/g, '_')}`;
@@ -160,6 +156,11 @@ router.post('/:id/documents', upload.single('file'), async (req, res) => {
         fileSize: req.file.size
       }
     });
+    // Remove the old file only once the new one is safely stored, so a failed upload never loses it
+    if (existing) {
+      await prisma.document.delete({ where: { id: existing.id } }).catch(err => console.error('Old document row not removed:', err.message));
+      await deleteObject(existing.filePath);
+    }
     res.status(201).json(doc);
   } catch (err) {
     console.error(err);
