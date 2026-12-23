@@ -158,8 +158,9 @@ router.post('/:id/documents', upload.single('file'), async (req, res) => {
     });
     // Remove the old file only once the new one is safely stored, so a failed upload never loses it
     if (existing) {
-      await prisma.document.delete({ where: { id: existing.id } }).catch(err => console.error('Old document row not removed:', err.message));
-      await deleteObject(existing.filePath);
+      // Delete the old file only if its row is gone, so no row is left pointing at a missing file
+      await prisma.document.delete({ where: { id: existing.id } })
+        .then(() => deleteObject(existing.filePath), err => console.error('Old document row not removed:', err.message));
     }
     res.status(201).json(doc);
   } catch (err) {
