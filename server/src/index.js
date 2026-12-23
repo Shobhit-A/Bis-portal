@@ -49,8 +49,14 @@ app.use('/api/submissions', authMiddleware, submissionsRoutes);
 // Health check — also touches the DB so external uptime pings (e.g. every 5-10min)
 // double as keep-alive for both Render's free-tier sleep and Supabase's 7-day pause
 app.get('/api/health', async (req, res) => {
-  await prisma.$queryRaw`SELECT 1`;
-  res.json({ status: 'ok', time: new Date().toISOString() });
+  // Express 4 doesn't catch async errors — an uncaught DB failure here would crash the whole server
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: 'ok', time: new Date().toISOString() });
+  } catch (err) {
+    console.error('Health check DB error:', err.message);
+    res.status(503).json({ status: 'db unavailable' });
+  }
 });
 
 app.use((err, req, res, next) => {
