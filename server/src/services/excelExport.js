@@ -963,13 +963,14 @@ async function generateExcelCRS(submission) {
   const uploads = fd.uploads || {};
   const clientInfo = `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`;
 
+  // Same rows as client/src/pages/portal/crs/DocumentChecklist.jsx
   const CHECKLIST_DOCS = [
-    { no: 1, doc: 'Brand Registration Certificate(s)' },
-    { no: 2, doc: 'Brand Authorization Letter' },
-    { no: 3, doc: 'Authorization from Factory CEO/MD/Head for Filling and Signing Form-1' },
-    { no: 4, doc: 'Authorization Letter from CEO/Top Management of AIR Firm' },
-    { no: 5, doc: 'ID Card of Authorized Signatory of AIR' },
-    { no: 6, doc: 'Raw Materials/Components' },
+    { no: 1, doc: 'Brand Registration Certificate(s)', requirement: 'Mandatory' },
+    { no: 2, doc: 'Brand Authorization Letter (only when the brand is declared as owned by Others)', requirement: 'Optional' },
+    { no: 3, doc: 'Authorization from Factory CEO/MD/Head for Filling and Signing Form-1', requirement: 'Mandatory' },
+    { no: 4, doc: 'Authorization Letter from CEO/Top Management of AIR Firm', requirement: 'Mandatory' },
+    { no: 5, doc: 'ID Card of Authorized Signatory of AIR', requirement: 'Mandatory' },
+    { no: 6, doc: 'Raw Materials/Components', requirement: 'Mandatory' },
   ];
 
   // ============================================================
@@ -1021,10 +1022,13 @@ async function generateExcelCRS(submission) {
 
     ({ ws, r } = pesoTab(ws, 'Document Checklist', 'Document Checklist', 4, 'CRS APPLICATION — DOCUMENT CHECKLIST'));
     spacer(ws, r++, 4, 4);
-    CHECKLIST_DOCS.forEach(d => {
-      const status = checklist[String(d.no)] || '';
-      lv2(ws, r++, `${d.no}. ${d.doc}`, status, '', '', 32);
-    });
+    const start = r;
+    r = drawTable(ws, r, [
+      { col: 1, label: 'Document', key: 'doc', merge: 2 },
+      { col: 3, label: 'Requirement', key: 'requirement' },
+      { col: 4, label: 'Status', key: 'status' },
+    ], CHECKLIST_DOCS.map(d => ({ doc: `${d.no}. ${d.doc}`, requirement: d.requirement, status: checklist[String(d.no)] || '' })), 4);
+    for (let i = start + 1; i < r; i++) ws.getRow(i).height = 32;
     spacer(ws, r++, 4, 6);
 
     ({ ws, r } = pesoTab(ws, 'Product & Testing', 'Product Details', 4, 'CRS APPLICATION — PRODUCT & TESTING'));

@@ -1779,12 +1779,13 @@
     "IS/IEC 62368: Part 1: 2023"
    ]
   },
-  "Document status": {
+  "Status": {
    "options": [
     "Provided",
     "Pending",
     "Not Applicable"
-   ]
+   ],
+   "table": true
   },
   "Owned By": {
    "options": [

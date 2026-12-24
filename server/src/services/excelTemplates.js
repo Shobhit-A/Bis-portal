@@ -32,8 +32,6 @@ const ALIASES = {
   'Product Name': 'Product Category',
   'Registered?': 'Is Brand Name/Trade Mark Registered?',
 };
-// Rows whose label varies but share one list: CRS checklist rows are "1. <document>"
-const ROW_LISTS = { CRS: [[/^\d+\.\s/, 'Document status']] };
 const TABLE_HEADER = 'FF1F5C99', TABLE_ROWS = ['FFFFFFFF', 'FFF4F6F7']; // drawTable's header and row fills
 const norm = (s) => String(s?.richText ? s.richText.map(t => t.text).join('') : s ?? '').replace(/\*/g, '').replace(/\s*\((if|up to)[^)]*\)\s*$/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
@@ -49,9 +47,7 @@ function addDropdowns(wb, key) {
   const matched = new Set();
   for (const ws of sheets) ws.eachRow(row => row.eachCell((cell, col) => {
     if (cell.isMerged && cell.master !== cell) return; // read a merged label once, from its first cell
-    const text = norm(cell.value);
-    const pattern = (ROW_LISTS[key] || []).find(([re]) => re.test(text));
-    const d = byLabel.get(text) || (pattern && lists[pattern[1]]);
+    const d = byLabel.get(norm(cell.value));
     if (!d) return;
     // A table header takes the list on the empty rows under it; a label takes it on the answer cell to its right,
     // which starts after the label's merged columns (a cell inside the merge is hidden and drops what is picked)
