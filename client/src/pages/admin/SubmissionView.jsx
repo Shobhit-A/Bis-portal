@@ -39,6 +39,7 @@ const SECTIONS_BY_TYPE = {
   CRS: [
     { key: 'account', label: 'Registration & Manufacturing Unit' },
     { key: 'address', label: 'Manufacturing Unit & Correspondence Address' },
+    { key: 'testRequest', label: 'Test Request' },
     { key: 'checklist', label: 'Required Documents' },
     { key: 'product', label: 'Product & Testing' },
     { key: 'modelBrand', label: 'Model & Brand Mapping' },

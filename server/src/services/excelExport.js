@@ -961,6 +961,7 @@ async function generateExcelCRS(submission) {
   const contact = fd.contact || {};
   const air = fd.air || {};
   const uploads = fd.uploads || {};
+  const testReq = fd.testRequest || {};
   const clientInfo = `Client: ${submission.user?.username || '—'}   |   Status: ${submission.status}   |   Last Updated: ${new Date(submission.updatedAt).toLocaleDateString('en-IN')}`;
 
   // Same rows as client/src/pages/portal/crs/DocumentChecklist.jsx
@@ -1037,6 +1038,66 @@ async function generateExcelCRS(submission) {
     spacer(ws, r++, 4, 6);
 
 
+  }
+
+  // ============================================================
+  // TEST REQUEST — as on the BIS CRS portal's "Generate Test Request" page (client/src/pages/portal/crs/TestRequest.jsx)
+  // ============================================================
+  {
+    const ws = wb.addWorksheet('Test Request');
+    ws.columns = [32, 42, 28, 42, 16, 22, 30].map(width => ({ width })); // columns 5-7 only for the models table
+    let r = 1;
+    spacer(ws, r++, 4, 8);
+    titleRow(ws, r++, 4, 'BIS CRS APPLICATION — TEST REQUEST');
+    noteRow(ws, r++, 4, '* Mandatory Fields');
+    spacer(ws, r++, 4, 6);
+    secHeader(ws, r++, 4, 'Generate Test Request');
+    spacer(ws, r++, 4, 4);
+    lv1(ws, r++, 'Dated *', docs.template ? '' : new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).replace(/ /g, '-'));
+    lv1(ws, r++, 'Name of Manufacturer *', docs.template ? '(same as Manufacturing Unit Name on Organization Registration)' : account.unitName);
+    lv1(ws, r++, 'Manufacturer Address *', docs.template ? '(same as Address of the Manufacturing Unit on Organization Registration)'
+      : [address.mfgAddress, address.mfgState, address.mfgCountry || 'India', address.mfgZip, address.mfgContact].filter(Boolean).join(', '), 4, 40);
+    lv1(ws, r++, 'Request Generated For *', testReq.requestFor, 4, 30);
+    lv1(ws, r++, 'Successive Type (only if SUCCESSIVE)', testReq.successiveType);
+    lv1(ws, r++, 'Is Test Request Number available * (only if SUCCESSIVE)', testReq.trnAvailable, 4, 30);
+    lv1(ws, r++, 'Test Request Number (only if YES)', testReq.trnNumber);
+    lv1(ws, r++, 'Indian Standard *', testReq.indianStandard);
+    lv1(ws, r++, 'Product Category *', testReq.productCategory, 4, 30);
+    lv1(ws, r++, 'Product Name *', testReq.productName, 4, 30);
+    spacer(ws, r++, 4, 6);
+
+    secHeader(ws, r++, 4, 'Brand Details');
+    spacer(ws, r++, 4, 4);
+    // First row is the lead brand (the one tested); add more Series Brand rows as needed
+    const brandNames = docs.template ? Array(6).fill('') : testReq.brands?.length ? testReq.brands : [''];
+    const brandRows = [r + 1, r + brandNames.length]; // first and last brand name row, for the model table's Brand Name dropdown
+    r = drawTable(ws, r, [
+      { col: 1, label: 'S.No', key: 'no' },
+      { col: 2, label: 'Brand', key: 'type' },
+      { col: 3, label: 'Brand Name', key: 'name', merge: 2 },
+    ], brandNames.map((name, i) => ({ no: i + 1, type: i ? 'Series Brand' : 'Lead Brand (Which is to be tested) *', name })), 4);
+    spacer(ws, r++, 4, 6);
+
+    secHeader(ws, r++, 7, 'In case of multiple model(s), add separately.');
+    spacer(ws, r++, 7, 4);
+    r = drawTable(ws, r, [
+      { col: 1, label: 'S.No', key: 'no' },
+      { col: 2, label: 'Model', key: 'model' },
+      { col: 3, label: 'Model Type (Lead/Series)', key: 'type' },
+      { col: 4, label: 'Brand Name', key: 'brand' },
+      { col: 5, label: 'Rating', key: 'rating' },
+      { col: 6, label: 'Quantity (Mandatory for Lead Model)', key: 'quantity' },
+      { col: 7, label: 'Serial Number (In case of multiple sample unit, kindly use comma)', key: 'serials' },
+    ], docs.template ? Array.from({ length: 10 }, (_, i) => ({ no: i + 1 }))
+      : (testReq.models || []).filter(m => m.model).map((m, i) => ({ no: i + 1, ...m, brand: (m.brands || []).join(', ') })), 7);
+    if (docs.template) {
+      // Brand Name: pick from the Brand Details names above, or type several separated by commas
+      for (let row = r - 10; row < r; row++) ws.getCell(row, 4).dataValidation = { type: 'list', allowBlank: true, showErrorMessage: false,
+        formulae: [`$C$${brandRows[0]}:$C$${brandRows[1]}`], showInputMessage: true, promptTitle: 'Brand Name', prompt: 'Pick a brand from Brand Details, or type several separated by commas' };
+    }
+    noteRow(ws, r++, 7, 'One row per model. Quantity is required for the Lead model. Separate serial numbers with commas.');
+    spacer(ws, r++, 4, 5);
+    mergeSet(ws, r, 1, r, 4, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
   }
 
   // ============================================================

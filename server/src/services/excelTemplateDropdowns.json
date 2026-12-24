@@ -1798,6 +1798,32 @@
     "Certificate of Incorporation / Company Registration"
    ],
    "other": true
+  },
+  "Request Generated For": {
+   "options": [
+    "MAIN (For complete testing)",
+    "SUCCESSIVE (For series addition, CCL Update, revision of Standards, Amendment to Standards)"
+   ]
+  },
+  "Successive Type (only if SUCCESSIVE)": {
+   "options": [
+    "Revision of Indian Standard",
+    "Amendment to Indian Standard",
+    "Others (Series addition, brand addition, CCL update etc)"
+   ]
+  },
+  "Is Test Request Number available (only if SUCCESSIVE)": {
+   "options": [
+    "YES",
+    "NO"
+   ]
+  },
+  "Model Type (Lead/Series)": {
+   "options": [
+    "Lead",
+    "Series"
+   ],
+   "table": true
   }
  },
  "WPC": {}

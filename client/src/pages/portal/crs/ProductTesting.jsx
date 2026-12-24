@@ -125,9 +125,9 @@ function standardOptionsFor(productName) {
   return match ? match.standards : [];
 }
 
-const ALL_STANDARDS = [...new Set(PRODUCT_LIST.flatMap(p => p.standards))].sort();
+export const ALL_STANDARDS = [...new Set(PRODUCT_LIST.flatMap(p => p.standards))].sort();
 
-function productsForStandard(standard) {
+export function productsForStandard(standard) {
   return PRODUCT_LIST.filter(p => p.standards.includes(standard)).map(p => p.product);
 }
 
