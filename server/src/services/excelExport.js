@@ -1058,6 +1058,7 @@ async function generateExcelCRS(submission) {
     lv1(ws, r++, 'Manufacturer Address *', docs.template ? '(same as Address of the Manufacturing Unit on Organization Registration)'
       : [address.mfgAddress, address.mfgState, address.mfgCountry || 'India', address.mfgZip, address.mfgContact].filter(Boolean).join(', '), 4, 40);
     lv1(ws, r++, 'Request Generated For *', testReq.requestFor, 4, 30);
+    if (docs.template) noteRow(ws, r++, 4, 'Note: Select MAIN for complete testing of a new product (skip the next 3 rows). Select SUCCESSIVE for a series addition, brand addition, CCL update, or a revision / amendment of the Indian Standard, then fill the next 3 rows.', 30);
     lv1(ws, r++, 'Successive Type (only if SUCCESSIVE)', testReq.successiveType);
     lv1(ws, r++, 'Is Test Request Number available * (only if SUCCESSIVE)', testReq.trnAvailable, 4, 30);
     lv1(ws, r++, 'Test Request Number (only if YES)', testReq.trnNumber);
