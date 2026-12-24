@@ -30,7 +30,6 @@ const ALIASES = {
   // CRS: in category-wise mode the form offers the chosen product category as Sub Category and Product Name
   'Sub Category': 'Product Category',
   'Product Name': 'Product Category',
-  'Registered?': 'Is Brand Name/Trade Mark Registered?',
 };
 const TABLE_HEADER = 'FF1F5C99', TABLE_ROWS = ['FFFFFFFF', 'FFF4F6F7']; // drawTable's header and row fills
 const norm = (s) => String(s?.richText ? s.richText.map(t => t.text).join('') : s ?? '').replace(/\*/g, '').replace(/\s*\((if|up to)[^)]*\)\s*$/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
@@ -153,6 +152,28 @@ function addGuide(wb, key) {
   }
 }
 
+// "⬆ Upload document" cells name the document: the label to their left, or the table header above them
+const cellText = (v) => String(v?.richText ? v.richText.map(t => t.text).join('') : v ?? '');
+function nameUploads(wb) {
+  for (const ws of wb.worksheets) ws.eachRow(row => row.eachCell((cell, col) => {
+    if (cell.isMerged && cell.master !== cell) return;
+    const value = cellText(cell.value);
+    if (!value.startsWith('⬆ Upload document')) return;
+    let label = '';
+    for (let c = col - 1; c >= 1 && !label; c--) {
+      const left = cellText(ws.getCell(row.number, c).master.value).trim();
+      if (!/^(mandatory|optional)$/i.test(left)) label = left; // skip a checklist's requirement column
+    }
+    for (let r = row.number - 1; r >= 1 && !label; r--) {
+      const up = ws.getCell(r, col);
+      if (up.fill?.fgColor?.argb === TABLE_HEADER) label = cellText(up.master.value);
+    }
+    label = label.split('\n')[0].replace(/\*/g, '').replace(/^↳\s*|^upload\s+/i, '').replace(/\(upload\)|—\s*upload document/gi, '').replace(/[\s:]+$/, '').trim();
+    if (label.endsWith('?')) label = 'supporting document (if Yes)'; // a yes/no question: the upload backs a Yes
+    if (label) cell.value = value.replace('document', label);
+  }));
+}
+
 async function generateTemplate(key) {
   const t = TEMPLATES[key];
   if (!t) return null;
@@ -160,6 +181,7 @@ async function generateTemplate(key) {
     createdAt: new Date(), updatedAt: new Date(), user: { username: '—', name: '', email: '' },
     formData: { ...t.formData, checklistRows: CHECKLISTS[key] }, documents: Object.assign([], { template: true }) });
   wb.unmatchedDropdowns = addDropdowns(wb, key);
+  nameUploads(wb);
   addGuide(wb, key);
   return wb;
 }

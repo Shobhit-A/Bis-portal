@@ -1,18 +1,17 @@
-import { Field, Select } from '../../../components/FormField';
+import { Select } from '../../../components/FormField';
+import LabelRow from './LabelRow';
 
 const SALUTATIONS = ['Mr', 'Mrs', 'Ms', 'Dr', 'M/s'];
-
-function WarnHint({ children }) {
-  return <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded px-2 py-1 mt-1">{children}</p>;
-}
+export const APPLICANT_TYPES = ['Applicant under CRS', 'Applicant under Transition Facilitation (Quality Control) Order'];
 
 AccountDetails.isComplete = (formData) => {
   const d = formData.account || {};
   const missing = [];
   if (!d.userName) missing.push('User Name');
+  if (!d.email) missing.push('Email');
   if (!d.password) missing.push('Password');
   if (!d.confirmPassword || d.password !== d.confirmPassword) missing.push('Confirm Password');
-  if (!d.email) missing.push('Email');
+  if (!d.salutation) missing.push('Salutation');
   if (!d.name) missing.push('Name');
   if (!d.mobile) missing.push('Mobile No.');
   if (!d.unitName) missing.push('Manufacturing Unit Name');
@@ -22,47 +21,53 @@ AccountDetails.isComplete = (formData) => {
 export default function AccountDetails({ formData, updateSection, isSubmitted }) {
   const data = formData.account || {};
   const set = (key, val) => updateSection('account', { ...data, [key]: val });
-  const d = (key) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input' });
+  const d = (key, placeholder) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input', placeholder });
 
   const passwordMismatch = data.password && data.confirmPassword && data.password !== data.confirmPassword;
 
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Basic Details</div>
-        <div className="p-6 space-y-4">
-          <Field label="User Name" required><input {...d('userName')} /></Field>
-          <div className="form-row">
-            <Field label="Password" required hint="Should contain uppercase, lowercase, numbers and special characters">
-              <input type="password" {...d('password')} />
-            </Field>
-            <Field label="Confirm Password" required error={passwordMismatch ? 'Passwords do not match' : undefined}>
-              <input type="password" {...d('confirmPassword')} />
-            </Field>
-          </div>
-          <Field label="Company URL://"><input {...d('companyUrl')} /></Field>
-          <Field label="Email" required>
-            <input type="email" {...d('email')} />
-            <WarnHint>Email will be send to this Email Id</WarnHint>
-          </Field>
-          <Field label="Name" required>
-            <div className="grid grid-cols-[auto_1fr] gap-2">
-              <Select value={data.salutation} onChange={v => set('salutation', v)} options={SALUTATIONS} className="w-24" />
-              <input className="input" value={data.name || ''} onChange={e => set('name', e.target.value)} disabled={isSubmitted} />
+        <div className="section-header">Applicant Type</div>
+        <div className="p-6">
+          <LabelRow label="Select Applicant Type" required>
+            <div className="space-y-2">
+              {APPLICANT_TYPES.map(t => (
+                <label key={t} className="flex items-start gap-2 text-sm text-gray-700 cursor-pointer">
+                  <input type="radio" name="applicantType" className="mt-0.5" checked={(data.applicantType || APPLICANT_TYPES[0]) === t}
+                    onChange={() => set('applicantType', t)} disabled={isSubmitted} />
+                  {t}
+                </label>
+              ))}
             </div>
-          </Field>
-          <Field label="Designation"><input {...d('designation')} /></Field>
-          <Field label="Mobile No." required>
-            <input {...d('mobile')} />
-            <WarnHint>SMS will be send to this No.</WarnHint>
-          </Field>
+          </LabelRow>
+        </div>
+      </div>
+
+      <div className="card">
+        <div className="section-header">Basic Details</div>
+        <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-5">
+          <LabelRow label="User Name" required><input {...d('userName', 'Enter User Name')} /></LabelRow>
+          <LabelRow label="Email" required><input type="email" {...d('email', 'mail@email.com')} /></LabelRow>
+          <LabelRow label="Password" required><input type="password" {...d('password', 'Enter Password')} /></LabelRow>
+          <LabelRow label="Confirm Password" required>
+            <input type="password" {...d('confirmPassword', 'Re-enter Password')} />
+            {passwordMismatch && <p className="text-xs text-red-500 mt-1">Passwords do not match</p>}
+          </LabelRow>
+          <LabelRow label="Salutation" required>
+            <Select value={data.salutation} onChange={v => set('salutation', v)} options={SALUTATIONS} placeholder="--" />
+          </LabelRow>
+          <LabelRow label="Name" required><input {...d('name', 'Enter name')} /></LabelRow>
+          <LabelRow label="Designation"><input {...d('designation', 'Enter your designation')} /></LabelRow>
+          <LabelRow label="Mobile No." required><input {...d('mobile', 'Enter Mobile Number')} /></LabelRow>
+          <LabelRow label="Company URL"><input {...d('companyUrl', 'Enter Company URL')} /></LabelRow>
         </div>
       </div>
 
       <div className="card">
         <div className="section-header">Manufacturer Unit Details</div>
-        <div className="p-6">
-          <Field label="Manufacturing Unit Name" required><input {...d('unitName')} /></Field>
+        <div className="p-6 max-w-3xl mx-auto">
+          <LabelRow label="Manufacturing Unit Name" required><input {...d('unitName')} /></LabelRow>
         </div>
       </div>
     </div>

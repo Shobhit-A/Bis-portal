@@ -39,13 +39,13 @@ const SECTIONS_BY_TYPE = {
   CRS: [
     { key: 'account', label: 'Registration & Manufacturing Unit' },
     { key: 'address', label: 'Manufacturing Unit & Correspondence Address' },
-    { key: 'checklist', label: 'Document Checklist' },
     { key: 'product', label: 'Product & Testing' },
     { key: 'modelBrand', label: 'Model & Brand Mapping' },
     { key: 'brand', label: 'Brand Details' },
     { key: 'management', label: 'Management Details' },
     { key: 'contact', label: 'Contact Person' },
     { key: 'air', label: 'AIR / Authorized Signatory' },
+    { key: 'checklist', label: 'Required Documents' },
     { key: 'uploads', label: 'Upload Documents' },
   ],
   WPC: [

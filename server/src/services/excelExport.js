@@ -974,23 +974,34 @@ async function generateExcelCRS(submission) {
   ];
 
   // ============================================================
-  // SHEET 1 — REGISTRATION & ADDRESS
+  // SHEET 1 — ORGANIZATION REGISTRATION
   // ============================================================
   {
-    let ws = wb.addWorksheet('Registration & Address');
+    let ws = wb.addWorksheet('Organization Registration');
     ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'CRS APPLICATION — REGISTRATION & ADDRESS');
+    titleRow(ws, r++, 4, 'CRS APPLICATION — ORGANIZATION REGISTRATION');
+    // Same order and wording as the form (client/src/pages/portal/crs/RegistrationDetails.jsx)
+    secHeader(ws, r++, 4, 'Important Notes');
+    noteRow(ws, r++, 4, '• Every applicant needs to register.');
+    noteRow(ws, r++, 4, '• Please ensure that you have gone through the Registration Guidelines.');
+    noteRow(ws, r++, 4, '• Password should contain uppercase letters, lowercase letters, numbers and special characters.');
     noteRow(ws, r++, 4, '* Mandatory Fields');
+    spacer(ws, r++, 4, 6);
+
+    secHeader(ws, r++, 4, 'Applicant Type');
+    spacer(ws, r++, 4, 4);
+    lv1(ws, r++, 'Applicant Type *', docs.template ? '' : account.applicantType || 'Applicant under CRS');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Basic Details');
     spacer(ws, r++, 4, 4);
-    lv1(ws, r++, 'User Name *', account.userName);
-    lv2(ws, r++, 'Company URL', account.companyUrl || '', 'Email *', account.email || '');
-    lv2(ws, r++, 'Salutation', account.salutation || '', 'Name *', account.name || '');
+    lv2(ws, r++, 'User Name *', account.userName || '', 'Email *', account.email || '');
+    lv2(ws, r++, 'Password *', account.password || '', 'Confirm Password *', account.confirmPassword || '');
+    lv2(ws, r++, 'Salutation *', account.salutation || '', 'Name *', account.name || '');
     lv2(ws, r++, 'Designation', account.designation || '', 'Mobile No. *', account.mobile || '');
+    lv1(ws, r++, 'Company URL', account.companyUrl);
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Manufacturer Unit Details');
@@ -998,29 +1009,122 @@ async function generateExcelCRS(submission) {
     lv1(ws, r++, 'Manufacturing Unit Name *', account.unitName);
     spacer(ws, r++, 4, 6);
 
-    secHeader(ws, r++, 4, 'Address of the Manufacturing Unit');
+    const addressRows = (p) => {
+      lv1(ws, r++, 'Email *', address[p + 'Email']);
+      lv1(ws, r++, 'Address *', address[p + 'Address'], 4, 60);
+      lv2(ws, r++, 'Country *', address[p + 'Country'] || (docs.template ? '' : 'India'), 'State *', address[p + 'State'] || '');
+      lv2(ws, r++, 'Zip Code *', address[p + 'Zip'] || '', 'Fax No.', address[p + 'Fax'] || '');
+      lv1(ws, r++, 'Contact No. *', address[p + 'Contact']);
+    };
+    secHeader(ws, r++, 4, 'Address of the Manufacturing Unit (Product manufactured by)');
     spacer(ws, r++, 4, 4);
-    lv1(ws, r++, 'Email *', address.mfgEmail);
-    lv1(ws, r++, 'Address *', address.mfgAddress, 4, 40);
-    lv2(ws, r++, 'Country *', address.mfgCountry || '', 'State/Province *', address.mfgState || '');
-    lv2(ws, r++, 'Zip Code *', address.mfgZip || '', 'Fax No.', address.mfgFax || '');
-    lv1(ws, r++, 'Contact No. *', address.mfgContact);
+    addressRows('mfg');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Address for Correspondence');
     spacer(ws, r++, 4, 4);
     lv1(ws, r++, 'Same as Manufacturing Unit Address', docs.template ? '' : address.sameAsManufacturing ? 'Yes' : 'No');
-    lv1(ws, r++, 'Email *', address.corrEmail);
-    lv1(ws, r++, 'Address *', address.corrAddress, 4, 40);
-    lv2(ws, r++, 'Country *', address.corrCountry || '', 'State/Province *', address.corrState || '');
-    lv2(ws, r++, 'Zip Code *', address.corrZip || '', 'Fax No.', address.corrFax || '');
-    lv1(ws, r++, 'Contact No. *', address.corrContact);
-    lv1(ws, r++, 'Correspondence Address Selection *', address.correspondenceSelection, 4, 28);
-    lv1(ws, r++, 'Address Authentication Document', getDoc(docs, 'address_auth_doc'));
-    lv1(ws, r++, 'Type of Document *', address.addrProofDocType || '');
+    addressRows('corr');
     spacer(ws, r++, 4, 6);
 
-    ({ ws, r } = pesoTab(ws, 'Document Checklist', 'Document Checklist', 4, 'CRS APPLICATION — DOCUMENT CHECKLIST'));
+    secHeader(ws, r++, 4, 'Correspondence Address');
+    spacer(ws, r++, 4, 4);
+    lv1(ws, r++, 'Correspondence Address *', docs.template ? '' : address.correspondenceSelection || 'Office');
+    lv1(ws, r++, 'Address Authentication of Manufacturing Unit *', getDoc(docs, 'address_auth_doc'), 4, 34);
+    noteRow(ws, r++, 4, '(.pdf file of upto 20 MB)   Note: For proof of name and address of manufacturing unit, kindly upload a valid government issued document in which name and address of the manufacturing unit to be clearly reflected along with reflection of manufacturing activity for products related to Registration Scheme. Documents like ISO certificates may be submitted in addition to above, if scope of manufacturing is not clear from above mentioned document. However only ISO document will not be accepted for the purpose of address proof.', 64);
+    ws.getRow(r - 1).getCell(1).alignment = { wrapText: true, vertical: 'middle' };
+    lv1(ws, r++, 'Type of Document *', address.addrProofDocType);
+    spacer(ws, r++, 4, 6);
+
+
+  }
+
+  // ============================================================
+  // SHEET 2 — TEST REPORT: product, brand, management, contact and AIR on one sheet.
+  // Six columns so the brand table fits; label/answer rows span all six.
+  // ============================================================
+  {
+    const ws = wb.addWorksheet('Test Report');
+    ws.columns = [26, 24, 24, 26, 22, 22].map(width => ({ width }));
+    const N = 6;
+    const LABEL = { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', align: 'right', size: 10, wrap: true };
+    const pair = (row, l1, v1, l2, v2, h = 20) => {
+      ws.getRow(row).height = Math.max(fitLabel(ws, 1, l1, h), fitLabel(ws, 4, l2, h));
+      setCell(ws, row, 1, l1, LABEL);
+      mergeSet(ws, row, 2, row, 3, v1 ?? '', { size: 10 });
+      setCell(ws, row, 4, l2, LABEL);
+      mergeSet(ws, row, 5, row, 6, v2 ?? '', { size: 10 });
+    };
+    const section = (title) => { secHeader(ws, r++, N, title); spacer(ws, r++, N, 4); };
+    let r = 1;
+    spacer(ws, r++, N, 8);
+    titleRow(ws, r++, N, 'CRS APPLICATION — TEST REPORT');
+    noteRow(ws, r++, N, '* Mandatory Fields');
+    spacer(ws, r++, N, 6);
+
+    section('Product Details');
+    pair(r++, 'Selection Mode *', docs.template ? '' : product.mode === 'standard' ? 'Indian Standard Wise' : 'Product Category Wise', 'Product Category', product.productCategory || '');
+    pair(r++, 'Product Name *', product.productName || '', 'Indian Standard *', product.indianStandard || '');
+    lv1(ws, r++, 'Sub Category', product.subCategory || '', N);
+    spacer(ws, r++, N, 6);
+
+    section('Brand Details');
+    // Same columns as the form's brand table; a blank template names the upload each row needs
+    const brandRows = docs.template ? [1, 2, 3].map(() => ({ cert: '⬆ Upload Brand Registration Certificate' })) : (brand.rows || []).map(row => ({
+      brandName: row.brandName || '', cert: getDoc(docs, `brand_cert_${row.id}`),
+      ownedBy: row.ownedBy || '', registered: row.registered || '', registrationDate: row.registrationDate || '',
+    }));
+    r = drawTable(ws, r, [
+      { col: 1, label: 'Brand Name', key: 'brandName' },
+      { col: 2, label: 'Brand Registration Certificate', key: 'cert', merge: 2 },
+      { col: 4, label: 'Owned By', key: 'ownedBy' },
+      { col: 5, label: 'Is Brand Name/Trade Mark Registered?', key: 'registered' },
+      { col: 6, label: 'Registration Date', key: 'registrationDate' },
+    ], brandRows, N);
+    spacer(ws, r++, N, 6);
+
+    const people = (title, rows) => {
+      section(title);
+      r = drawTable(ws, r, [
+        { col: 1, label: 'S.No.', key: 'sno' },
+        { col: 2, label: 'Name', key: 'name', merge: 2 },
+        { col: 4, label: 'Designation', key: 'designation', merge: 3 },
+      ], (rows || []).map((row, i) => ({ sno: i + 1, name: row.name || '', designation: row.designation || '' })), N);
+      spacer(ws, r++, N, 6);
+    };
+    people('Top Management Details', mgmt.topRows);
+    people('Technical Management Details', mgmt.techRows);
+
+    section('Contact Person');
+    pair(r++, 'Name *', contact.name || '', 'Designation *', contact.designation || '');
+    pair(r++, 'Mobile Number *', contact.mobile || '', 'Email *', contact.email || '');
+    lv1(ws, r++, 'Fax', contact.fax, N);
+    spacer(ws, r++, N, 6);
+
+    section('Manufacturer Details');
+    lv1(ws, r++, 'Firm Name', account.unitName, N);
+    lv1(ws, r++, 'Firm Address', address.mfgAddress, N, 40);
+    spacer(ws, r++, N, 6);
+
+    section('AIR / Authorized Signatory');
+    lv1(ws, r++, 'Representative Scenario *', air.scenario, N, 48);
+    pair(r++, 'Firm Name *', air.repFirmName || '', 'Firm Address *', air.repFirmAddress || '');
+    pair(r++, 'Aadhar Number', air.aadharNumber || '', 'Govt. Issued Document', air.govtDocType || '');
+    lv1(ws, r++, 'Document Number', air.govtDocNumber, N);
+    pair(r++, 'Person Name', air.personName || '', 'Designation', air.personDesignation || '');
+    pair(r++, 'Mobile Number', air.personMobile || '', 'Email', air.personEmail || '');
+    pair(r++, 'State', air.state || '', 'Zip Code/Pin', air.zipCode || '');
+
+    spacer(ws, r++, N, 5);
+    mergeSet(ws, r, 1, r, N, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
+  }
+
+  // ============================================================
+  // SHEET 3 — REQUIRED DOCUMENTS
+  // ============================================================
+  {
+    const { ws, r: top } = pesoTab(wb.getWorksheet('Organization Registration'), 'Required Documents', 'Required Documents', 4, 'CRS APPLICATION — REQUIRED DOCUMENTS');
+    let r = top;
     spacer(ws, r++, 4, 4);
     const start = r;
     r = drawTable(ws, r, [
@@ -1030,105 +1134,6 @@ async function generateExcelCRS(submission) {
     ], CHECKLIST_DOCS.map(d => ({ doc: `${d.no}. ${d.doc}`, requirement: d.requirement, status: checklist[String(d.no)] || '' })), 4);
     for (let i = start + 1; i < r; i++) ws.getRow(i).height = 32;
     spacer(ws, r++, 4, 6);
-
-    ({ ws, r } = pesoTab(ws, 'Product & Testing', 'Product Details', 4, 'CRS APPLICATION — PRODUCT & TESTING'));
-    spacer(ws, r++, 4, 4);
-    lv2(ws, r++, 'Selection Mode *', docs.template ? '' : product.mode === 'standard' ? 'Indian Standard Wise' : 'Product Category Wise', 'Product Category', product.productCategory || '');
-    lv2(ws, r++, 'Product Name *', product.productName || '', 'Indian Standard *', product.indianStandard || '');
-    lv1(ws, r++, 'Sub Category', product.subCategory || '');
-
-    spacer(ws, r++, 4, 5);
-    mergeSet(ws, r, 1, r, 4, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
-  }
-
-  // ============================================================
-  // SHEET 2 — BRAND & MANAGEMENT
-  // ============================================================
-  {
-    let ws = wb.addWorksheet('Brand Details');
-    ws.columns = [{ width: 6 }, { width: 30 }, { width: 30 }, { width: 20 }, { width: 20 }, { width: 18 }];
-    let r = 1;
-    spacer(ws, r++, 6, 8);
-    titleRow(ws, r++, 6, 'CRS APPLICATION — BRAND DETAILS');
-    noteRow(ws, r++, 6, '* Mandatory Fields');
-    spacer(ws, r++, 6, 6);
-
-    secHeader(ws, r++, 6, 'Brand Details');
-    spacer(ws, r++, 6, 4);
-    const brandRows = (brand.rows || []).map((row, i) => ({
-      sno: i + 1, brandName: row.brandName || '', cert: getDoc(docs, `brand_cert_${row.id}`),
-      ownedBy: row.ownedBy || '', registered: row.registered || '', registrationDate: row.registrationDate || '',
-    }));
-    r = drawTable(ws, r, [
-      { col: 1, label: 'S.No.', key: 'sno' },
-      { col: 2, label: 'Brand Name', key: 'brandName' },
-      { col: 3, label: 'Registration Certificate', key: 'cert' },
-      { col: 4, label: 'Owned By', key: 'ownedBy' },
-      { col: 5, label: 'Registered?', key: 'registered' },
-      { col: 6, label: 'Registration Date', key: 'registrationDate' },
-    ], brandRows, 6);
-    spacer(ws, r++, 6, 6);
-
-    ({ ws, r } = pesoTab(ws, 'Management Details', 'Top Management Details', 6, 'CRS APPLICATION — MANAGEMENT DETAILS'));
-    spacer(ws, r++, 6, 4);
-    const topRows = (mgmt.topRows || []).map((row, i) => ({ sno: i + 1, name: row.name || '', designation: row.designation || '' }));
-    r = drawTable(ws, r, [
-      { col: 1, label: 'S.No.', key: 'sno' },
-      { col: 2, label: 'Name', key: 'name', merge: 2 },
-      { col: 4, label: 'Designation', key: 'designation', merge: 3 },
-    ], topRows, 6);
-    spacer(ws, r++, 6, 6);
-
-    secHeader(ws, r++, 6, 'Technical Management Details');
-    spacer(ws, r++, 6, 4);
-    const techRows = (mgmt.techRows || []).map((row, i) => ({ sno: i + 1, name: row.name || '', designation: row.designation || '' }));
-    r = drawTable(ws, r, [
-      { col: 1, label: 'S.No.', key: 'sno' },
-      { col: 2, label: 'Name', key: 'name', merge: 2 },
-      { col: 4, label: 'Designation', key: 'designation', merge: 3 },
-    ], techRows, 6);
-
-    spacer(ws, r++, 6, 5);
-    mergeSet(ws, r, 1, r, 6, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
-  }
-
-  // ============================================================
-  // SHEET 3 — CONTACT & AIR
-  // ============================================================
-  {
-    let ws = wb.addWorksheet('Contact Person');
-    ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
-    let r = 1;
-    spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'CRS APPLICATION — CONTACT PERSON');
-    noteRow(ws, r++, 4, '* Mandatory Fields');
-    spacer(ws, r++, 4, 6);
-
-    secHeader(ws, r++, 4, 'Contact Person');
-    spacer(ws, r++, 4, 4);
-    lv2(ws, r++, 'Name *', contact.name || '', 'Designation *', contact.designation || '');
-    lv2(ws, r++, 'Mobile Number *', contact.mobile || '', 'Email *', contact.email || '');
-    lv1(ws, r++, 'Fax', contact.fax);
-    spacer(ws, r++, 4, 6);
-
-    ({ ws, r } = pesoTab(ws, 'AIR & Authorized Signatory', 'Manufacturer Details', 4, 'CRS APPLICATION — AIR / AUTHORIZED SIGNATORY'));
-    spacer(ws, r++, 4, 4);
-    lv1(ws, r++, 'Firm Name', account.unitName);
-    lv1(ws, r++, 'Firm Address', address.mfgAddress, 4, 40);
-    spacer(ws, r++, 4, 6);
-
-    secHeader(ws, r++, 4, 'AIR / Authorized Signatory');
-    spacer(ws, r++, 4, 4);
-    lv1(ws, r++, 'Representative Scenario *', air.scenario, 4, 48);
-    lv2(ws, r++, 'Firm Name *', air.repFirmName || '', 'Firm Address *', air.repFirmAddress || '');
-    lv2(ws, r++, 'Aadhar Number', air.aadharNumber || '', 'Govt. Issued Document', air.govtDocType || '');
-    lv1(ws, r++, 'Document Number', air.govtDocNumber);
-    lv2(ws, r++, 'Person Name', air.personName || '', 'Designation', air.personDesignation || '');
-    lv2(ws, r++, 'Mobile Number', air.personMobile || '', 'Email', air.personEmail || '');
-    lv2(ws, r++, 'State', air.state || '', 'Zip Code/Pin', air.zipCode || '');
-
-    spacer(ws, r++, 4, 5);
-    mergeSet(ws, r, 1, r, 4, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
   }
 
   // ============================================================

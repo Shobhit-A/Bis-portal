@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react';
 import { Field, MultiFileUpload } from '../../../components/FormField';
 
 const DOCUMENTS = [
@@ -17,8 +18,12 @@ export default function DocumentChecklist({ formData, updateSection, getDocForFi
   return (
     <div className="space-y-6">
       <div className="card">
-        <div className="section-header">Document Checklist</div>
+        <div className="section-header">Required Documents</div>
         <div className="p-6">
+          <a href="/templates/CRS_Form_I_Filling_Guidelines.pdf" target="_blank" rel="noreferrer"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline mb-4">
+            <Download size={13} /> Form I Filling Guidelines (BIS)
+          </a>
           <div className="text-sm font-medium text-gray-700 mb-4">
             {providedCount} of {DOCUMENTS.length} documents marked as Provided
           </div>

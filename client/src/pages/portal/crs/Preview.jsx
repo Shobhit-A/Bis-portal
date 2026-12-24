@@ -54,11 +54,11 @@ export default function Preview({ formData, getDocForField, isSubmitted, onSubmi
   const missingDocs = MANDATORY_DOCS.some(key => !getDocForField(key));
 
   const checks = [
-    { ok: !isMissing(product.productName), message: 'Test Report and Model details not added, kindly add the details', path: `${base}/product-testing` },
-    { ok: topFilled, message: 'Top Management details has not been saved yet', path: `${base}/management` },
-    { ok: techFilled, message: 'Technical Management details has not been saved yet', path: `${base}/management` },
-    { ok: !isMissing(air.scenario), message: 'Authorised representative details not available', path: `${base}/air-signatory` },
-    { ok: !isMissing(contact.name) && !isMissing(contact.email), message: 'Contact person details not available', path: `${base}/contact-person` },
+    { ok: !isMissing(product.productName), message: 'Test Report and Model details not added, kindly add the details', path: `${base}/test-report` },
+    { ok: topFilled, message: 'Top Management details has not been saved yet', path: `${base}/test-report` },
+    { ok: techFilled, message: 'Technical Management details has not been saved yet', path: `${base}/test-report` },
+    { ok: !isMissing(air.scenario), message: 'Authorised representative details not available', path: `${base}/test-report` },
+    { ok: !isMissing(contact.name) && !isMissing(contact.email), message: 'Contact person details not available', path: `${base}/test-report` },
     { ok: !missingDocs, message: 'Kindly upload the required mandatory document', path: `${base}/upload-documents` },
   ];
 
