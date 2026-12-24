@@ -4,11 +4,12 @@ const X = require('./excelExport');
 // Document checklist rows for the PESO templates, copied from the client's checklist tab (Dec 2026; PESO Ex lists all
 // three certificate routes). ponytail: a static copy; re-capture it if the checklist wording in client/src/pages/portal/peso/DocumentChecklist.jsx changes.
 const CHECKLISTS = require('./excelTemplateChecklists.json');
-// Every dropdown / choice question on each form, read from the forms (Dec 2026): { template: { form label: { options, multi } } }.
+// Every dropdown / choice question on each form, read from the forms (Dec 2026): { template: { form label: { options, multi, table } } }.
 // ponytail: a static copy like the checklists above; ALIASES maps an Excel row label to the form's label where they differ.
 const DROPDOWNS = require('./excelTemplateDropdowns.json');
 const ALIASES = {
   'Please select': 'Are you a new or existing licensee on NSWS?',
+  'Selection Mode': 'Enter Product Details',
   'PESO Category': 'Which PESO approval is this?',
   'Application Type': 'This application is for',
   'Origin': 'Where is the equipment made?',
@@ -26,7 +27,14 @@ const ALIASES = {
   'Govt. Issued Document': 'Govt. Issued Documents',
   'Has Storage Licence?': 'Do you have a PESO storage licence?',
   'Connects directly to cylinder': 'Does the valve connect directly to a gas cylinder?',
+  // CRS: in category-wise mode the form offers the chosen product category as Sub Category and Product Name
+  'Sub Category': 'Product Category',
+  'Product Name': 'Product Category',
+  'Registered?': 'Is Brand Name/Trade Mark Registered?',
 };
+// Rows whose label varies but share one list: CRS checklist rows are "1. <document>"
+const ROW_LISTS = { CRS: [[/^\d+\.\s/, 'Document status']] };
+const TABLE_HEADER = 'FF1F5C99', TABLE_ROWS = ['FFFFFFFF', 'FFF4F6F7']; // drawTable's header and row fills
 const norm = (s) => String(s?.richText ? s.richText.map(t => t.text).join('') : s ?? '').replace(/\*/g, '').replace(/\s*\((if|up to)[^)]*\)\s*$/i, '').replace(/\s+/g, ' ').trim().toLowerCase();
 
 // The value cell right of a label that is a dropdown on the form gets the same choices (lists live on a hidden sheet,
@@ -41,19 +49,26 @@ function addDropdowns(wb, key) {
   const matched = new Set();
   for (const ws of sheets) ws.eachRow(row => row.eachCell((cell, col) => {
     if (cell.isMerged && cell.master !== cell) return; // read a merged label once, from its first cell
-    const d = byLabel.get(norm(cell.value));
+    const text = norm(cell.value);
+    const pattern = (ROW_LISTS[key] || []).find(([re]) => re.test(text));
+    const d = byLabel.get(text) || (pattern && lists[pattern[1]]);
     if (!d) return;
-    // The answer cell starts after the label's merged columns; a cell inside the merge is hidden and drops what is picked
-    const last = ws._merges?.[cell.address]?.model.right || col;
-    const target = ws.getCell(row.number, last + 1);
-    if (target.value && !String(target.value).startsWith('[')) return;
+    // A table header takes the list on the empty rows under it; a label takes it on the answer cell to its right,
+    // which starts after the label's merged columns (a cell inside the merge is hidden and drops what is picked)
+    const targets = [];
+    if (cell.fill?.fgColor?.argb === TABLE_HEADER) {
+      if (!d.table) return; // only lists marked as a table column on the form
+      for (let r = row.number + 1; TABLE_ROWS.includes(ws.getCell(r, col).fill?.fgColor?.argb); r++) targets.push(ws.getCell(r, col));
+    } else targets.push(ws.getCell(row.number, (ws._merges?.[cell.address]?.model.right || col) + 1));
+    const free = targets.filter(t => !t.value || String(t.value).startsWith('['));
+    if (!free.length) return;
     if (!ranges.has(d)) {
       const c = ranges.size + 1;
       d.options.forEach((o, i) => { store.getCell(i + 1, c).value = o; });
       const letter = store.getColumn(c).letter;
       ranges.set(d, `Lists!$${letter}$1:$${letter}$${d.options.length}`);
     }
-    target.dataValidation = { type: 'list', allowBlank: true, formulae: [ranges.get(d)], showErrorMessage: !d.multi,
+    for (const target of free) target.dataValidation = { type: 'list', allowBlank: true, formulae: [ranges.get(d)], showErrorMessage: !d.multi,
       errorTitle: 'Choose from the list', error: 'Pick one of the choices in the dropdown',
       ...(d.multi ? { showInputMessage: true, promptTitle: 'Several allowed', prompt: 'Pick one, or type several separated by commas' } : {}) };
     matched.add(d);

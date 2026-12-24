@@ -1708,6 +1708,105 @@
     "Lakshadweep",
     "Puducherry"
    ]
+  },
+  "In-house Testing Facility?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Complete Manufacturing Facility?": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Salutation": {
+   "options": [
+    "Mr",
+    "Mrs",
+    "Ms",
+    "Dr",
+    "M/s"
+   ]
+  },
+  "Same as Manufacturing Unit Address": {
+   "options": [
+    "Yes",
+    "No"
+   ]
+  },
+  "Indian Standard": {
+   "options": [
+    "IS 10322(Part 5/Sec 1):2012",
+    "IS 10322(Part 5/Sec 9):2017",
+    "IS 10322(Part 5/Section 2):2012",
+    "IS 10322(Part 5/Section 3):2012",
+    "IS 10322(Part 5/Section 5):2013",
+    "IS 10322(Part 5/Section 6):2013",
+    "IS 10322(Part 5/Section 7):2017",
+    "IS 10322(Part 5/Section 8):2013",
+    "IS 13252(Part 1):2010, Essential Requirement(s) for Security of CCTV",
+    "IS 13252(Part 1):2010/ IEC 60950-1:2005",
+    "IS 14286(Part 1/Sec 1):2023/IEC 61215-1-1:2021, IS/IEC 61730-1:2016, IS/IEC 61730-2:2016 OR ...:2023 variants",
+    "IS 14286(Part 1/Sec 2-4):2023 & IS/IEC 61730-1/2 (2016 or 2023 variants)",
+    "IS 15885(Part 2/Sec 13):2012",
+    "IS 16046(Part 1):2018",
+    "IS 16046(Part 2):2018",
+    "IS 16102(Part 1):2012",
+    "IS 16103(Part 1):2012 / IS 16103(Part 1):2025 /IEC 62031:2018",
+    "IS 16221(Part 2):2015/IEC 62109-2:2011, IS 16169:2019/IEC 62116:2014, IS 17980:2022/IEC 62891:2020",
+    "IS 16221(Part 2):2015/IEC 62109-2:2011, IS/IEC 61683:1999",
+    "IS 16242(Part 1):2014",
+    "IS 16242(Part 1):2014 / IS 16242(Part 1):2025 / IEC 62040-1:2017 +AMD1:2021 +AMD2:2022 CSV",
+    "IS 16270:2023",
+    "IS 16333(Part 3):2022",
+    "IS 17412:2020",
+    "IS 17439:2020",
+    "IS 18112:2025",
+    "IS 302(Part 1):2008",
+    "IS 302(Part 1):2024/IEC 60335-1:2020",
+    "IS 302-2-15:2009",
+    "IS 302-2-25:2014",
+    "IS 302-2-26:2014",
+    "IS 302-2-6:2009",
+    "IS 60669-2-1:2008",
+    "IS 616:2017",
+    "IS 616:2017 & IS 18112:2025",
+    "IS 616:2017 / IEC 60065:2014",
+    "IS 798:2020",
+    "IS/IEC 62368(Part 1):2023",
+    "IS/IEC 62368: Part 1: 2023"
+   ]
+  },
+  "Document status": {
+   "options": [
+    "Provided",
+    "Pending",
+    "Not Applicable"
+   ]
+  },
+  "Owned By": {
+   "options": [
+    "Self",
+    "Others"
+   ],
+   "table": true
+  },
+  "Is Brand Name/Trade Mark Registered?": {
+   "options": [
+    "Registered",
+    "Unregistered",
+    "Applied For"
+   ],
+   "table": true
+  },
+  "Representative Scenario": {
+   "options": [
+    "We have a liaison office / branch office located in India. The details are given below.",
+    "We do not have a liaison office / branch office located in India, but Proprietor / Registered User of the Brand/Trademark appearing on the article, located in India. The details are given below.",
+    "We do no have a liaison office / branch office located in India and there is no Proprietor / Registered User of the Brand/Trademark appearing on the article, located in India. Therefore, we nominate our authorized Indian representative as per details given below."
+   ]
   }
  },
  "WPC": {}

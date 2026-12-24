@@ -988,8 +988,8 @@ async function generateExcelCRS(submission) {
     spacer(ws, r++, 4, 4);
     lv1(ws, r++, 'User Name *', account.userName);
     lv2(ws, r++, 'Company URL', account.companyUrl || '', 'Email *', account.email || '');
-    lv2(ws, r++, 'Name *', [account.salutation, account.name].filter(Boolean).join(' ') || '', 'Designation', account.designation || '');
-    lv1(ws, r++, 'Mobile No. *', account.mobile);
+    lv2(ws, r++, 'Salutation', account.salutation || '', 'Name *', account.name || '');
+    lv2(ws, r++, 'Designation', account.designation || '', 'Mobile No. *', account.mobile || '');
     spacer(ws, r++, 4, 6);
 
     secHeader(ws, r++, 4, 'Manufacturer Unit Details');
@@ -1008,6 +1008,7 @@ async function generateExcelCRS(submission) {
 
     secHeader(ws, r++, 4, 'Address for Correspondence');
     spacer(ws, r++, 4, 4);
+    lv1(ws, r++, 'Same as Manufacturing Unit Address', docs.template ? '' : address.sameAsManufacturing ? 'Yes' : 'No');
     lv1(ws, r++, 'Email *', address.corrEmail);
     lv1(ws, r++, 'Address *', address.corrAddress, 4, 40);
     lv2(ws, r++, 'Country *', address.corrCountry || '', 'State/Province *', address.corrState || '');
@@ -1028,7 +1029,7 @@ async function generateExcelCRS(submission) {
 
     ({ ws, r } = pesoTab(ws, 'Product & Testing', 'Product Details', 4, 'CRS APPLICATION — PRODUCT & TESTING'));
     spacer(ws, r++, 4, 4);
-    lv2(ws, r++, 'Selection Mode *', product.mode === 'standard' ? 'Indian Standard Wise' : 'Product Category Wise', 'Product Category', product.productCategory || '');
+    lv2(ws, r++, 'Selection Mode *', docs.template ? '' : product.mode === 'standard' ? 'Indian Standard Wise' : 'Product Category Wise', 'Product Category', product.productCategory || '');
     lv2(ws, r++, 'Product Name *', product.productName || '', 'Indian Standard *', product.indianStandard || '');
     lv1(ws, r++, 'Sub Category', product.subCategory || '');
 
