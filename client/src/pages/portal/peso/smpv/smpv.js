@@ -145,4 +145,3 @@ export const requiredDocs = (formData) => [
   ...DOC_RULES.filter(([, when, cond]) => when.includes(type(formData)) && (!cond || cond(formData))).map(([doc]) => doc),
 ];
 export const OTHER = ['smpvdocs_other', 'Any other document PESO has asked for'];
-export const RECEIPT = ['smpvfee_receipt', 'Fee payment receipt (PESO online / NSWS)'];

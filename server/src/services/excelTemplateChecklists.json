@@ -271,15 +271,6 @@
      "M"
     ]
    ]
-  ],
-  [
-   "Fee",
-   [
-    [
-     "Fee payment receipt (Bharatkosh / PESO online)",
-     "S"
-    ]
-   ]
   ]
  ],
  "PESO_CYLINDERS": [
@@ -391,15 +382,6 @@
      "M"
     ]
    ]
-  ],
-  [
-   "Fee",
-   [
-    [
-     "Fee payment receipt (Bharatkosh / PESO online)",
-     "S"
-    ]
-   ]
   ]
  ],
  "PESO_IMPORT": [
@@ -455,15 +437,6 @@
     [
      "Qualified and trained technical manpower details",
      "C"
-    ]
-   ]
-  ],
-  [
-   "Fee",
-   [
-    [
-     "Fee payment receipt (Bharatkosh / PESO online)",
-     "S"
     ]
    ]
   ]
@@ -531,15 +504,6 @@
     ],
     [
      "Any other document PESO has asked for",
-     "S"
-    ]
-   ]
-  ],
-  [
-   "Fee",
-   [
-    [
-     "Fee payment receipt (PESO online / NSWS)",
      "S"
     ]
    ]

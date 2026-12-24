@@ -1789,7 +1789,7 @@ function pesoGasSections(ws, r, fd, docs) {
   const drawings = product === 'Regulator' && !isForeign && app.gasType === 'New manufacturing unit' ? Math.max(1, (design.items || []).filter(i => Object.values(i).some(Boolean)).length) : 0;
   const fee = (rate || 0) * (isReval ? Number(reval.years) || 0 : 1) + (rate ? drawings * PESO_GAS_FEES['New design'][0] : 0);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
-  doc('Fee Payment Receipt', 'gasfee_receipt');
+  long('Remarks', fd.gasfee?.remarks);
 }
 
 const wholeNumber = (n) => (/^[1-9]\d*$/.test(String(n ?? '').trim()) ? Number(n) : 0);
@@ -1882,7 +1882,6 @@ function pesoImportSections(ws, r, fd, docs) {
   ({ ws, r } = pesoTab(ws, 'Fee & Final Submission', 'Fee'));
   const fee = pesoImportFee(app, qty);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', fee ? `₹${fee.toLocaleString('en-IN')}` : '');
-  doc('Fee Payment Receipt', 'importfee_receipt');
   long('Remarks', fd.importfee?.remarks);
 }
 
@@ -1995,7 +1994,6 @@ function pesoSmpvSections(ws, r, fd, docs) {
   if (T || t === 'grant' || t === 'renewal') lv1(ws, r++, 'Licence Period (years) *', fee.years || '');
   const amount = smpvFee(fd);
   lv1(ws, r++, 'Estimated Fee (confirm before paying)', amount ? `₹${amount.toLocaleString('en-IN')}` : '');
-  doc('Fee Payment Receipt', 'smpvfee_receipt');
   long('Remarks', fee.remarks);
 }
 

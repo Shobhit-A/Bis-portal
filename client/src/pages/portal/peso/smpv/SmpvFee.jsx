@@ -1,8 +1,7 @@
 import { Field } from '../../../../components/FormField';
-import { PesoDoc } from '../PesoDoc';
 import { SubmitCard } from '../TechnicalFee';
 import { sectionFields, Warning } from '../gas/fields';
-import { TYPES, smpvFee, totalCapacity, capacityFee, validYears, lateness, isRenewal, RECEIPT } from './smpv';
+import { TYPES, smpvFee, totalCapacity, capacityFee, validYears, lateness, isRenewal } from './smpv';
 
 // Grant and renewal are charged per year of licence; the other transactions have a flat fee
 const perYear = (formData) => ['grant', 'renewal'].includes(formData.application?.smpvType);
@@ -15,7 +14,7 @@ SmpvFee.isComplete = (formData) => {
   return missing;
 };
 
-export default function SmpvFee({ formData, isSubmitted, onSubmit, submitting, updateSection, ...docProps }) {
+export default function SmpvFee({ formData, isSubmitted, onSubmit, submitting, updateSection }) {
   const { d } = sectionFields('smpvfee', { formData, updateSection, isSubmitted });
   const type = formData.application?.smpvType;
   const litres = totalCapacity(formData);
@@ -43,7 +42,6 @@ export default function SmpvFee({ formData, isSubmitted, onSubmit, submitting, u
               <div className="input bg-gray-50 font-semibold">₹{smpvFee(formData).toLocaleString('en-IN')}</div>
             </Field>
           </div>
-          <PesoDoc doc={RECEIPT} hint="Upload once paid" {...docProps} />
           <Field label="Remarks" hint="Anything else PESO should know"><textarea rows={2} {...d('remarks')} /></Field>
         </div>
       </div>

@@ -92,4 +92,3 @@ export const SAFETY_DOCS = [
   ['importstore_emergency_plan', 'Emergency action plan'],
   ['importstore_manpower', 'Qualified and trained technical manpower details'],
 ];
-export const RECEIPT = ['importfee_receipt', 'Fee payment receipt (Bharatkosh / PESO online)'];

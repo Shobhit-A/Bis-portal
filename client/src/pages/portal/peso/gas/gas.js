@@ -189,4 +189,3 @@ export const REVAL_DOCS = [
   ['revalidation_iso', 'Valid ISO certificate covering the entire validity period'],
   ['revalidation_undertaking', 'Undertaking of no change in organisation and technical manpower'],
 ];
-export const RECEIPT = ['gasfee_receipt', 'Fee payment receipt (Bharatkosh / PESO online)'];

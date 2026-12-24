@@ -1,9 +1,10 @@
 import { Field } from '../../../../components/FormField';
-import { PesoDoc } from '../PesoDoc';
 import { SubmitCard } from '../TechnicalFee';
-import { gasFee, isForeign, isReval, RECEIPT } from './gas';
+import { sectionFields } from './fields';
+import { gasFee, isForeign, isReval } from './gas';
 
-export default function GasFee({ formData, isSubmitted, onSubmit, submitting, updateSection, ...docProps }) {
+export default function GasFee({ formData, isSubmitted, onSubmit, submitting, updateSection }) {
+  const { d } = sectionFields('gasfee', { formData, updateSection, isSubmitted });
   const { gasType } = formData.application || {};
   const basis = gasType && [
     gasType,
@@ -22,7 +23,7 @@ export default function GasFee({ formData, isSubmitted, onSubmit, submitting, up
               <div className="input bg-gray-50 font-semibold">₹{gasFee(formData).toLocaleString('en-IN')}</div>
             </Field>
           </div>
-          <PesoDoc doc={RECEIPT} hint="Upload once paid" {...docProps} />
+          <Field label="Remarks" hint="Anything else PESO should know"><textarea rows={2} {...d('remarks')} /></Field>
         </div>
       </div>
       {/* Anything missing on an earlier tab is reported by PortalLayout when Submit is pressed */}

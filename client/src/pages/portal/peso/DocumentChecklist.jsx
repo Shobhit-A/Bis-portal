@@ -63,7 +63,7 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
   const gasGroups = () => {
     const previous = formData.application?.gasType && !gas.isNewUnit(formData) ? [cond(gas.PREVIOUS, true)] : [];
     const reval = ['Revalidation', gas.REVAL_DOCS.map(req)];
-    if (!gas.needsFullDetails(formData)) return [['Application', previous], reval, ['Fee', [opt(gas.RECEIPT)]]];
+    if (!gas.needsFullDetails(formData)) return [['Application', previous], reval];
     return [
       ['Application', [...gas.APP_DOCS.map(req), ...previous]],
       ['Manufacturing', [...gas.MFG_DOCS.map(req), cond(gas.ISO, gas.isoNeeded(formData)), opt(gas.MFG_EXTRA)]],
@@ -71,7 +71,6 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
       ['Site and company documents', gas.siteDocs(formData).map(req)],
       ...(gas.isReval(formData) ? [reval] : []),
       ...(gas.isForeign(formData) ? [['Foreign manufacturer', gas.FOREIGN_DOCS.map(req)]] : []),
-      ['Fee', [opt(gas.RECEIPT)]],
     ];
   };
 
@@ -80,7 +79,6 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
     ['Application', [...imp.APP_DOCS.map(req), ...(imp.isAmendment(formData) ? [cond(imp.EXISTING, true)] : [])]],
     ['Goods to import', [...imp.goodsDocs(formData).map(req), ...imp.GOODS_OPTIONAL.map(opt)]],
     ['Storage and safety', [...(imp.needsStorageLicence(formData) ? [cond(imp.STORAGE_LICENCE, true)] : []), ...imp.SAFETY_DOCS.map(d => cond(d, imp.isCylinder(formData)))]],
-    ['Fee', [opt(imp.RECEIPT)]],
   ];
 
   const isSmpv = smpv.isSmpv(formData);
@@ -89,7 +87,6 @@ export default function DocumentChecklist({ formData, updateSection, isSubmitted
     ['Application', [...smpv.APP_DOCS.map(req), ...(smpvType === 'grant' ? [cond(smpv.PRIOR_APPROVAL, true)] : []),
       ...(smpv.hasLicence(formData) ? [cond(smpv.LICENCE, true)] : []), ...(smpvType === 'transfer' ? [cond(smpv.CONSENT, true)] : [])]],
     ['Documents and drawings', smpvType ? [...smpv.requiredDocs(formData).map(req), opt(smpv.OTHER)] : [{ label: 'Depends on the application type (choose it on the Application Form tab)', code: 'C' }]],
-    ['Fee', [opt(smpv.RECEIPT)]],
   ];
 
   // Ex electrical: Absolute Veritas "PESO Approval – Documents Checklist" word for word (PESO SOP for Ex-Electrical Apparatus, July 2025).

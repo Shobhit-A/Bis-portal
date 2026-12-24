@@ -1,10 +1,9 @@
 import { Field } from '../../../../components/FormField';
-import { PesoDoc } from '../PesoDoc';
 import { SubmitCard } from '../TechnicalFee';
 import { sectionFields } from '../gas/fields';
-import { importFee, isAmendment, isCylinder, totalQuantity, RECEIPT } from './gasImport';
+import { importFee, isAmendment, isCylinder, totalQuantity } from './gasImport';
 
-export default function ImportFee({ formData, isSubmitted, onSubmit, submitting, updateSection, ...docProps }) {
+export default function ImportFee({ formData, isSubmitted, onSubmit, submitting, updateSection }) {
   const { d } = sectionFields('importfee', { formData, updateSection, isSubmitted });
   const { importProduct } = formData.application || {};
   const basis = importProduct && [
@@ -24,7 +23,6 @@ export default function ImportFee({ formData, isSubmitted, onSubmit, submitting,
               <div className="input bg-gray-50 font-semibold">₹{importFee(formData).toLocaleString('en-IN')}</div>
             </Field>
           </div>
-          <PesoDoc doc={RECEIPT} hint="Upload once paid" {...docProps} />
           <Field label="Remarks" hint="Anything else PESO should know"><textarea rows={2} {...d('remarks')} /></Field>
         </div>
       </div>
