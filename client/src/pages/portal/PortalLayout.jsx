@@ -112,8 +112,7 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
 
   // A tab component may export `isComplete(formData, getDocForField)` returning an
   // array of missing-field labels (empty = complete). Tabs without one (checklists,
-  // read-only summaries) are never blocked. Forward navigation past an incomplete tab
-  // is refused; going back is always allowed.
+  // read-only summaries) never report anything missing.
   const missingOnTab = (idx) => {
     const tab = TABS[idx];
     const isComplete = tabComponents[tab?.key]?.isComplete;
@@ -121,21 +120,8 @@ export default function PortalLayout({ basePath, TABS: ALL_TABS, tabComponents }
     return isComplete(formData, getDocForField) || [];
   };
 
-  const goToTab = (targetIdx) => {
-    if (targetIdx <= currentIndex) {
-      navigate(`${formBasePath}/${TABS[targetIdx].path}`);
-      return;
-    }
-    for (let i = currentIndex; i < targetIdx; i++) {
-      const missing = missingOnTab(i);
-      if (missing.length) {
-        toast.error(`Please fill in before continuing: ${missing.join(', ')}`);
-        if (i !== currentIndex) navigate(`${formBasePath}/${TABS[i].path}`);
-        return;
-      }
-    }
-    navigate(`${formBasePath}/${TABS[targetIdx].path}`);
-  };
+  // Clients may move between tabs freely; what is missing is checked only when they press Submit
+  const goToTab = (targetIdx) => navigate(`${formBasePath}/${TABS[targetIdx].path}`);
 
   // Editing before the saved answers arrive would autosave over them
   if (!submission) return <div className="min-h-screen bg-surface flex items-center justify-center text-sm text-gray-400">Loading form...</div>;
