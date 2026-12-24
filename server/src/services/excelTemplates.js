@@ -137,7 +137,7 @@ function addGuide(wb, key) {
       + '3) Making the cylinders themselves → Manufacture of cylinders. 4) Bringing cylinders, valves or LPG regulators made abroad into India → Licence to import. '
       + '5) Storing gas at your site in a fixed tank → SMPV storage licence.', { bg: 'FFEEF2F7' }, 62);
   } else {
-    band(r++, 'CRS — WHICH PRODUCT CATEGORY AND INDIAN STANDARD?', { bold: true, size: 14, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }, 32);
+    band(r++, 'BIS CRS — WHICH PRODUCT CATEGORY AND INDIAN STANDARD?', { bold: true, size: 14, fg: 'FFFFFFFF', bg: 'FF1F5C99', align: 'center' }, 32);
     band(r++, 'Find your product in this list (BIS Quality Control Order list). The "Product Category" you pick in the form is the product name here, and the Indian Standard must be one of '
       + 'the standards on the same row. Where two standards are listed, use the one your test report is made to. Not in the list? Your product may not need CRS — ask us before filling in.',
       { fg: 'FF8B0000', bg: 'FFFFF3CD' }, 48);

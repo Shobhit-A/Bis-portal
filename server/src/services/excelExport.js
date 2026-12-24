@@ -981,7 +981,7 @@ async function generateExcelCRS(submission) {
     ws.columns = [{ width: 28 }, { width: 42 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'CRS APPLICATION — ORGANIZATION REGISTRATION');
+    titleRow(ws, r++, 4, 'BIS CRS APPLICATION — ORGANIZATION REGISTRATION');
     // Same order and wording as the form (client/src/pages/portal/crs/RegistrationDetails.jsx)
     secHeader(ws, r++, 4, 'Important Notes');
     noteRow(ws, r++, 4, '• Every applicant needs to register.');
@@ -1058,7 +1058,7 @@ async function generateExcelCRS(submission) {
     const section = (title) => { secHeader(ws, r++, N, title); spacer(ws, r++, N, 4); };
     let r = 1;
     spacer(ws, r++, N, 8);
-    titleRow(ws, r++, N, 'CRS APPLICATION — TEST REPORT');
+    titleRow(ws, r++, N, 'BIS CRS APPLICATION — TEST REPORT');
     noteRow(ws, r++, N, '* Mandatory Fields');
     spacer(ws, r++, N, 6);
 
@@ -1123,7 +1123,7 @@ async function generateExcelCRS(submission) {
   // SHEET 3 — REQUIRED DOCUMENTS
   // ============================================================
   {
-    const { ws, r: top } = pesoTab(wb.getWorksheet('Organization Registration'), 'Required Documents', 'Required Documents', 4, 'CRS APPLICATION — REQUIRED DOCUMENTS');
+    const { ws, r: top } = pesoTab(wb.getWorksheet('Organization Registration'), 'Required Documents', 'Required Documents', 4, 'BIS CRS APPLICATION — REQUIRED DOCUMENTS');
     let r = top;
     spacer(ws, r++, 4, 4);
     const start = r;
@@ -1144,7 +1144,7 @@ async function generateExcelCRS(submission) {
     ws.columns = [{ width: 40 }, { width: 40 }, { width: 28 }, { width: 42 }];
     let r = 1;
     spacer(ws, r++, 4, 8);
-    titleRow(ws, r++, 4, 'CRS APPLICATION — UPLOAD DOCUMENTS');
+    titleRow(ws, r++, 4, 'BIS CRS APPLICATION — UPLOAD DOCUMENTS');
     noteRow(ws, r++, 4, '* Mandatory Fields');
     spacer(ws, r++, 4, 6);
 
