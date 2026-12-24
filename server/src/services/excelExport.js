@@ -1040,11 +1040,28 @@ async function generateExcelCRS(submission) {
   }
 
   // ============================================================
-  // SHEET 2 — TEST REPORT: product, brand, management, contact and AIR on one sheet.
+  // SHEET 2 — REQUIRED DOCUMENTS
+  // ============================================================
+  {
+    const { ws, r: top } = pesoTab(wb.getWorksheet('Organization Registration'), 'Required Documents', 'Required Documents', 4, 'BIS CRS APPLICATION — REQUIRED DOCUMENTS');
+    let r = top;
+    spacer(ws, r++, 4, 4);
+    const start = r;
+    r = drawTable(ws, r, [
+      { col: 1, label: 'Document', key: 'doc', merge: 2 },
+      { col: 3, label: 'Requirement', key: 'requirement' },
+      { col: 4, label: 'Status', key: 'status' },
+    ], CHECKLIST_DOCS.map(d => ({ doc: `${d.no}. ${d.doc}`, requirement: d.requirement, status: checklist[String(d.no)] || '' })), 4);
+    for (let i = start + 1; i < r; i++) ws.getRow(i).height = 32;
+    spacer(ws, r++, 4, 6);
+  }
+
+  // ============================================================
+  // SHEET 3 — FORM-I: product, brand, management, contact and AIR on one sheet.
   // Six columns so the brand table fits; label/answer rows span all six.
   // ============================================================
   {
-    const ws = wb.addWorksheet('Test Report');
+    const ws = wb.addWorksheet('FORM-I');
     ws.columns = [26, 24, 24, 26, 22, 22].map(width => ({ width }));
     const N = 6;
     const LABEL = { bold: true, fg: 'FF1A3C5E', bg: 'FFDCE9F5', align: 'right', size: 10, wrap: true };
@@ -1058,7 +1075,7 @@ async function generateExcelCRS(submission) {
     const section = (title) => { secHeader(ws, r++, N, title); spacer(ws, r++, N, 4); };
     let r = 1;
     spacer(ws, r++, N, 8);
-    titleRow(ws, r++, N, 'BIS CRS APPLICATION — TEST REPORT');
+    titleRow(ws, r++, N, 'BIS CRS APPLICATION — FORM-I');
     noteRow(ws, r++, N, '* Mandatory Fields');
     spacer(ws, r++, N, 6);
 
@@ -1117,23 +1134,6 @@ async function generateExcelCRS(submission) {
 
     spacer(ws, r++, N, 5);
     mergeSet(ws, r, 1, r, N, clientInfo, { fg: 'FF555555', bg: 'FFEEF2F7', size: 8, align: 'center' });
-  }
-
-  // ============================================================
-  // SHEET 3 — REQUIRED DOCUMENTS
-  // ============================================================
-  {
-    const { ws, r: top } = pesoTab(wb.getWorksheet('Organization Registration'), 'Required Documents', 'Required Documents', 4, 'BIS CRS APPLICATION — REQUIRED DOCUMENTS');
-    let r = top;
-    spacer(ws, r++, 4, 4);
-    const start = r;
-    r = drawTable(ws, r, [
-      { col: 1, label: 'Document', key: 'doc', merge: 2 },
-      { col: 3, label: 'Requirement', key: 'requirement' },
-      { col: 4, label: 'Status', key: 'status' },
-    ], CHECKLIST_DOCS.map(d => ({ doc: `${d.no}. ${d.doc}`, requirement: d.requirement, status: checklist[String(d.no)] || '' })), 4);
-    for (let i = start + 1; i < r; i++) ws.getRow(i).height = 32;
-    spacer(ws, r++, 4, 6);
   }
 
   // ============================================================
