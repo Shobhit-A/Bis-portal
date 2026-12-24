@@ -6,6 +6,18 @@ import { INDIAN_STATES } from './AirSignatory';
 // Wording as on the BIS CRS portal
 const ADDR_PROOF_NOTE = 'For proof of name and address of manufacturing unit, kindly upload a valid government issued document in which name and address of the manufacturing unit to be clearly reflected along with reflection of manufacturing activity for products related to Registration Scheme. Documents like ISO certificates may be submitted in addition to above, if scope of manufacturing is not clear from above mentioned document. However only ISO document will not be accepted for the purpose of address proof.';
 
+// Same list as "Type of Document" in server/src/services/excelTemplateDropdowns.json
+const ADDR_PROOF_TYPES = [
+  'Factory Licence',
+  'GST Registration Certificate',
+  'Udyam / MSME Registration Certificate',
+  'Consent to Operate (Pollution Control Board)',
+  'Trade Licence / Industrial Licence',
+  'Business Licence (outside India)',
+  'Certificate of Incorporation / Company Registration',
+];
+const WRITE_MANUALLY = 'Other (write manually)';
+
 const PDF_ONLY = { 'application/pdf': ['.pdf'] };
 
 AddressDetails.isComplete = (formData, getDocForField) => {
@@ -29,6 +41,8 @@ AddressDetails.isComplete = (formData, getDocForField) => {
 export default function AddressDetails({ formData, updateSection, getDocForField, onDocUploaded, onDocRemoved, isSubmitted }) {
   const data = formData.address || {};
   const set = (key, val) => updateSection('address', { ...data, [key]: val });
+  // The answer is always in addrProofDocType; addrProofDocManual only says it was typed. An old typed answer counts as typed.
+  const docTypeManual = data.addrProofDocManual || (data.addrProofDocType && !ADDR_PROOF_TYPES.includes(data.addrProofDocType));
   const d = (key, placeholder) => ({ value: data[key] || '', onChange: e => set(key, e.target.value), disabled: isSubmitted, className: 'input', placeholder });
 
   const copyFromManufacturing = () => {
@@ -113,7 +127,13 @@ export default function AddressDetails({ formData, updateSection, getDocForField
           </div>
 
           <div className="max-w-3xl mx-auto">
-            <LabelRow label="Type of Document" required><input {...d('addrProofDocType')} /></LabelRow>
+            <LabelRow label="Type of Document" required>
+              <Select value={docTypeManual ? WRITE_MANUALLY : data.addrProofDocType}
+                onChange={v => updateSection('address', { ...data, addrProofDocManual: v === WRITE_MANUALLY, addrProofDocType: v === WRITE_MANUALLY ? '' : v })}
+                options={[...ADDR_PROOF_TYPES, WRITE_MANUALLY]} placeholder="Select Type of Document" />
+              {docTypeManual &&
+                <input {...d('addrProofDocType', 'Write the name of the document')} className="input mt-2" />}
+            </LabelRow>
           </div>
         </div>
       </div>

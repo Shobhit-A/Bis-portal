@@ -63,9 +63,10 @@ function addDropdowns(wb, key) {
       const letter = store.getColumn(c).letter;
       ranges.set(d, `Lists!$${letter}$1:$${letter}$${d.options.length}`);
     }
-    for (const target of free) target.dataValidation = { type: 'list', allowBlank: true, formulae: [ranges.get(d)], showErrorMessage: !d.multi,
+    for (const target of free) target.dataValidation = { type: 'list', allowBlank: true, formulae: [ranges.get(d)], showErrorMessage: !d.multi && !d.other,
       errorTitle: 'Choose from the list', error: 'Pick one of the choices in the dropdown',
-      ...(d.multi ? { showInputMessage: true, promptTitle: 'Several allowed', prompt: 'Pick one, or type several separated by commas' } : {}) };
+      ...(d.multi ? { showInputMessage: true, promptTitle: 'Several allowed', prompt: 'Pick one, or type several separated by commas' } : {}),
+      ...(d.other ? { showInputMessage: true, promptTitle: 'Not in the list?', prompt: 'Pick one, or type the name of your document' } : {}) };
     matched.add(d);
   }));
   return Object.entries(lists).filter(([, d]) => !matched.has(d)).map(([label]) => label);

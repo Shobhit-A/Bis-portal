@@ -1786,6 +1786,18 @@
     "Applicant under CRS",
     "Applicant under Transition Facilitation (Quality Control) Order"
    ]
+  },
+  "Type of Document": {
+   "options": [
+    "Factory Licence",
+    "GST Registration Certificate",
+    "Udyam / MSME Registration Certificate",
+    "Consent to Operate (Pollution Control Board)",
+    "Trade Licence / Industrial Licence",
+    "Business Licence (outside India)",
+    "Certificate of Incorporation / Company Registration"
+   ],
+   "other": true
   }
  },
  "WPC": {}
